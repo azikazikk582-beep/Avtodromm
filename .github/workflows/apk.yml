@@ -26,6 +26,8 @@ jobs:
 
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools, platforms;android-35, build-tools;35.0.0'
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -37,13 +39,33 @@ jobs:
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/uz/avtodrom/oyin
           mkdir -p app/src/main/res/drawable
+
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp MainActivity.java app/src/main/java/uz/avtodrom/oyin/MainActivity.java
           cp index.html app/src/main/assets/index.html
           cp icon.xml app/src/main/res/drawable/icon.xml
 
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'uz.avtodrom.oyin'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId 'uz.avtodrom.oyin'
+                  minSdk 24
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
