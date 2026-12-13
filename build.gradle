@@ -1,12 +1,4 @@
-plugins { id "com.android.application" }
-android {
-    namespace "uz.avtodrom.oyin"
-    compileSdk 34
-    defaultConfig {
-        applicationId "uz.avtodrom.oyin"
-        minSdk 24
-        targetSdk 34
-        versionCode 1
-        versionName "1.0"
-    }
+
+plugins {
+    id 'com.android.application' version '8.6.1' apply false
 }
