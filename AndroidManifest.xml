@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE" />
     <application
-        android:label="Avtodrom"
+        android:label="Toshkent Driver"
         android:icon="@drawable/icon"
         android:hardwareAccelerated="true">
         <activity
