@@ -1,0 +1,13 @@
+Avtodrom: APK yig'ish
+
+1-yo'l (kompyuter):
+  Android Studio'da shu papkani oching, so'ng
+  Build > Build APK(s) ni bosing.
+  Fayl: app/build/outputs/apk/debug/app-debug.apk
+
+2-yo'l (GitHub, kompyutersiz ham bo'ladi):
+  Shu fayllarni (.github papkasi bilan) GitHub omboriga yuklang.
+  Actions bo'limida "APK yigish" tugagach, avtodrom-apk ni yuklab oling,
+  zip ichidagi app-debug.apk ni telefonga o'rnating.
+
+O'yin fayli: app/src/main/assets/index.html
