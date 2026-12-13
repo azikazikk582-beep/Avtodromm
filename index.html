@@ -145,12 +145,46 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #nav[hidden]{display:none}
 .maprow{display:flex;gap:10px;margin-top:8px;align-items:flex-start}
 #sheet .maprow canvas{position:static;width:58%;height:auto;border-radius:8px}
+
+/* splash and main menu */
+#app>#front{position:absolute;inset:0;z-index:20;display:flex;align-items:center;padding:var(--t) var(--r) var(--b) var(--l);background:linear-gradient(90deg,#070a0ff2 0,#070a0fd9 300px,#070a0f00 62%)}
+#app>#front[hidden]{display:none}
+#app.front .col,#app.front #rules,#app.front #stat,#app.front #hint,#app.front #cv,#app.front #nav,#app.front #top,#app.front #card,#app.front #mirror,#app.front #dist,#app.front #toast{display:none!important}
+.panel{width:min(340px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:center;gap:12px}.brand .logo{width:58px;height:58px;flex:none}
+.brand h1{margin:0;font-size:25px;font-weight:800;letter-spacing:.04em}.brand p{margin:0;font-size:12px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:7px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#front button{min-height:38px;font-size:14px;font-weight:800}
+#front button.big{min-height:46px;font-size:16px;background:var(--sign);border-color:#77aaff}
+.paints{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.paints button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;font-size:12px!important;background:#161d27}
+.paints button[aria-pressed="true"]{background:#1d3b6e;border-color:#8fc0ff}
+.paints i{width:22px;height:22px;border-radius:50%;border:2px solid #ffffff90}
+.paints small{font-size:10px;color:var(--warn)}
+.note{margin:0;font-size:12px;color:var(--warn);font-weight:800}
+.licence{border:2px solid var(--warn);border-radius:10px;padding:7px 12px;background:#ffc40018;display:flex;flex-direction:column}
+.licence span{font-size:11px;color:var(--muted)}
+#splash{position:absolute;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .45s}
+#splash[hidden]{display:none}#splash.gone{opacity:0;pointer-events:none}
+#splash .logo{width:104px;height:104px;animation:pop .8s ease-out both}
+#splash h2{margin:0;font-size:22px;font-weight:600;animation:rise .7s .25s ease-out both}
+#splash h1{margin:0;font-size:32px;font-weight:800;letter-spacing:.12em;animation:rise .7s .5s ease-out both}
+#loadbox{width:min(260px,70%);opacity:0;transition:opacity .3s;text-align:center;font-size:12px;color:var(--muted)}
+#splash.loading #loadbox{opacity:1}
+#loadbox div{height:7px;border-radius:4px;background:#1b232f;overflow:hidden;margin-bottom:6px}
+#loadbar{display:block;height:100%;width:0;background:var(--sign);transition:width .2s}
+@keyframes pop{from{transform:scale(.5) rotate(-120deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 #fullBtn{display:none!important}
 </style>
 
 <div id="app">
+  <div id="front" hidden></div>
+  <div id="splash"><svg class="logo" viewBox="-60 -60 120 120" role="img" aria-label="Avtodrom logotipi"><circle r="52" fill="none" stroke="#2f7bf0" stroke-width="9"/><circle r="41" fill="none" stroke="#eef3f8" stroke-width="3"/><path d="M-40-6Q-18-12-12 0L-4 6V40M40-6Q18-12 12 0L4 6V40" fill="none" stroke="#eef3f8" stroke-width="7" stroke-linecap="round"/><circle r="12" fill="#ffc400"/><path d="M-5 4L0-7L5 4Z" fill="#14100a"/></svg><h2>Xush kelibsiz!</h2><h1>AVTODROM</h1><div id="loadbox"><div><i id="loadbar"></i></div><span id="loadtxt">Yuklanmoqda…</span></div></div>
   <div id="top">
     <button id="menuBtn" aria-label="Menyu">☰</button>
+    <button id="homeBtn" type="button">Bosh menyu</button>
+    <button id="musicBtn" type="button">Musiqa</button>
     <nav id="tabs" aria-label="Mashqlar"></nav>
     <button id="fullBtn">⛶ To‘liq ekran</button>
     <button id="camBtn">Kamera</button>
@@ -309,7 +343,7 @@ function load(i,go){
   on=!mech;gear=mech?0:1;thr=0;clutch=cTarget=0;hand=false;
   setWheel(0);toast("");controls();eye=look=null;shake=0;
   if(exam&&EXAM[exam.i]!==i)endExam();
-  resetExtra();closeMenu();$("sheet").hidden=true;
+  resetExtra();resetTaxi();leave();closeMenu();$("sheet").hidden=true;
   state="ready";
   if(go)start();else intro();
   tabs();
@@ -461,7 +495,7 @@ function step(dt){
       if(load>(thr>.25?1.1:.45))stall(Math.abs(gear)>1?"Qo‘zg‘alishda 1-uzatmani qo‘shing":"Ssepleniyeni sekinroq qo‘ying yoki gaz bering");
       else if(e>.5&&(input.brake||hand)&&dir*u<idle*.7)stall(hand?"Qo‘l tormozi tortilgan":"To‘xtashda ssepleniyeni bosing");
       else u=approach(u,target,e*(dir*u<dir*target?(thr>.25?(L.road||L.town?3:1.7):1.5):1.1)*dt);
-    }else if(thr>0)u=approach(u,dir*(dir<0?(L.town?4:1.6):L.road?25:L.town?17*(wallet.damage>=80?.5:1):L.city?10:2.6)*thr,(slope?2.4:L.road||L.town?3.4:L.city?2.4:1.4)*dt);
+    }else if(thr>0)u=approach(u,dir*(dir<0?(L.town?4:1.6):L.road?25:L.town?17*(wallet.damage>=80?.5:1):L.city?10:2.6)*thr,(slope?2.4:L.road||L.town?3.4:L.city?2.4:1.4)*(garage.tune&&(L.road||L.town)?1.4:1)*dt);
   }
   let decel=input.brake?(1.5+5*brakeAmt)*(sky==="rain"?.65:1):hand?4.5:!mech?(input.gas?0:L.road||L.town?.8:1.4):!on&&gear&&e>.5?4:on&&gear&&e>.05?0:.3;
   u=approach(u,0,decel*dt);
@@ -596,7 +630,7 @@ function draw(){
   for(const r of L.cars)drawCar((r[0]+r[2])/2,r[3]+REAR,UP,r[4],false);
   for(const o of traffic)drawCar(o.x,o.y,o.a,o.col,false);
   if(L.city&&ped.go){g.fillStyle="#ffcf9a";g.beginPath();g.arc(ped.x,ped.y,.45,0,7);g.fill()}
-  drawCar(car.x,car.y,car.a,"#e8ebef",true);
+  drawCar(car.x,car.y,car.a,paintColor(),true);
   if(signal&&Math.floor(performance.now()/380)%2===0){g.fillStyle="#ffb000";for(const f of[FRONT-.1,REAR+.1]){const p=pt(car,f,signal*.85);g.beginPath();g.arc(p[0],p[1],.3,0,7);g.fill()}}
   for(const[x,y]of L.cones){for(const[rad,col]of[[.34,"#f2641e"],[.22,"#fff"],[.11,"#f2641e"]]){g.beginPath();g.arc(x,y,rad,0,7);g.fillStyle=col;g.fill()}}
 }
@@ -755,11 +789,12 @@ function leafTree(o,x,z,s,seed){
   blob(o,x-.4*s,2.6*s,z-.25*s,.72*s,.66*s,rgb("#4a8c3f"),seed+2);
 }
 function initMeshes(){
-  if(meshes.player)return;
-  meshes.player=carMesh("#f4f6f9",true);
+  if(meshes.player&&meshes.cabin)return;
+
+  meshes.player=carMesh(paintColor(),true);meshes.own=carMesh(paintColor(),false);
   meshes.wheel=wheelMesh();
   /* cabin, seen from the driver's seat (all sides, so the driver can look around) */
-  const c=[],dk=rgb("#1a1e25"),pl=rgb("#2b323d"),tr1=rgb("#3a4350"),body=rgb("#f4f6f9"),seat=rgb("#333b47"),metal=rgb("#aab3bf");
+  const c=[],dk=rgb("#1a1e25"),pl=rgb("#2b323d"),tr1=rgb("#3a4350"),body=rgb(paintColor()),seat=rgb("#333b47"),metal=rgb("#aab3bf");
   prism(c,[[2.12,.62],[3.4,.62],[3.4,.68],[3.1,.82],[2.12,.92]],-.88,.88,body);
   prism(c,[[1.92,.55],[2.16,.55],[2.16,.94],[2,.97],[1.9,.9]],-.9,.9,dk);
   cube(c,1.89,.86,-.9,1.905,.885,.9,metal);
@@ -940,13 +975,14 @@ function carMatrix(c){
 function render3d(dt){
   if(!gl)return;
   const dpr=Math.min(devicePixelRatio||1,QS[qi].r),W=glc.clientWidth,H=glc.clientHeight;
-  if(cam==="top"){$("stage").classList.remove("cockpit");return}
+  const view=front?"chase":cam;
+  if(view==="top"){$("stage").classList.remove("cockpit");return}
   if(!W)return;
   if(glc.width!==Math.round(W*dpr)||glc.height!==Math.round(H*dpr)){glc.width=Math.round(W*dpr);glc.height=Math.round(H*dpr)}
   buildScene();
   const back=gear<0||(gear===0&&u<-.1),M=carMatrix(car),at=(f,y,s)=>[M[0]*f+M[4]*y+M[8]*s+M[12],M[1]*f+M[5]*y+M[9]*s+M[13],M[2]*f+M[6]*y+M[10]*s+M[14]];
   let e,t,fov;
-  if(cam==="chase"){
+  if(view==="chase"){
     e=back?at(-3.6,8.6,0):at(-6.2,4.3,0);t=back?at(.2,0,0):at(3.2,.5,0);fov=.95;
     const k=eye?1-Math.exp(-dt*(Math.abs(u)>3?22:5)):1;
     eye=e=eye?eye.map((v,i)=>v+(e[i]-v)*k):e;look=t=look?look.map((v,i)=>v+(t[i]-v)*k):t;
@@ -956,8 +992,11 @@ function render3d(dt){
     e=at(...ey);t=at(ey[0]+Math.cos(yw)*5,ey[1]-1.25,ey[2]+Math.sin(yw)*5);
     fov=1.12;eye=look=null;
   }
-  if(on&&cam==="cockpit"){const j=(thr>.1?.004:.0025)*Math.sin(performance.now()/17);e=[e[0],e[1]+j,e[2]]}
-  if(cam==="cockpit")t=[t[0],t[1]+acc3*.07,t[2]];
+  if(front){orbit+=dt*.22;const p=pt(car,1.3,0),cx=Math.cos(orbit),cz=Math.sin(orbit);
+    /* aim left of the car so it sits to the right of the menu */
+    t=[p[0]-cz*2.4,.6,p[1]+cx*2.4];e=[t[0]+cx*8,2.6,t[2]+cz*8];fov=.8;eye=look=null}
+  if(on&&view==="cockpit"){const j=(thr>.1?.004:.0025)*Math.sin(performance.now()/17);e=[e[0],e[1]+j,e[2]]}
+  if(view==="cockpit")t=[t[0],t[1]+acc3*.07,t[2]];
   if(shake>0){shake-=dt;const s=Math.max(0,shake)*.35;e=[e[0]+(Math.random()-.5)*s,e[1]+(Math.random()-.5)*s,e[2]+(Math.random()-.5)*s]}
   gl.viewport(0,0,glc.width,glc.height);const S=SKIES[sky];gl.clearColor(...S.sky,1);gl.uniform3fv(loc.sky,S.sky);gl.uniform1f(loc.lum,S.lum);
   {const p=pt(car,back?REAR:FRONT,0),k=back?-1:1;gl.uniform4f(loc.lamp,p[0],p[1],k*Math.cos(car.a),k*Math.sin(car.a));}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -974,8 +1013,8 @@ function render3d(dt){
   const lean=Math.max(-.05,Math.min(.05,u*u*Math.tan(wheel/MAXW*MAXST)/WB*.02));
   const rx=a=>[1,0,0,0,0,Math.cos(a),Math.sin(a),0,0,-Math.sin(a),Math.cos(a),0,0,0,0,1];
   const BODY=mul(M,mul(mul(tr(1.3,.5,0),mul(rz(acc3*.009),rx(-lean))),tr(-1.3,-.5,0)));
-  if(cam==="chase"){
-    paint(meshes.player,BODY,.85);
+  if(view==="chase"){
+    paint(L.town||L.road?meshes.own:meshes.player,BODY,.85);
     for(const f of[0,WB])for(const s of[-.82,.82])paint(meshes.wheel,mul(mul(mul(M,tr(f,.35,s)),ry(f?wheel/MAXW*MAXST:0)),rz(-roll)),.25);
   }else{
     paint(meshes.cabin,M,.12);
@@ -988,9 +1027,9 @@ function render3d(dt){
   }
   {
     const q=[],blink=signal&&Math.floor(performance.now()/380)%2===0,amber=rgb("#ffb000");
-    if(blink&&cam==="chase")for(const f of[[-.86,-.8],[3.4,3.46]]){const z=signal*.72;cube(q,f[0],.7,z-.17,f[1],.92,z+.17,amber)}
-    if(blink&&cam==="cockpit"){const z=-.38+signal*.13;cube(q,1.78,1.08,z-.03,1.8,1.12,z+.03,rgb("#38ff7a"))}
-    if(blink){gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q),gl.DYNAMIC_DRAW);gl.uniform1f(loc.lum,1.3);paint({b:dyn,n:q.length/10},cam==="chase"?BODY:M);gl.uniform1f(loc.lum,S.lum)}
+    if(blink&&view==="chase")for(const f of[[-.86,-.8],[3.4,3.46]]){const z=signal*.72;cube(q,f[0],.7,z-.17,f[1],.92,z+.17,amber)}
+    if(blink&&view==="cockpit"){const z=-.38+signal*.13;cube(q,1.78,1.08,z-.03,1.8,1.12,z+.03,rgb("#38ff7a"))}
+    if(blink){gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q),gl.DYNAMIC_DRAW);gl.uniform1f(loc.lum,1.3);paint({b:dyn,n:q.length/10},view==="chase"?BODY:M);gl.uniform1f(loc.lum,S.lum)}
     if(L.city){
       const w=[],st=light();
       for(const[x,y,dz]of[[19.4,STOPY,1],[10.6,43.3,-1]]){cube(w,x-.28,2.9,y-.2,x+.28,4.5,y+.2,rgb("#15191f"));
@@ -1010,19 +1049,20 @@ function render3d(dt){
   if(L.mid&&!stage)area(L.mid,rgb("#ffc400",.4));else if(!isFree())area(L.goal.r,rgb(hold>0?"#2fe08a":"#ffc400",.4));
   (L.gates||[]).forEach((side,i)=>{const[x,y]=L.cones[i],tx=x+side*2.3,col=rgb(passed[i]?"#3ecf7a":"#ffc400",.9);
     poly(o,[[tx-.15,.025,y+1.2],[tx+.15,.025,y+1.2],[tx+.15,.025,y-.5],[tx-.15,.025,y-.5]],col);poly(o,[[tx-.55,.025,y-.5],[tx+.55,.025,y-.5],[tx,.025,y-1.4]],col)});
-  if(guide&&state!=="over"&&Math.abs(u)<=4){const st=wheel/MAXW*MAXST,d=back?-.2:.2;
+  if(guide&&!front&&state!=="over"&&Math.abs(u)<=4){const st=wheel/MAXW*MAXST,d=back?-.2:.2;
     for(const s of[-HW,HW]){let c={...car};let prev=pt(c,back?0:WB,s);
       for(let i=0;i<26;i++){c.a+=d/WB*Math.tan(st);c.x+=Math.cos(c.a)*d;c.y+=Math.sin(c.a)*d;const q=pt(c,back?0:WB,s),dx=q[0]-prev[0],dy=q[1]-prev[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*.05,ny=dx/l*.05,
         col=rgb(i<6?"#ff5a4f":i<14?"#ffc400":"#3ee08a",.85),P=(p,k)=>[p[0]+nx*k,hgt(p[1])+.035,p[1]+ny*k];
         if(i>(back?0:3))poly(o,[P(prev,1),P(q,1),P(q,-1),P(prev,-1)],col);prev=q}}}
-  if(cam==="chase")shadow(o,car);
+  if(view==="chase")shadow(o,car);
+  if(L.town&&!front)paintRoute(o);
   for(const tc of traffic)if(Math.abs(tc.x-car.x)<60&&Math.abs(tc.y-car.y)<90)shadow(o,tc);
   for(const r of L.cars)shadow(o,{x:(r[0]+r[2])/2,y:r[3]+REAR,a:UP});
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(o),gl.DYNAMIC_DRAW);
   paint({b:dyn,n:o.length/10},I);gl.depthMask(true);
-  $("stage").classList.toggle("cockpit",cam==="cockpit");
-  if(cam==="cockpit"){
+  $("stage").classList.toggle("cockpit",view==="cockpit");
+  if(view==="cockpit"){
     const m=$("mirror"),x=Math.round(m.offsetLeft*dpr),w=Math.round(m.offsetWidth*dpr),h=Math.round(m.offsetHeight*dpr),y=glc.height-Math.round(m.offsetTop*dpr)-h;
     if(w>0&&h>0){
       gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,w,h);gl.viewport(x,y,w,h);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -1187,7 +1227,7 @@ function townStep(dt){
     if(edges(n).some(s=>segHitsCar(car,s))){o.v=0;continue}
     o.x=n.x;o.y=n.y;
   }
-  townRules(dt);townFuel(dt);townStops(dt);
+  townRules(dt);townFuel(dt);townStops(dt);if(state==="play")taxiStep(dt);
 }
 let prevPos=null;
 function townRules(dt){
@@ -1235,7 +1275,7 @@ function openPlace(t){
   }else if(t==="servis"){
     const cost=Math.round(wallet.damage*1500);
     townCard(p.n,wallet.damage?"Mashina shikasti: "+Math.round(wallet.damage)+"%. Ta’mirlash: "+som(cost)+".":"Mashina soz. Ta’mir kerak emas.",[["Ta’mirlash",()=>{if(wallet.money<cost)toast("Pul yetmaydi",3);else if(cost){wallet.money-=cost;wallet.damage=0;saveWallet();tone(660,.3,"triangle",.2);toast("Mashina ta’mirlandi")}resume()},true],["Yopish",resume]]);
-  }else townCard(p.n,order?"Avval hozirgi buyurtmani yetkazing.":"Buyurtma oling va manzilga olib boring, haqini olasiz.\nYetkazilgan buyurtmalar: "+wallet.done+".",order?[["Yopish",resume,true]]:[["Buyurtma olish",()=>{resume();newOrder(p.n)},true],["Yopish",resume]]);
+  }else townCard(p.n,order||ride?"Avval hozirgi ishni tugating.":"Buyurtma oling va manzilga olib boring, haqini olasiz.\nYetkazilgan buyurtmalar: "+wallet.done+".",order||ride?[["Yopish",resume,true]]:[["Buyurtma olish",()=>{resume();newOrder(p.n)},true],["Yopish",resume]]);
 }
 function townStops(dt){
   const me=pt(car,1.3,0),i=Math.floor(me[0]/P),j=Math.floor(me[1]/P),lx=me[0]-i*P,ly=me[1]-j*P,t=kind(i,j);
@@ -1243,7 +1283,7 @@ function townStops(dt){
   if(!here){visited="";stopT=0}
   else if(Math.abs(u)<.1&&visited!==i+":"+j){
     if((t==="benzin"||t==="gaz")&&on){if(!toastT)toast("Yoqilg‘i quyishdan oldin dvigatelni o‘chiring",3)}
-    else if((stopT+=dt)>.6){visited=i+":"+j;stopT=0;if(nav&&nav!==order&&Math.hypot(nav.x-me[0],nav.y-me[1])<30)nav=order;openPlace(t)}
+    else if((stopT+=dt)>.6){visited=i+":"+j;stopT=0;if(nav&&nav!==order&&Math.hypot(nav.x-me[0],nav.y-me[1])<30)nav=ride||order;openPlace(t)}
   }
   if(order&&Math.abs(u)<.1&&Math.hypot(order.x-me[0],order.y-me[1])<8){wallet.money+=order.pay;wallet.done++;saveWallet();toast("Yetkazildi! +"+som(order.pay),4);[523,784,1047].forEach((f,k)=>tone(f,.25,"triangle",.18,k*.1));if(nav===order)nav=null;order=null}
   if(!wallet.benzin&&!wallet.gaz&&wallet.money<PRICE.gaz*3&&!on){wallet.gaz=6;saveWallet();toast("Yo‘l yordami keldi: 6 m³ gaz berildi",4)}
@@ -1323,7 +1363,8 @@ function paintTownMoving(){
   }
   const sw=Math.sin(performance.now()/130)*.16;
   for(const[x,z]of peds()){cube(o,x-.1+sw,0,z-.14,x+.1+sw,.8,z,rgb("#27303f"));cube(o,x-.1-sw,0,z,x+.1-sw,.8,z+.14,rgb("#27303f"));cube(o,x-.24,.8,z-.22,x+.24,1.45,z+.22,rgb("#d94a3d"));cube(o,x-.15,1.48,z-.15,x+.15,1.8,z+.15,rgb("#e2ad85"))}
-  for(const t of new Set([nav,order]))if(t){const c=rgb(t===order?"#2fe08a":"#ffc400");cube(o,t.x-.18,0,t.y-.18,t.x+.18,14,t.y+.18,c);cube(o,t.x-.9,14,t.y-.9,t.x+.9,15.8,t.y+.9,c)}
+  paintFares(o);
+  for(const t of new Set([nav,order,ride]))if(t){const c=rgb(t===order||t===ride?"#2fe08a":"#ffc400");cube(o,t.x-.18,0,t.y-.18,t.x+.18,14,t.y+.18,c);cube(o,t.x-.9,14,t.y-.9,t.x+.9,15.8,t.y+.9,c)}
   gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(o),gl.DYNAMIC_DRAW);paint({b:dyn,n:o.length/10},I);
 }
 
@@ -1335,14 +1376,16 @@ function mapDraw(c,W,H,cx,cy,span){
     const t=kind(i,j),p=PLACE[t];c.fillStyle=t==="park"?"#3f6b37":p?"#777d87":"#565c66";c.fillRect(i*P+RW,j*P+RW,P-2*RW,P-2*RW);
     if(p){c.fillStyle=p.c;c.fillRect(i*P+RW,j*P+12,34,56);c.fillStyle="#fff";c.font="800 26px Overpass,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.s[0]+(t==="gaz"?"Z":""),i*P+21,j*P+40)}
   }
-  for(const t of new Set([nav,order]))if(t){c.fillStyle=t===order?"#2fe08a":"#ffc400";c.beginPath();c.arc(t.x,t.y,span*.03,0,7);c.fill()}
+  const pts=route();if(pts){c.strokeStyle="#25e07c";c.lineWidth=span*.014;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
+  for(const f of fares){c.fillStyle="#ffc400";c.beginPath();c.arc(f.x,f.y,span*.014,0,7);c.fill()}
+  for(const t of new Set([nav,order,ride]))if(t){c.fillStyle=t===order||t===ride?"#2fe08a":"#ffc400";c.beginPath();c.arc(t.x,t.y,span*.03,0,7);c.fill()}
   c.restore();
 }
 function drawTown(W,H){
   const span=W>300?220:110,s=Math.min(W,H)/span;mapDraw(g,W,H,car.x,car.y,span);
   g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-car.x,-car.y);
   for(const o of traffic)drawCar(o.x,o.y,o.a,o.col,false);
-  drawCar(car.x,car.y,car.a,"#e8ebef",true);
+  drawCar(car.x,car.y,car.a,paintColor(),true);
   g.fillStyle="#38b6ff";g.beginPath();const tip=pt(car,9,0),l=pt(car,4,-3),r=pt(car,4,3);g.moveTo(...tip);g.lineTo(...l);g.lineTo(...r);g.fill();
   g.restore();
 }
@@ -1490,7 +1533,8 @@ function hint(){
     const me=pt(car,1.3,0);
     if(order&&Math.hypot(order.x-me[0],order.y-me[1])<15)return "Yashil ustun yonida to‘xtang";
     if(nav&&nav!==order&&Math.hypot(nav.x-me[0],nav.y-me[1])<25)return "Sariq chiziqli maydonchada to‘xtang";
-    return order?"Buyurtmani yashil ustunga yetkazing":nav?"Ko‘rsatkich bo‘yicha boring":"Do‘konga borib buyurtma oling";
+    if(ride)return "Yashil belgilar bo‘yicha boring: "+ride.n;
+    return order?"Buyurtmani yashil ustunga yetkazing":fares.some(f=>Math.hypot(f.x-me[0],f.y-me[1])<60)?"Yo‘lovchi qo‘l ko‘taryapti. Yonida to‘xtang":nav?"Ko‘rsatkich bo‘yicha boring":"Do‘konga borib buyurtma oling";
   }
   if(L.road){
     const near=traffic.some(o=>o.kind==="hw"&&Math.abs(o.x-x)<2.2&&y-o.y>0&&y-o.y<12+Math.abs(u)*1.6);
@@ -1523,6 +1567,7 @@ function examNext(){
   if(++exam.i<EXAM.length){load(EXAM[exam.i]);return}
   const sc=Math.max(0,exam.score),ok=sc>=80,list=exam.log.length?"\n• "+exam.log.join("\n• "):"\nBitta ham xato yo‘q.";
   record({exam:true,ok,score:sc,time:exam.time,log:[]});
+  if(ok)try{localStorage.setItem("avtodrom-prava",new Date().toLocaleDateString("ru-RU"))}catch(e){}
   state="over";endExam();
   card(ok?"Imtihondan o‘tdingiz!":"Imtihondan o‘tmadingiz","Ball: "+sc+" / 100 (o‘tish bali 80)."+list,[["Qayta topshirish",startExam,true],["Mashq qilish",()=>load(0)]]);
 }
@@ -1680,7 +1725,7 @@ $("soundBtn").onclick=()=>{
     audio.resume();
   }catch(e){}
 };
-function hum(){if(!audio)return;const t=audio.currentTime;osc.frequency.setTargetAtTime(Math.max(20,rpm/30),t,.05);vol.gain.setTargetAtTime(sound&&rpm&&!document.hidden?.08:0,t,.05)}
+function hum(){if(!audio)return;const t=audio.currentTime;osc.frequency.setTargetAtTime(Math.max(20,rpm/30),t,.05);vol.gain.setTargetAtTime(sound&&rpm&&!front&&!document.hidden?.08:0,t,.05)}
 
 const CAMS=["chase","cockpit","top"];
 $("camBtn").onclick=()=>setCam(CAMS[(CAMS.indexOf(cam)+1)%3]);
@@ -1744,9 +1789,6 @@ qLabel();
 let savedSky="day";try{savedSky=localStorage.getItem("avtodrom-sky")||"day"}catch(e){}
 setSky(savedSky);
 
-function home(){
-  card("Avtodrom","Haydash o‘yini. Qayerdan boshlaymiz?",[["Shahar",()=>load(TOWN),true],["Katta yo‘l",()=>load(8-1),true],["Mashqlar",()=>load(0),true],["Imtihon",startExam,true]]);
-}
 /* portrait phone: turn the whole game sideways */
 function fit(){
   const a=$("app"),W=document.documentElement.clientWidth,H=innerHeight;
@@ -1772,7 +1814,236 @@ addEventListener("keydown",e=>{
 addEventListener("keyup",e=>{if(KEYS[e.code])input[KEYS[e.code]]=false;else if(e.key==="Shift"){cTarget=0;cRate=.5}});
 addEventListener("blur",()=>{for(const k in input)input[k]=false;cTarget=0});
 
-load(0);home();
+/* ====== front end: splash, main menu, garage, licence, taxi, route arrows, music ====== */
+let front=false,orbit=2.2,ride=null,fares=[],rideT=0,music=true,musicNext=0,musicStep=0;
+try{music=localStorage.getItem("avtodrom-music")!=="off"}catch(e){}
+const PAINTS=[["Oq","#f4f6f9",0],["Qora","#14161b",60000],["Kumush","#9aa4af",40000],["Qizil","#c22a2a",80000],["Ko‘k","#1f55b8",80000],["Yashil","#1c7a4f",90000],["Sariq","#e8b413",120000],["Pushti","#d5578f",150000]];
+let garage={paint:0,own:[0],tune:false};
+try{Object.assign(garage,JSON.parse(localStorage.getItem("avtodrom-garage")||"{}"))}catch(e){}
+const saveGarage=()=>{try{localStorage.setItem("avtodrom-garage",JSON.stringify(garage))}catch(e){}};
+const paintColor=()=>(PAINTS[garage.paint]||PAINTS[0])[1];
+function repaint(){
+  for(const k of["player","own","cabin"])if(meshes[k]){gl.deleteBuffer(meshes[k].b);delete meshes[k]}
+  initMeshes();
+}
+
+/* ---- screens ---- */
+const LOGO='<svg class="logo" viewBox="-60 -60 120 120" role="img" aria-label="Avtodrom logotipi"><circle r="52" fill="none" stroke="#2f7bf0" stroke-width="9"/><circle r="41" fill="none" stroke="#eef3f8" stroke-width="3"/><path d="M-40-6Q-18-12-12 0L-4 6V40M40-6Q18-12 12 0L4 6V40" fill="none" stroke="#eef3f8" stroke-width="7" stroke-linecap="round"/><circle r="12" fill="#ffc400"/><path d="M-5 4L0-7L5 4Z" fill="#14100a"/></svg>';
+function screen(cls){
+  front=true;state="ready";$("app").classList.add("front");$("card").hidden=true;$("sheet").hidden=true;closeMenu();toast("");
+  const f=$("front");f.hidden=false;f.className=cls||"";f.innerHTML="";return f;
+}
+function leave(){front=false;$("app").classList.remove("front");$("front").hidden=true}
+function btn(box,text,fn,cls){const b=el("button",text,cls);b.type="button";b.onclick=()=>{wake();tone(620,.07,"triangle",.14);fn(b)};box.append(b);return b}
+function panel(title,sub){
+  const f=screen(),p=el("div",null,"panel"),head=el("div",null,"brand");head.innerHTML=LOGO;
+  const t=el("div");t.append(el("h1",title),el("p",sub));head.append(t);p.append(head);f.append(p);return p;
+}
+function mainMenu(){
+  const p=panel("AVTODROM","Haydashni o‘rganing, taksida pul toping"),list=el("div",null,"list");p.append(list);
+  btn(list,"▶ O‘yinni boshlash",startMenu,"big");
+  const row=el("div",null,"pair");list.append(row);
+  btn(row,"Garaj",garageMenu);btn(row,"Prava",pravaMenu);
+  btn(list,"Musiqa: "+(music?"yoniq":"o‘chiq"),b=>{setMusic(!music);b.textContent="Musiqa: "+(music?"yoniq":"o‘chiq")});
+}
+function startMenu(){
+  const p=panel("Qayerda haydaymiz?","Uzatma: "+(mech?"mexanika":"avtomat")),list=el("div",null,"list");p.append(list);
+  btn(list,"Shahar va taksi",()=>{leave();load(TOWN,true);toast("Qo‘l ko‘tarib turgan yo‘lovchi yonida to‘xtang",5)},"big");
+  btn(list,"Katta yo‘l",()=>{leave();load(7,true)},"big");
+  const row=el("div",null,"pair");list.append(row);
+  btn(row,mech?"Avtomatga o‘tish":"Mexanikaga o‘tish",()=>{$("modeBtn").click();showTown();startMenu()});btn(row,"Orqaga",mainMenu);
+}
+function garageMenu(msg){
+  const p=panel("Garaj","Hamyonda: "+som(wallet.money)),grid=el("div",null,"paints");p.append(grid);
+  PAINTS.forEach(([name,col,price],i)=>{
+    const owned=garage.own.includes(i);
+    const b=btn(grid,name,()=>{
+      if(!owned){if(wallet.money<price){garageMenu("Pul yetmaydi. Taksida ishlab toping");return}wallet.money-=price;saveWallet();garage.own.push(i)}
+      garage.paint=i;saveGarage();repaint();garageMenu();
+    });
+    const dot=el("i");dot.style.background=col;b.prepend(dot);
+    if(!owned)b.append(el("small",Math.round(price/1000)+" ming"));
+    b.setAttribute("aria-pressed",garage.paint===i);
+  });
+  const list=el("div",null,"list");p.append(list);
+  if(typeof msg==="string")list.append(el("p",msg,"note"));
+  btn(list,garage.tune?"Kuchaytirilgan dvigatel o‘rnatilgan":"Dvigatelni kuchaytirish · 200 ming",()=>{
+    if(garage.tune)return;
+    if(wallet.money<200000){garageMenu("Pul yetmaydi. Taksida ishlab toping");return}
+    wallet.money-=200000;saveWallet();garage.tune=true;saveGarage();garageMenu();
+  });
+  btn(list,"Orqaga",mainMenu);
+}
+function prava(){try{return localStorage.getItem("avtodrom-prava")}catch(e){return null}}
+function pravaMenu(){
+  const got=prava(),p=panel("Prava",got?"Guvohnoma olingan":"Imtihondan o‘tib, guvohnoma oling"),list=el("div",null,"list");
+  if(got){const c=el("div",null,"licence");c.append(el("b","O‘yin guvohnomasi · B toifa"),el("span","AVTODROM o‘yinidagi mukofot · "+got));p.append(c)}
+  p.append(list);
+  btn(list,"Mashqlar",()=>{leave();load(0)},"big");
+  btn(list,"Yo‘l belgilari testi",()=>{leave();load(0);$("card").hidden=true;$("quizBtn").click()});
+  btn(list,"Imtihon topshirish",()=>{leave();startExam()});
+  btn(list,"Orqaga",mainMenu);
+}
+function showTown(){load(TOWN);$("card").hidden=true;front=true;$("app").classList.add("front")}
+function home(){showTown();mainMenu()}
+function splash(){
+  wake(); /* inside the app sound may start by itself; a browser waits for the first tap */
+  const s=$("splash"),bar=$("loadbar"),txt=$("loadtxt");
+  const jobs=[()=>initMeshes(),()=>{for(let i=0;i<4;i++)blockFor(i,0)},()=>{for(let i=0;i<4;i++)blockFor(i,1)},()=>{for(let i=0;i<4;i++)blockFor(i,2)},()=>{for(let i=0;i<4;i++)blockFor(i,3)},()=>{tile=tile||highwayMesh()}];
+  let k=0;
+  setTimeout(()=>{s.classList.add("loading");
+    (function next(){
+      if(k<jobs.length){try{gl&&jobs[k]()}catch(e){console.error(e)}k++;bar.style.width=k/jobs.length*100+"%";txt.textContent="Yuklanmoqda… "+Math.round(k/jobs.length*100)+"%";setTimeout(next,230)}
+      else setTimeout(()=>{s.classList.add("gone");setTimeout(()=>s.hidden=true,500)},300);
+    })();
+  },1500);
+}
+
+/* ---- taxi ---- */
+const WHERE=["Chorsu bozori","Vokzal","Universitet","Shifoxona","Aeroport","Istirohat bog‘i","Maktab","Mahalla"];
+const NAMES=["Dilshod","Nodira","Sardor","Malika","Jasur","Gulnora","Bekzod","Zarina"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const round1000=n=>Math.round(n/1000)*1000;
+/* a point on the pavement beside a north-south street */
+function curb(i,j,y,side){return{x:i*P+side*5,y:j*P+y}}
+function newFare(first){
+  const me=pt(car,1.3,0);
+  if(first)return{...curb(0,0,20,1),name:pick(NAMES),col:"#2f7bf0"};
+  for(let k=0;k<12;k++){
+    const i=Math.round(me[0]/P)+Math.floor(Math.random()*3)-1,j=Math.floor(me[1]/P)+Math.floor(Math.random()*5)-2;
+    const f={...curb(i,j,18+Math.random()*44,Math.random()<.5?-1:1),name:pick(NAMES),col:pick(["#2f7bf0","#c22a2a","#1c7a4f","#8b46b8","#d98a12"])};
+    if(Math.hypot(f.x-me[0],f.y-me[1])>35&&!fares.some(q=>Math.hypot(q.x-f.x,q.y-f.y)<40))return f;
+  }
+}
+function resetTaxi(){ride=null;fares=[];rideT=0;if(LEVELS[lv].town){fares.push(newFare(true))}}
+function offer(f){
+  const me=pt(car,1.3,0);
+  let i,j;do{i=Math.round(me[0]/P)+Math.floor(Math.random()*9)-4;j=Math.floor(me[1]/P)+Math.floor(Math.random()*9)-4}while(Math.abs(i-me[0]/P)+Math.abs(j-me[1]/P)<2.5);
+  const to=curb(i,j,40,Math.random()<.5?-1:1),dist=Math.abs(to.x-me[0])+Math.abs(to.y-me[1]);
+  const pay=round1000(7000+dist*55),max=round1000(pay*(1.1+Math.random()*.45)),where=pick(WHERE);
+  const gone=()=>{fares=fares.filter(q=>q!==f);resume()};
+  const take=sum=>{fares=fares.filter(q=>q!==f);ride={x:to.x,y:to.y,pay:sum,n:where,who:f.name,from:tlog.length};nav=ride;resume();toast(f.name+" o‘tirdi. Yashil belgilar bo‘yicha boring: "+som(sum),4.5);[660,880].forEach((h,k)=>tone(h,.2,"triangle",.16,k*.12))};
+  const haggle=()=>townCard("Savdolashish","Yo‘lovchi "+som(pay)+" taklif qildi. Qancha so‘raysiz?",[["+20%",()=>ask(round1000(pay*1.2)),true],["+50%",()=>ask(round1000(pay*1.5))],["Orqaga",first]]);
+  const ask=sum=>{
+    if(sum<=max)townCard(f.name,"«Mayli, "+som(sum)+" bo‘lsin. Ketdik!»",[["Ketdik",()=>take(sum),true],["Olmayman",gone]]);
+    else if(sum<=max*1.15)townCard(f.name,"«Qimmat-ku. "+som(max)+"dan ortiq bermayman.»",[["Roziman",()=>take(max),true],["Olmayman",gone]]);
+    else townCard(f.name,"«Juda qimmat ekan, boshqa moshina to‘xtataman.»",[["Xo‘p",gone,true]]);
+  };
+  const first=()=>townCard("Yo‘lovchi: "+f.name,"«Aka, "+where+"ga olib borasizmi? "+som(pay)+" beraman.»\nMasofa: taxminan "+Math.round(dist/10)*10+" m.",[["Roziman",()=>take(pay),true],["Savdolashish",haggle],["Olmayman",gone]]);
+  first();
+}
+function taxiStep(dt){
+  const me=pt(car,1.3,0);
+  fares=fares.filter(f=>Math.hypot(f.x-me[0],f.y-me[1])<220);
+  if((rideT-=dt)<=0){rideT=6;if(!ride&&fares.length<2){const f=newFare();if(f)fares.push(f)}}
+  if(Math.abs(u)>.1)return;
+  if(ride){
+    if(Math.hypot(ride.x-me[0],ride.y-me[1])<10){
+      const bad=tlog.length-ride.from,tip=bad?0:round1000(ride.pay*.1),stars=Math.max(2,5-bad),sum=ride.pay+tip,who=ride.who,n=ride.n;
+      wallet.money+=sum;wallet.done++;saveWallet();if(nav===ride)nav=null;ride=null;rideT=4;
+      [523,784,1047].forEach((h,k)=>tone(h,.25,"triangle",.18,k*.1));
+      townCard("Manzilga yetdik",who+" "+n+"da tushdi.\nBaho: "+"★".repeat(stars)+"☆".repeat(5-stars)+"\nTo‘lov: "+som(sum)+(tip?" (choychaqa bilan)":""),[["Davom etish",resume,true]]);
+    }
+  }else if(!order){
+    const f=fares.find(f=>!f.seen&&Math.hypot(f.x-me[0],f.y-me[1])<9);
+    if(f){f.seen=true;offer(f)}
+    for(const q of fares)if(Math.hypot(q.x-me[0],q.y-me[1])>14)q.seen=false;
+  }
+}
+/* people waving from the pavement */
+function paintFares(o){
+  const wave=Math.sin(performance.now()/160)*.14,me=pt(car,1.3,0);
+  for(const f of fares){
+    const x=f.x,z=f.y,skin=rgb("#e2ad85"),dk=rgb("#27303f"),side=Math.sign(x-Math.round(x/P)*P)||1;
+    cube(o,x-.11,0,z-.17,x+.11,.8,z-.02,dk);cube(o,x-.11,0,z+.02,x+.11,.8,z+.17,dk);
+    cube(o,x-.18,.8,z-.26,x+.18,1.48,z+.26,rgb(f.col));cube(o,x-.15,1.52,z-.15,x+.15,1.85,z+.15,skin);
+    cube(o,x-side*.12-.07,1.3,z+.28,x-side*.12+.07,1.95,z+.4,rgb(f.col));
+    cube(o,x-side*.12-.07+wave,1.95,z+.28,x-side*.12+.07+wave,2.15,z+.4,skin);
+    cube(o,x-.07,.85,z-.4,x+.07,1.45,z-.28,rgb(f.col));
+    if(!ride&&!order){const h=3+Math.sin(performance.now()/300)*.2;cone(o,x,h,z,.02,.38,.55,rgb("#ffc400"),4)}
+  }
+}
+
+/* ---- route along the streets ---- */
+/* shortest way over the road grid, never turning back on the spot */
+let routeKey="",routePts=null;
+function route(){
+  if(!nav)return null;
+  const me=pt(car,1.3,0),near=v=>Math.round(v/P)*P,hx=Math.cos(car.a),hy=Math.sin(car.a);
+  const onV=Math.abs(me[0]-near(me[0]))<=Math.abs(me[1]-near(me[1]));
+  const destV=Math.abs(nav.x-near(nav.x))<=Math.abs(nav.y-near(nav.y));
+  /* destination projected on its street */
+  const goal=destV?[near(nav.x),nav.y]:[nav.x,near(nav.y)];
+  const start=onV?[near(me[0]),me[1]]:[me[0],near(me[1])];
+  const d0=onV?(hy>=0?2:0):(hx>=0?1:3);
+  /* is the goal on the straight piece from a, heading d, up to b? */
+  const on=(a,b)=>{const ax=a[0]===b[0]?1:0,o=1-ax;return Math.abs(goal[o]-a[o])<1&&Math.abs(b[o]-a[o])<1&&(goal[ax]-a[ax])*(goal[ax]-b[ax])<=0};
+  const ax=onV?1:0,sign=onV?DIRS[d0][1]:DIRS[d0][0];
+  const k=sign>0?Math.floor(start[ax]/P)+1:Math.ceil(start[ax]/P)-1;
+  const first=onV?[start[0],k*P]:[k*P,start[1]];
+  if(on(start,first))return[start,goal];
+  const key=first.join()+d0+goal.join();
+  if(key!==routeKey){
+    routeKey=key;
+    const queue=[{p:first,d:d0,from:null}],done=new Set();let found=null;
+    for(let q=0;q<queue.length&&q<8000&&!found;q++){
+      const n=queue[q];
+      for(let d=0;d<4;d++){
+        if(d===(n.d+2)%4)continue;
+        const to=[n.p[0]+DIRS[d][0]*P,n.p[1]+DIRS[d][1]*P],id=to.join()+d;
+        if(on(n.p,to)){found=n;break}
+        if(!done.has(id)){done.add(id);queue.push({p:to,d,from:n})}
+      }
+    }
+    routePts=[goal];for(let n=found;n;n=n.from)routePts.unshift(n.p);
+  }
+  return[start,...routePts];
+}
+/* right-hand lane position of every segment */
+const lanes=pts=>pts.slice(1).map((b,i)=>{const a=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1)return null;const dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l;return{x:a[0]-dy*2,y:a[1]+dx*2,dx,dy,l}}).filter(Boolean);
+function paintRoute(o){
+  const pts=route();if(!pts)return;
+  const col=rgb("#25e07c",.85),flow=(performance.now()/110)%5;
+  let walked=0,next=4+flow;
+  for(const s of lanes(pts)){
+    while(next<walked+s.l&&next<90){
+      const d=next-walked,x=s.x+s.dx*d,y=s.y+s.dy*d,P2=(f,w)=>[x+s.dx*f-s.dy*w,.045,y+s.dy*f+s.dx*w];
+      for(const w of[-1,1])poly(o,[P2(.9,0),P2(-.2,w*1.1),P2(-.9,w*1.1),P2(.2,0)],col);
+      next+=5;
+    }
+    walked+=s.l;if(walked>90)break;
+  }
+}
+
+/* ---- music: a small loop generated on the fly ---- */
+const CHORDS=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+const LEAD=[0,-1,2,-1,1,2,-1,0,2,-1,1,-1,0,1,2,-1];
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function note(freq,at,dur,type,vol){
+  const o=audio.createOscillator(),g2=audio.createGain();o.type=type;o.frequency.value=freq;
+  g2.gain.setValueAtTime(.0001,at);g2.gain.linearRampToValueAtTime(vol,at+.03);g2.gain.exponentialRampToValueAtTime(.0001,at+dur);
+  o.connect(g2);g2.connect(audio.destination);o.start(at);o.stop(at+dur+.05);
+}
+setInterval(()=>{
+  if(!audio||!music||document.hidden||audio.state!=="running"){musicNext=0;return}
+  const beat=.26,now=audio.currentTime,k=front?1:.45;
+  if(musicNext<now)musicNext=now+.05;
+  while(musicNext<now+.4){
+    const step=musicStep%16,chord=CHORDS[Math.floor(musicStep/16)%4];
+    if(step===0)for(const n of chord)note(hz(n),musicNext,beat*15,"triangle",.022*k);
+    if(step%4===0)note(hz(chord[0]-12),musicNext,beat*2.5,"sine",.09*k);
+    if(LEAD[step]>=0)note(hz(chord[LEAD[step]]+12),musicNext,beat*1.6,"sine",.05*k);
+    if(step%4===2)note(6500,musicNext,.035,"square",.006*k);
+    musicStep++;musicNext+=beat;
+  }
+},120);
+function wake(){if(!soundTouched){soundTouched=true;enableSound()}else if(audio)audio.resume()}
+function setMusic(v){music=v;try{localStorage.setItem("avtodrom-music",v?"on":"off")}catch(e){}$("musicBtn").setAttribute("aria-pressed",v)}
+addEventListener("pointerdown",wake,{once:true});
+$("musicBtn").onclick=()=>setMusic(!music);$("musicBtn").setAttribute("aria-pressed",music);
+$("homeBtn").onclick=()=>{endExam();home()};
+
+home();splash();
 let last=performance.now(),acc=0;
 function qLabel(){const b=$("qBtn");if(b)b.textContent="Grafika: "+QN[qMode]+" · "+Math.round(fps)+" FPS"}
 function meter(ms){
