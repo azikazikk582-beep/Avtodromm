@@ -70,11 +70,18 @@ jobs:
                   applicationId 'uz.avtodrom.oyin'
                   minSdk 24
                   targetSdk 35
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode ${{ github.run_number }}
+                  versionName '1.1'
               }
           }
           EOF
+
+      # keep one signing key between builds, so a new APK installs over the old one
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: avtodrom-debug-keystore-v1
 
       - name: Build APK
         run: gradle --no-daemon assembleDebug

@@ -33,7 +33,7 @@ button[aria-pressed="true"]{background:var(--sign);border-color:#77aaff;color:va
 #engine.off{background:var(--stop);border-color:#ff8a80;color:#fff;box-shadow:none}
 #hand[aria-pressed="true"]{background:var(--stop);border-color:#ff8a80}
 #drive{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
-#wheel{width:122px;height:122px;touch-action:none;cursor:grab;border-radius:50%;margin:0 auto;flex:none;filter:drop-shadow(0 6px 8px #0009)}
+#wheel{width:122px;height:122px;touch-action:none;cursor:grab;border-radius:50%;margin:0 auto;flex:none}
 #clutch{position:relative;width:52px;height:146px;flex:none;border-radius:10px;background:#05080c;border:1px solid var(--line);touch-action:none;cursor:ns-resize;overflow:hidden}
 #bite{position:absolute;left:0;right:0;top:30%;height:45%;background:#ffc40030;border-block:1px dashed var(--warn)}
 #knob{position:absolute;left:4px;right:4px;height:28px;top:0;border-radius:7px;background:repeating-linear-gradient(#e3e9ef 0 3px,#7c8895 3px 6px);box-shadow:0 3px 6px #000a}
@@ -154,7 +154,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <nav id="tabs" aria-label="Mashqlar"></nav>
     <button id="fullBtn">⛶ To‘liq ekran</button>
     <button id="camBtn">Kamera</button>
-    <button id="skyBtn">Kun</button>
+    <button id="skyBtn">Kun</button><button id="qBtn" type="button">Grafika: Avto</button>
     <button id="modeBtn">Mexanika</button>
     <button id="soundBtn" aria-pressed="false">Ovoz</button>
     <button id="guideBtn" aria-pressed="true">Yordam</button>
@@ -548,7 +548,8 @@ function drawCar(x,y,a,color,player){
   g.restore();
 }
 function draw(){
-  const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+  if(cam!=="top"&&frameN%5)return;
+  const dpr=Math.min(devicePixelRatio||1,cam==="top"?QS[qi].r+.25:1),W=cv.clientWidth,H=cv.clientHeight;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const L=LEVELS[lv],[vx,vy,vw,vh]=L.road?[car.x-13,car.y-28,26,36]:L.city?[isFree()?car.x-13:2,car.y-20,26,30]:L.laps?[car.x-16,car.y-16,32,32]:L.view||[0,0,L.w,L.h];
   const turn=W>H&&vw/vh<.75,s=turn?Math.min(W/vh,H/vw):Math.min(W/vw,H/vh);
@@ -601,7 +602,13 @@ function draw(){
 }
 
 /* ---------- 3D renderer (WebGL) ---------- */
-const glc=$("gl"),gl=glc.getContext("webgl",{antialias:true});
+/* graphics quality: "auto" steps down until the frame rate is comfortable */
+const QS=[{r:1.5,det:1,far:112},{r:1.1,det:1,far:105},{r:.85,det:0,far:95},{r:.65,det:0,far:80}];
+const QN={auto:"Avto",high:"Yuqori",low:"Past"};
+let qMode="auto",qi=1,fps=60,fpsN=0,fpsT=0,slow=0,frameN=0,cull=null;
+try{qMode=localStorage.getItem("avtodrom-q")||"auto"}catch(e){}
+if(qMode==="high")qi=0;else if(qMode==="low")qi=2;
+const glc=$("gl"),gl=glc.getContext("webgl",{antialias:qMode==="high",powerPreference:"high-performance"});
 let cam="chase",built=-1,scene,prog,loc,meshes={},dyn,eye=null,look=null,shake=0,roll=0;
 const SKIES={day:{n:"Kun",sky:[.73,.83,.94],zen:[.24,.47,.85],lum:1},night:{n:"Tun",sky:[.07,.1,.18],zen:[.01,.02,.07],lum:.3},rain:{n:"Yomg‘ir",sky:[.55,.59,.65],zen:[.34,.38,.45],lum:.74}};
 let sky="day",acc3=0,prevU=0,judT=0,squealT=0;
@@ -617,13 +624,13 @@ if(gl){
     #else
     precision mediump float;
     #endif
-    uniform vec3 sky,zen,eyep;uniform float lum,shine;uniform vec4 lamp;varying vec3 w3,nr;varying vec4 col;varying float d;
+    uniform vec3 sky,zen,eyep;uniform float lum,shine,det;uniform vec4 lamp;varying vec3 w3,nr;varying vec4 col;varying float d;
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
     void main(){
       vec3 N=normalize(nr),V=normalize(eyep-w3);if(dot(N,V)<0.)N=-N;
       vec3 base=col.rgb;
-      if(shine==0.&&col.a>.99&&N.y>.9&&w3.y<2.){vec2 g=mod(w3.xz,240.);float near=1.-smoothstep(8.,34.,d),sat=max(max(base.r,base.g),base.b)-min(min(base.r,base.g),base.b);
+      if(det>.5&&d<60.&&shine==0.&&col.a>.99&&N.y>.9&&w3.y<2.){vec2 g=mod(w3.xz,240.);float near=1.-smoothstep(8.,34.,d),sat=max(max(base.r,base.g),base.b)-min(min(base.r,base.g),base.b);
         if(sat<.12&&base.r<.45)base*=1.+(nz(g*13.)-.5)*.42*near+(nz(g*.8)-.5)*.16;
         else if(base.g>base.r*1.1&&base.g>base.b)base*=1.+(nz(g*6.)-.5)*.5*near+(nz(g*.3)-.5)*.34;
         else if(w3.y<.2)base*=1.+(nz(g*4.)-.5)*.1*near;}
@@ -636,7 +643,7 @@ if(gl){
       float beam=lum<.5?smoothstep(15.,2.,al)*smoothstep(-.1,.6,al)*smoothstep(1.4+al*.35,.2,side):0.;
       gl_FragColor=vec4(mix(lit*(lum+beam*1.1),sky,clamp((d-35.)/75.,0.,1.)),col.a);}`));
   gl.linkProgram(prog);gl.useProgram(prog);
-  loc={p:gl.getAttribLocation(prog,"p"),n:gl.getAttribLocation(prog,"n"),c:gl.getAttribLocation(prog,"c"),vp:gl.getUniformLocation(prog,"vp"),lum:gl.getUniformLocation(prog,"lum"),lamp:gl.getUniformLocation(prog,"lamp"),sky:gl.getUniformLocation(prog,"sky"),zen:gl.getUniformLocation(prog,"zen"),eyep:gl.getUniformLocation(prog,"eyep"),shine:gl.getUniformLocation(prog,"shine"),m:gl.getUniformLocation(prog,"m")};
+  loc={p:gl.getAttribLocation(prog,"p"),n:gl.getAttribLocation(prog,"n"),c:gl.getAttribLocation(prog,"c"),vp:gl.getUniformLocation(prog,"vp"),lum:gl.getUniformLocation(prog,"lum"),lamp:gl.getUniformLocation(prog,"lamp"),sky:gl.getUniformLocation(prog,"sky"),zen:gl.getUniformLocation(prog,"zen"),eyep:gl.getUniformLocation(prog,"eyep"),shine:gl.getUniformLocation(prog,"shine"),det:gl.getUniformLocation(prog,"det"),m:gl.getUniformLocation(prog,"m")};
   for(const k of["p","n","c"])gl.enableVertexAttribArray(loc[k]);
   dyn=gl.createBuffer();
 }
@@ -659,6 +666,26 @@ function cone(o,x,y,z,r0,r1,h,col,n=10){
     poly(o,[[x,y+h,z],P(a,r1,h),P(b,r1,h)],col,[x,y,z])}
 }
 function upload(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return{b,n:data.length/10}}
+function chunked(data,size=22){
+  const map=new Map();
+  for(let i=0;i<data.length;i+=30){const x=(data[i]+data[i+10]+data[i+20])/3,z=(data[i+2]+data[i+12]+data[i+22])/3,k=Math.floor(x/size)+","+Math.floor(z/size);
+    let a=map.get(k);if(!a)map.set(k,a=[]);for(let j=0;j<30;j++)a.push(data[i+j])}
+  const parts=[];
+  for(const a of map.values()){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+    for(let i=0;i<a.length;i+=10){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);z0=Math.min(z0,a[i+2]);z1=Math.max(z1,a[i+2])}
+    parts.push({...upload(a),x:(x0+x1)/2,z:(z0+z1)/2,rad:Math.hypot(x1-x0,z1-z0)/2})}
+  return{parts};
+}
+/* is a circle on the ground inside the camera's view and before the fog? */
+function seen(x,z,r){
+  if(!cull)return true;
+  const dx=x-cull.x,dz=z-cull.z,depth=dx*cull.fx+dz*cull.fz,side=Math.abs(dx*cull.fz-dz*cull.fx);
+  return depth>-r&&depth<cull.far+r&&depth*cull.s-side*cull.c>-r;
+}
+function setCull(e,t,vf,asp){
+  const fx=t[0]-e[0],fz=t[2]-e[2],l=Math.hypot(fx,fz)||1,h=Math.atan(Math.tan(vf/2)*asp)+.08;
+  cull={x:e[0],z:e[2],fx:fx/l,fz:fz/l,s:Math.sin(h),c:Math.cos(h),far:QS[qi].far};
+}
 /* smooth surfaces: a ring of points swept along the car */
 function addTri(o,v,n,col){for(let i=0;i<3;i++)o.push(...v[i],...n[i],...col)}
 function loft(o,stations,ring,colorAt){
@@ -796,7 +823,7 @@ function drawSky(e,t,fov,asp){
   if(!skyProg){
     const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o};
     skyProg=gl.createProgram();
-    gl.attachShader(skyProg,sh(gl.VERTEX_SHADER,"attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}"));
+    gl.attachShader(skyProg,sh(gl.VERTEX_SHADER,"attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,.99999,1.);}"));
     gl.attachShader(skyProg,sh(gl.FRAGMENT_SHADER,`#ifdef GL_FRAGMENT_PRECISION_HIGH
       precision highp float;
       #else
@@ -825,13 +852,13 @@ function drawSky(e,t,fov,asp){
     skyLoc={};for(const k of["fwd","rgt","upv","sky","zen","tanf","time","mode"])skyLoc[k]=gl.getUniformLocation(skyProg,k);skyLoc.a=gl.getAttribLocation(skyProg,"a");
   }
   const S=SKIES[sky],z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x),f=Math.tan(fov/2);
-  gl.useProgram(skyProg);gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(skyProg);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);
   for(const k of[loc.p,loc.n,loc.c])gl.disableVertexAttribArray(k);
   gl.enableVertexAttribArray(skyLoc.a);gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);gl.vertexAttribPointer(skyLoc.a,2,gl.FLOAT,false,0,0);
   gl.uniform3f(skyLoc.fwd,-z[0],-z[1],-z[2]);gl.uniform3fv(skyLoc.rgt,x);gl.uniform3fv(skyLoc.upv,y);gl.uniform3fv(skyLoc.sky,S.sky);gl.uniform3fv(skyLoc.zen,S.zen);
   gl.uniform2f(skyLoc.tanf,f*asp,f);gl.uniform1f(skyLoc.time,performance.now()/1000%1000);gl.uniform1f(skyLoc.mode,sky==="night"?1:sky==="rain"?2:0);
   gl.drawArrays(gl.TRIANGLES,0,3);
-  gl.disableVertexAttribArray(skyLoc.a);gl.useProgram(prog);for(const k of[loc.p,loc.n,loc.c])gl.enableVertexAttribArray(k);gl.enable(gl.DEPTH_TEST);
+  gl.disableVertexAttribArray(skyLoc.a);gl.useProgram(prog);for(const k of[loc.p,loc.n,loc.c])gl.enableVertexAttribArray(k);gl.depthFunc(gl.LESS);gl.depthMask(true);
 }
 /* soft shadow under a car */
 function shadow(o,c){
@@ -847,7 +874,7 @@ function buildScene(){
   if(LEVELS[lv].town){initMeshes();return}
   if(LEVELS[lv].road){initMeshes();tile=tile||highwayMesh();return}
   if(built===lv)return;built=lv;
-  if(scene){gl.deleteBuffer(scene.b);for(const c of meshes.parked||[])gl.deleteBuffer(c.b)}
+  if(scene){for(const p of scene.parts)gl.deleteBuffer(p.b);for(const c of meshes.parked||[])gl.deleteBuffer(c.b)}
   initMeshes();
   const L=LEVELS[lv],o=[],W=L.w,H=L.h;
   const flat=(x0,y0,x1,y1,col,lift=0)=>{const n=L.slope?Math.ceil((y1-y0)/.5):1;for(let i=0;i<n;i++){const a=y0+(y1-y0)*i/n,b=y0+(y1-y0)*(i+1)/n;poly(o,[[x0,hgt(a)+lift,a],[x1,hgt(a)+lift,a],[x1,hgt(b)+lift,b],[x0,hgt(b)+lift,b]],col)}};
@@ -886,7 +913,7 @@ function buildScene(){
   if(!L.city)for(const x of[-1.2,W+1.2])for(let y=3;y<H;y+=9){cone(o,x,0,y,.07,.05,4,rgb("#7c8591"),6);cube(o,x-.35,4,y-.12,x+.35,4.15,y+.12,rgb("#e9edf2"))}
   const bx=W/2;if(!L.city){cube(o,bx-9,0,-16,bx+9,5,-10,rgb("#d9cbb2"));cube(o,bx-9.3,5,-16.3,bx+9.3,5.5,-9.7,rgb("#9c4a3c"));
   for(let i=-7;i<=7;i+=2.8)for(const y of[1,3.1])cube(o,bx+i-.7,y,-10.02,bx+i+.7,y+1.2,-9.98,rgb("#3d5a7a"));}
-  scene=upload(o);
+  scene=chunked(o);
   meshes.parked=L.cars.map(r=>carMesh(r[4],false));
 }
 /* matrices (column-major) */
@@ -900,6 +927,7 @@ function viewProj(e,t,fov,asp){
   return mul([f/asp,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0],[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]);
 }
 function paint(mesh,m,shine=0){
+  if(mesh.parts){for(const p of mesh.parts)if(seen(m[12]+p.x,m[14]+p.z,p.rad))paint(p,m,shine);return}
   gl.uniform1f(loc.shine,shine);
   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);
   gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(loc.c,4,gl.FLOAT,false,40,24);
@@ -911,7 +939,7 @@ function carMatrix(c){
 }
 function render3d(dt){
   if(!gl)return;
-  const dpr=Math.min(devicePixelRatio||1,1.5),W=glc.clientWidth,H=glc.clientHeight;
+  const dpr=Math.min(devicePixelRatio||1,QS[qi].r),W=glc.clientWidth,H=glc.clientHeight;
   if(cam==="top"){$("stage").classList.remove("cockpit");return}
   if(!W)return;
   if(glc.width!==Math.round(W*dpr)||glc.height!==Math.round(H*dpr)){glc.width=Math.round(W*dpr);glc.height=Math.round(H*dpr)}
@@ -935,7 +963,7 @@ function render3d(dt){
   {const p=pt(car,back?REAR:FRONT,0),k=back?-1:1;gl.uniform4f(loc.lamp,p[0],p[1],k*Math.cos(car.a),k*Math.sin(car.a));}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
   const vf=W/H<1.3?fov*1.15:fov;
-  drawSky(e,t,vf,W/H);gl.uniform3fv(loc.zen,S.zen);gl.uniform3fv(loc.eyep,e);
+  setCull(e,t,vf,W/H);gl.uniform1f(loc.det,QS[qi].det);gl.uniform3fv(loc.zen,S.zen);gl.uniform3fv(loc.eyep,e);
   gl.uniformMatrix4fv(loc.vp,false,viewProj(e,t,vf,W/H));
   paintScene();
   const L=LEVELS[lv];
@@ -954,8 +982,9 @@ function render3d(dt){
     const lc=liveCabin();gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(lc),gl.DYNAMIC_DRAW);paint({b:dyn,n:lc.length/10},M);
   }
   for(const tc of traffic){
+    if(!seen(tc.x,tc.y,3))continue;
     const key="t"+tc.col;meshes[key]=meshes[key]||carMesh(tc.col,false);const m=carMatrix(tc);paint(meshes[key],m,.85);
-    for(const f of[0,WB])for(const z of[-.82,.82])paint(meshes.wheel,mul(m,tr(f,.35,z)),.25);
+    if(Math.hypot(tc.x-car.x,tc.y-car.y)<45)for(const f of[0,WB])for(const z of[-.82,.82])paint(meshes.wheel,mul(m,tr(f,.35,z)),.25);
   }
   {
     const q=[],blink=signal&&Math.floor(performance.now()/380)%2===0,amber=rgb("#ffb000");
@@ -973,6 +1002,7 @@ function render3d(dt){
     }
   }
   if(L.town)paintTownMoving();
+  drawSky(e,t,vf,W/H);
   /* overlays: goal areas, gate arrows, guide tracks, shadow */
   const o=[];
   const area=(r,col)=>{const[a,b,c,d]=r,n=L.slope?10:1;for(let i=0;i<n;i++){const p=b+(d-b)*i/n,q=b+(d-b)*(i+1)/n;poly(o,[[a,hgt(p)+.02,p],[c,hgt(p)+.02,p],[c,hgt(q)+.02,q],[a,hgt(q)+.02,q]],col)}
@@ -997,7 +1027,7 @@ function render3d(dt){
     if(w>0&&h>0){
       gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,w,h);gl.viewport(x,y,w,h);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       const vp=viewProj(at(-.82,1.35,0),at(-7,.3,0),.62,w/h);for(const i of[0,4,8,12])vp[i]=-vp[i];
-      gl.uniformMatrix4fv(loc.vp,false,vp);paintScene();
+      gl.uniformMatrix4fv(loc.vp,false,vp);setCull(at(-.82,1.35,0),at(-7,.3,0),.62,w/h);cull.far=60;paintScene();
       traffic.forEach(tc=>{const k="t"+tc.col;if(meshes[k])paint(meshes[k],carMatrix(tc),.8)});
       L.cars.forEach((r,i)=>paint(meshes.parked[i],carMatrix({x:(r[0]+r[2])/2,y:r[3]+REAR,a:UP})));
       gl.disable(gl.SCISSOR_TEST);
@@ -1077,7 +1107,7 @@ function highwayMesh(){
   for(const x of[15.8,27.2])cube(o,x,0,60,x+.2,6,60.2,rgb("#59616d"));
   cube(o,16,5,59.9,27.2,6.4,60.3,rgb("#1457c2"));for(let i=0;i<3;i++)cube(o,laneX(i)-.9,5.55,60.31,laneX(i)+.9,5.8,60.33,white);
   cube(o,27.5,0,140,27.6,2.2,140.1,rgb("#aab1bb"));cone(o,27.55,2.2,140.05,.6,.6,.1,rgb("#d8232a"),12);cube(o,27.3,2.31,139.8,27.8,2.32,140.3,white);
-  return upload(o);
+  return chunked(o);
 }
 
 /* ====== endless town: streets, lights, fuel, shops, deliveries, map ====== */
@@ -1276,7 +1306,7 @@ function blockMesh(t,seed){
     sign(o,9.5,13,p.s,p.c);sign(o,9.5,67,p.s,p.c);
     for(let k=18;k<66;k+=8)tree(70,k,.9);
   }
-  return upload(o);
+  return chunked(o);
 }
 const blockFor=(i,j)=>{const t=kind(i,j),seed=t==="house"?mod(i+j*2,3):0;return blocks[t+seed]=blocks[t+seed]||blockMesh(t,seed)};
 function paintTown(){
@@ -1692,10 +1722,11 @@ function horn(){enableSound();tone(415,.6,"square",.14);tone(520,.6,"square",.12
 const rc=$("rain"),rg=rc.getContext("2d"),drops=Array.from({length:140},()=>[Math.random(),Math.random(),.6+Math.random()]);
 let rainT=0;
 function effects(dt){
-  const W=rc.clientWidth,H=rc.clientHeight;
-  if(rc.width!==W||rc.height!==H){rc.width=W;rc.height=H}
-  rg.clearRect(0,0,W,H);
-  if(sky==="rain"){
+  if(sky!=="rain"){if(rc.width>1)rc.width=rc.height=1}
+  else{
+    const W=rc.clientWidth,H=rc.clientHeight;
+    if(rc.width!==W||rc.height!==H){rc.width=W;rc.height=H}
+    rg.clearRect(0,0,W,H);
     rg.strokeStyle="#dbe8ff70";rg.lineWidth=1.2;rg.beginPath();
     for(const d of drops){d[1]+=dt*d[2]*1.7;if(d[1]>1){d[1]=0;d[0]=Math.random()}rg.moveTo(d[0]*W,d[1]*H);rg.lineTo(d[0]*W-3,d[1]*H+14*d[2])}
     rg.stroke();
@@ -1708,6 +1739,8 @@ function effects(dt){
 }
 function setSky(k){sky=SKIES[k]?k:"day";$("skyBtn").textContent=SKIES[sky].n;try{localStorage.setItem("avtodrom-sky",sky)}catch(e){}}
 $("skyBtn").onclick=()=>{const k=Object.keys(SKIES);setSky(k[(k.indexOf(sky)+1)%k.length])};
+$("qBtn").onclick=()=>{qMode={auto:"low",low:"high",high:"auto"}[qMode];qi=qMode==="high"?0:qMode==="low"?2:1;slow=0;qLabel();try{localStorage.setItem("avtodrom-q",qMode)}catch(e){}};
+qLabel();
 let savedSky="day";try{savedSky=localStorage.getItem("avtodrom-sky")||"day"}catch(e){}
 setSky(savedSky);
 
@@ -1741,10 +1774,26 @@ addEventListener("blur",()=>{for(const k in input)input[k]=false;cTarget=0});
 
 load(0);home();
 let last=performance.now(),acc=0;
+function qLabel(){const b=$("qBtn");if(b)b.textContent="Grafika: "+QN[qMode]+" · "+Math.round(fps)+" FPS"}
+function meter(ms){
+  fpsN++;fpsT+=ms;
+  if(fpsT<1500)return;
+  fps=fpsN*1000/fpsT;fpsN=fpsT=0;qLabel();
+  if(qMode!=="auto"||state!=="play"||document.hidden)return;
+  slow=fps<42?slow+1:0;
+  if(slow>=2&&qi<QS.length-1){qi++;slow=0}
+}
+let shown=0;
 (function loop(now){
-  const dt=Math.min(.1,((now||last)-last)/1000);acc+=dt;last=now||last;
+  requestAnimationFrame(loop);
+  now=now||last;
+  if(now-shown<14&&now!==last)return; /* 90/120 Hz screens: 60 frames are enough */
+  const ms=Math.min(250,now-shown);shown=now;
+  const dt=Math.min(.1,(now-last)/1000);acc+=dt;last=now;frameN++;
   while(acc>=1/60){step(1/60);acc-=1/60}
-  hud();townHud();hum();park(dt);effects(dt);extraTick(dt);render3d(dt);draw();requestAnimationFrame(loop);
+  if(frameN%2===0){hud();extraTick(dt*2)}
+  if(frameN%6===0)townHud();
+  hum();park(dt);effects(dt);render3d(dt);draw();meter(ms);
 })(last);
 })();
 </script>
