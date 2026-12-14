@@ -224,6 +224,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card2 .buy{background:var(--go);border-color:#4fe39a}
 #front h3,#sheet .list h3{margin:6px 0 0;font-size:13px;color:var(--warn)}
 #sheet .list{max-width:460px}#sheet .list button[aria-pressed="true"]{background:var(--sign)}
+#place{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:calc(var(--t) + 40px);font-size:11px;font-weight:800;background:#0b0f15cc;border:1px solid #ffffff33;border-radius:8px;padding:3px 9px;white-space:nowrap;pointer-events:none}
+#app.front #place{display:none}
 @keyframes pop{from{transform:scale(.5) rotate(-120deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 #fullBtn{display:none!important}
@@ -292,7 +294,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div id="stick" aria-label="Yurish dastagi"><i></i></div><div id="acts"></div>
     <div id="mirL" class="side"></div><div id="mirR" class="side"></div>
     <div id="nav" hidden><i id="arrow"></i><span id="navt"></span></div>
-    <div id="toast" role="status"></div>
+    <div id="place" hidden></div><div id="toast" role="status"></div>
     <div id="card"></div>
   </div>
   <div class="col rt">
@@ -1254,8 +1256,159 @@ function highwayMesh(){
 /* ====== endless town: streets, lights, fuel, shops, deliveries, map ====== */
 const P=80,RW=4,TOWN=8;
 const mod=(a,n)=>((a%n)+n)%n;
+/* ====== central Tashkent: landmarks, street names, places visited ====== */
+/* about one block for 450 m, i grows to the east and j to the south, Amir Temur square at the centre */
+const C_={white:"#eef0f2",stone:"#d8cdb4",sand:"#c9a877",brick:"#b5835a",blue:"#2aa3b8",deep:"#1d6f9c",gold:"#e8b830",green:"#3f8f4f",glass:"#4f86b5",dark:"#2b3440",grey:"#9aa1ab",red:"#c0463c",water:"#4aa3e0"};
+const bx=(o,x0,z0,x1,z1,y0,y1,c,a)=>cube(o,x0,y0,z0,x1,y1,z1,rgb(C_[c]||c,a));
+const dome=(o,x,y,z,r,h,c,n=14)=>{for(let k=0;k<6;k++){const a=k/6*1.5708,b=(k+1)/6*1.5708;cone(o,x,y+h*Math.sin(a),z,r*Math.cos(a),Math.max(.05,r*Math.cos(b)),h*(Math.sin(b)-Math.sin(a)),rgb(C_[c]||c),n)}
+  cone(o,x,y+h,z,.18,.02,r*.22+.5,rgb(C_.gold),6)};
+const round=(o,x,y,z,r0,r1,h,c,n=16,a)=>cone(o,x,y,z,r0,r1,h,rgb(C_[c]||c,a),n);
+const minaret=(o,x,z,h,r)=>{round(o,x,0,z,r,r*.7,h,"brick",10);round(o,x,h*.55,z,r*1.02,r*.98,.8,"blue",10);round(o,x,h,z,r*1.15,r*1.15,1.2,"stone",10);dome(o,x,h+1.2,z,r*.8,r*1.2,"blue",10)};
+/* a tall doorway with a pointed blue niche, facing north or south */
+const portal=(o,x,z,w,h,dir)=>{bx(o,x-w/2,z-.8,x+w/2,z+.8,0,h,"sand");const zz=z+dir*.83;
+  poly(o,[[x-w*.3,0,zz],[x+w*.3,0,zz],[x+w*.3,h*.6,zz],[x,h*.86,zz],[x-w*.3,h*.6,zz]],rgb(C_.deep),[x,h*.4,z]);
+  const z2=zz+dir*.03;poly(o,[[x-w*.1,0,z2],[x+w*.1,0,z2],[x+w*.1,h*.28,z2],[x,h*.36,z2],[x-w*.1,h*.28,z2]],rgb("#5a3b28"),[x,h*.2,z]);
+  bx(o,x-w/2,z-.9,x+w/2,z+.9,h,h+.7,"blue")};
+/* rows of windows on the four walls, some lit at night */
+const glaze=(o,x0,z0,x1,z1,y0,y1,step=3,c="#2d4a6d")=>{for(let y=y0;y<y1-1;y+=step){const col=rgb(c,frac(Math.sin(y*12.3+x0*3.1)*4375.5)<.45?2:1);
+  cube(o,x0+.6,y,z0-.06,x1-.6,y+step*.55,z0,col);cube(o,x0+.6,y,z1,x1-.6,y+step*.55,z1+.06,col);cube(o,x0-.06,y,z0+.6,x0,y+step*.55,z1-.6,col);cube(o,x1,y,z0+.6,x1+.06,y+step*.55,z1-.6,col)}};
+const trees=(o,list,s=1)=>{for(const[x,z]of list)leafTree(o,x,z,s,x*3+z)};
+const circlePts=(n,r,cx=40,cz=40)=>Array.from({length:n},(_,k)=>[cx+Math.cos(k/n*6.283)*r,cz+Math.sin(k/n*6.283)*r]);
+const fountain=(o,x,z,r)=>{round(o,x,0,z,r,r,.6,"grey",18);round(o,x,.6,z,r*.85,r*.85,.05,"water",18);round(o,x,.6,z,.3,.1,r*.7,"white",8)};
+const bazaarStall=(o,x,z,c)=>{bx(o,x-1.6,z-1,x+1.6,z+1,0,1,"#8a6236");for(const[dx,dz]of[[-1.6,-1],[1.5,-1],[-1.6,.9],[1.5,.9]])bx(o,x+dx,z+dz,x+dx+.1,z+dz+.1,1,2.3,"grey");bx(o,x-1.9,z-1.3,x+1.9,z+1.3,2.3,2.55,c);for(let k=0;k<4;k++)bx(o,x-1.3+k*.75,z-.6,x-.8+k*.75,z+.5,1,1.35,["red","gold","green","#e8782a"][k])};
+
+const SIGHTS=[
+ {i:0,j:-1,n:"Amir Temur xiyoboni",s:"TEMUR XIYOBONI",ground:"#5f8f4a",build(o){
+  round(o,40,0,40,11,11,.5,"stone",24);bx(o,37,36.5,43,43.5,.5,5,"#8d5a4a");bx(o,36.4,36,43.6,44,5,5.6,"stone");
+  const br="#5b6b46";for(const[x,z]of[[38.6,38.4],[41,38.4],[38.6,41.2],[41,41.2]])bx(o,x,z,x+.45,z+.45,5.6,8,br);
+  bx(o,38.3,38,41.8,41.9,8,10,br);bx(o,39.2,37,40.8,38.6,9.4,11.4,br);bx(o,39.3,35.8,40.7,37.2,10.8,11.9,br);bx(o,39.2,39.4,40.8,40.6,10,12.4,br);bx(o,39.6,39.6,40.5,40.4,12.4,13.3,br);bx(o,40.8,39.8,42.4,40.2,11.4,11.9,br);
+  for(const p of circlePts(4,22))fountain(o,p[0],p[1],2.6);trees(o,circlePts(16,28),1.1);trees(o,circlePts(8,17),.8)}},
+ {i:1,j:-1,n:"Toshkent kurantlari",s:"KURANTLAR",ground:"#8d939d",build(o){
+  for(const z of[30,50]){bx(o,16,z-4,24,z+4,0,18,"stone");bx(o,15.4,z-4.6,24.6,z+4.6,18,19,"sand");glaze(o,16,z-4,24,z+4,3,12,4);
+   bx(o,17,z-3,23,z+3,19,25,"stone");for(const x of[16.9,23]){bx(o,x,z-1.8,x+.1,z+1.8,20.2,23.8,"white",2);bx(o,x-.03,z-.12,x+.13,z+.12,22,23.4,"dark");bx(o,x-.03,z-.12,x+.13,z+1.2,21.9,22.15,"dark")}
+   dome(o,20,25,z,3.4,3.6,"gold")}
+  fountain(o,48,40,6);trees(o,[[34,14],[48,14],[62,14],[34,66],[48,66],[62,66],[64,30],[64,50]])}},
+ {i:1,j:0,n:"O‘zbekiston mehmonxonasi",s:"UZBEKISTON",ground:"#8d939d",build(o){
+  for(let k=-4;k<=4;k++){const x=40+k*5,z=40+k*k*.7;bx(o,x-2.7,z-5,x+2.7,z+5,0,40,"white");for(let y=4;y<39;y+=3.2)bx(o,x-2.3,z-5.12,x+2.3,z+5.12,y,y+1.7,"#35618a",(k+y|0)%3?1:2);bx(o,x-2.7,z-5.5,x+2.7,z+5.5,40,41,"sand")}
+  bx(o,30,22,50,34,0,5,"stone");glaze(o,30,22,50,34,1,5,3);fountain(o,40,13,3.5);trees(o,[[14,14],[22,12],[58,12],[66,14],[14,66],[66,66]])}},
+ {i:-2,j:-1,n:"Mustaqillik maydoni",s:"MUSTAQILLIK",ground:"#a9aeb6",build(o){
+  for(let k=0;k<13;k++){if(k===6)continue;const x=12+k*4.7;bx(o,x,29,x+1,31,0,11,"white")}
+  bx(o,11.5,28.6,37,31.4,11,12.4,"white");bx(o,44,28.6,68.8,31.4,11,12.4,"white");bx(o,35.5,28,37.5,32,0,16,"white");bx(o,42.5,28,44.5,32,0,16,"white");bx(o,35,27.5,45,32.5,16,17.5,"white");
+  for(const x of[37,39.4,41.8]){bx(o,x,29.6,x+1.4,30.4,17.5,18.3,"grey");bx(o,x-.9,29.85,x+2.3,30.15,18.1,18.35,"#c9d2dc")}
+  round(o,40,0,52,3,2.4,6,"stone",12);dome(o,40,6,52,3.6,3.4,"gold",16);
+  fountain(o,20,50,5);fountain(o,60,50,5);trees(o,circlePts(14,31),1)}},
+ {i:-1,j:-1,n:"Broadway",s:"BROADWAY",ground:"#b7a98e",build(o){
+  const c=["red","blue","green","gold","#8b46b8"];for(let k=0;k<7;k++){bazaarStall(o,28,14+k*8.6,c[k%5]);bazaarStall(o,52,18+k*8.6,c[(k+2)%5])}
+  for(let k=0;k<6;k++){const z=13+k*11;bx(o,39.9,z,40.1,z+.2,0,4,"grey");bx(o,39.6,z-.3,40.4,z+.5,4,4.7,"#fff0c0",3)}
+  trees(o,[[14,14],[14,30],[14,46],[14,62],[66,18],[66,34],[66,50],[66,66]],1.2)}},
+ {i:-2,j:0,n:"Navoiy teatri",s:"NAVOIY TEATRI",ground:"#8d939d",build(o){
+  bx(o,18,30,62,60,0,13,"sand");bx(o,26,34,54,56,13,18,"sand");bx(o,17,29,63,61,13,14,"stone");
+  for(let k=0;k<8;k++)round(o,23+k*4.9,0,25,.8,.7,10,"white",10);bx(o,19,22.8,61,30,10,12.6,"stone");poly(o,[[24,12.6,22.8],[56,12.6,22.8],[40,17,22.8]],rgb(C_.sand),[40,13,30]);
+  for(let k=0;k<7;k++){const x=21+k*5.8;poly(o,[[x,0,29.9],[x+2.6,0,29.9],[x+2.6,6,29.9],[x+1.3,7.5,29.9],[x,6,29.9]],rgb("#4a3325",k%2?2:1),[x+1,3,35])}
+  glaze(o,18,30,62,60,8,13,4);fountain(o,40,13,5);trees(o,[[12,14],[68,14],[12,44],[68,44],[12,66],[68,66]])}},
+ {i:1,j:-3,n:"Oloy bozori",s:"OLOY BOZORI",ground:"#a39a88",build(o){
+  bx(o,22,34,58,62,0,6,"white");glaze(o,22,34,58,62,1,6,3);for(let k=0;k<4;k++)dome(o,27+k*8.7,6,48,4.8,3,k%2?"blue":"white",12);
+  for(let k=0;k<6;k++){bazaarStall(o,18+k*9,18,k%2?"red":"green");bazaarStall(o,18+k*9,26,k%2?"gold":"blue")}trees(o,[[14,66],[30,68],[50,68],[66,66]])}},
+ {i:0,j:-6,n:"Minor masjidi",s:"MINOR",ground:"#cfd3d8",build(o){
+  bx(o,24,30,56,58,0,10,"white");bx(o,30,34,50,54,10,13,"white");dome(o,40,13,44,9,8.5,"blue",18);portal(o,40,29,11,13,-1);
+  for(const[x,z]of[[20,28],[60,28],[20,60],[60,60]]){round(o,x,0,z,1.3,.9,19,"white",10);round(o,x,19,z,1.5,1.5,1,"stone",10);dome(o,x,20,z,1.1,1.8,"blue",10)}
+  fountain(o,40,15,4);trees(o,[[12,14],[68,14],[12,68],[68,68],[40,68]],.9)}},
+ {i:1,j:-8,n:"Toshkent teleminorasi",s:"TELEMINORA",ground:"#5f8f4a",build(o){
+  for(let k=0;k<3;k++){const a=k*2.094+.5,x=40+Math.cos(a)*11,z=40+Math.sin(a)*11;
+   for(let t=0;t<10;t++){const f=t/10,g=(t+1)/10;round(o,x+(40-x)*f*.93,t*2.6,z+(40-z)*f*.93,1.1,1.1,2.8,"grey",6)}}
+  round(o,40,0,40,3.2,2,44,"#c7ccd3",12);round(o,40,26,40,3,6.5,2.5,"white",18);round(o,40,28.5,40,6.5,6.5,2.2,"glass",18,2);round(o,40,30.7,40,6.5,2.2,2,"white",18);
+  round(o,40,40,40,2,4,1.5,"white",14);round(o,40,41.5,40,4,4,1.4,"glass",14,2);for(let k=0;k<6;k++)round(o,40,44+k*4,40,1.4-k*.2,1.2-k*.2,4,k%2?"white":"red",8);
+  trees(o,circlePts(14,27),1)}},
+ {i:-6,j:-1,n:"Toshkent City",s:"TOSHKENT CITY",ground:"#8d939d",build(o){
+  [[14,14,30,28,46],[50,14,66,28,34],[14,50,28,66,28],[46,48,66,66,54]].forEach(([a,b,c,d,h],k)=>{bx(o,a,b,c,d,0,h,["glass","#3c6f8f","#6d8fa8","#2f5f86"][k]);for(let y=3;y<h;y+=3.2)bx(o,a-.1,b-.1,c+.1,d+.1,y,y+.3,"white");glaze(o,a-.12,b-.12,c+.12,d+.12,1,h,6.4,"#9fc4e0");bx(o,(a+c)/2-.15,(b+d)/2-.15,(a+c)/2+.15,(b+d)/2+.15,h,h+6,"grey")});
+  fountain(o,40,40,7);trees(o,[[40,14],[40,66],[14,40],[66,40]],.9)}},
+ {i:-6,j:2,n:"Magic City",s:"MAGIC CITY",ground:"#b7a98e",build(o){
+  bx(o,26,40,54,56,0,12,"#e7b7c4");glaze(o,26,40,54,56,3,11,4);portal(o,40,39,9,11,-1);
+  const t=(x,z,h,c)=>{round(o,x,0,z,2.8,2.8,h,"#f1dfc4",10);round(o,x,h,z,3.5,.1,7,c,10);bx(o,x-.08,z-.08,x+.08,z+.08,h+7,h+9,"grey");bx(o,x+.08,z-.05,x+1.6,z+.05,h+8,h+9,"gold")};
+  t(24,40,16,"blue");t(56,40,16,"blue");t(32,52,21,"red");t(48,52,21,"red");t(40,48,27,"#8b46b8");fountain(o,40,18,6);
+  trees(o,[[12,14],[68,14],[12,40],[68,40],[12,66],[68,66]],.9)}},
+ {i:-7,j:0,n:"Xalqlar do‘stligi saroyi",s:"XALQLAR SAROYI",ground:"#a9aeb6",build(o){
+  round(o,40,0,42,22,22,2,"stone",28);round(o,40,2,42,17,17,11,"sand",28);for(const[x,z]of circlePts(28,18.6,40,42))bx(o,x-.35,z-.35,x+.35,z+.35,2,14,"white");
+  round(o,40,13,42,21,21,2,"white",28);round(o,40,15,42,15,13,3,"blue",28);dome(o,40,18,42,9,3.5,"deep",20);fountain(o,40,13,4.5);trees(o,[[12,12],[68,12],[12,68],[68,68]])}},
+ {i:-10,j:-4,n:"Chorsu bozori",s:"CHORSU BOZORI",ground:"#a39a88",build(o){
+  round(o,40,0,44,19,19,5,"stone",24);for(const[x,z]of circlePts(16,19.2,40,44)){bx(o,x-.9,z-.9,x+.9,z+.9,0,4,"deep")}
+  round(o,40,5,44,20,20,1,"white",24);dome(o,40,6,44,18,12,"blue",24);for(let k=0;k<6;k++)round(o,40,6+12*Math.sin(k*.22),44,18*Math.cos(k*.22)+.15,18*Math.cos(k*.22)+.1,.35,"gold",24);
+  for(let k=0;k<6;k++)bazaarStall(o,15+k*10,16,["red","green","gold","blue","#8b46b8","green"][k]);trees(o,[[11,40],[11,54],[69,40],[69,54]])}},
+ {i:-10,j:-7,n:"Hazrati Imom majmuasi",s:"HAZRATI IMOM",ground:"#d0c2a0",build(o){
+  bx(o,18,44,62,62,0,9,"brick");for(const x of[26,54]){round(o,x,9,53,5,5,3,"sand",16);dome(o,x,12,53,5.6,5.5,"blue")}
+  portal(o,40,43,13,15,-1);for(let k=0;k<3;k++)for(const x of[20.5+k*4.2,49+k*4.2])poly(o,[[x,1,43.94],[x+2.4,1,43.94],[x+2.4,5,43.94],[x+1.2,6.6,43.94],[x,5,43.94]],rgb(C_.deep,k===1?2:1),[x+1,3,50]);
+  minaret(o,13,42,26,2);minaret(o,67,42,26,2);fountain(o,40,22,4);trees(o,[[16,14],[28,16],[52,16],[64,14],[12,68],[68,68]],.9)}},
+ {i:-8,j:-3,n:"Toshkent sirki",s:"SIRK",ground:"#a9aeb6",build(o){
+  round(o,40,0,42,19,19,8,"white",24);for(const[x,z]of circlePts(18,19.1,40,42))bx(o,x-.5,z-.5,x+.5,z+.5,0,8,"red");round(o,40,8,42,21,21,1.2,"sand",24);dome(o,40,9.2,42,18,9,"blue",24);
+  fountain(o,40,13,4);trees(o,[[12,12],[68,12],[12,68],[68,68]])}},
+ {i:-5,j:-2,n:"Paxtakor stadioni",s:"PAXTAKOR",ground:"#8d939d",build(o){
+  bx(o,16,22,64,58,0,.1,"green");for(let k=0;k<6;k++)bx(o,20+k*7,23,23.5+k*7,57,.1,.14,"#4da35c");bx(o,39.8,23,40.2,57,.14,.18,"white");round(o,40,.14,40,6,6,.05,"white",20);round(o,40,.16,40,5.6,5.6,.05,"green",20);
+  for(let k=0;k<4;k++){const d=k*1.8,h=2+k*2.4,c=k%2?"white":"blue";bx(o,14-d,22-d,66+d,21-d,0,h,c);bx(o,14-d,59+d,66+d,60+d,0,h,c);bx(o,14-d,22-d,15-d,59+d,0,h,c);bx(o,65+d,22-d,66+d,59+d,0,h,c)}
+  for(const[x,z]of[[10,16],[70,16],[10,66],[70,66]]){bx(o,x-.3,z-.3,x+.3,z+.3,0,22,"grey");bx(o,x-1.8,z-.4,x+1.8,z+.4,22,24,"#fff6d0",3)}}},
+ {i:2,j:5,n:"Toshkent vokzali",s:"VOKZAL",ground:"#8d939d",build(o){
+  bx(o,12,30,68,46,0,10,"stone");glaze(o,12,30,68,46,1,10,3.4);bx(o,32,27,48,48,0,15,"sand");portal(o,40,26.4,10,13,-1);bx(o,31,26,49,49,15,16,"white");bx(o,39,36,41,38,16,22,"grey");bx(o,38.4,35.4,41.6,38.6,22,25,"white",2);
+  for(const z of[56,62]){bx(o,10,z,70,z+.3,0,.2,"grey");bx(o,10,z+1.6,70,z+1.9,0,.2,"grey")}
+  for(let k=0;k<4;k++){const x=16+k*12.5;bx(o,x,55.6,x+11.6,63.2,.6,4,k?"white":"deep");glaze(o,x,55.6,x+11.6,63.2,1.8,4,2.2);bx(o,x+1,55.8,x+10.6,63,4,4.4,"blue")}
+  trees(o,[[14,14],[26,14],[54,14],[66,14]])}},
+ {i:0,j:12,n:"Toshkent aeroporti",s:"AEROPORT",ground:"#8d939d",build(o){
+  bx(o,12,24,56,38,0,9,"white");for(let k=0;k<11;k++)bx(o,13+k*4,23.8,16+k*4,24,1,8,"glass",k%3?1:2);bx(o,10,20,58,40,9,10.2,"deep");
+  round(o,66,0,30,2,1.5,22,"white",10);round(o,66,22,30,3,3.6,3.5,"glass",12,2);round(o,66,25.5,30,3.8,.5,1.4,"red",12);
+  bx(o,10,48,70,68,0,.05,"dark");for(let k=0;k<6;k++)bx(o,13+k*10,57.8,18+k*10,58.2,.05,.08,"white");
+  bx(o,24,56,54,59.6,2,5.4,"white");round(o,0+54,2,57.8,0,0,.1,"white",4);bx(o,54,56.6,57,59,2.4,4.8,"white");bx(o,23,57.2,25,58.4,5,9.5,"deep");bx(o,35,48,42,67.6,3,3.4,"#c9d2dc");bx(o,23,53,27,62.6,3.6,3.9,"#c9d2dc");for(const x of[30,45])bx(o,x,57.4,x+.3,58.2,0,2,"dark");glaze(o,26,56,52,59.6,3.2,4.6,1.6)}}];
+const SIGHT=new Map(SIGHTS.map((s,n)=>[s.i+","+s.j,n]));
+/* the kerb in front of a sight, on the road to its west */
+const sightStop=s=>({x:s.i*P+5,y:s.j*P+40,n:s.n});
+
+function sightMesh(o,n){
+  const s=SIGHTS[n];
+  for(let x=RW+2;x<P-RW-2;x+=8)for(let z=RW+2;z<P-RW-2;z+=8){const x1=Math.min(x+8,P-RW-2),z1=Math.min(z+8,P-RW-2);poly(o,[[x,-.004,z],[x1,-.004,z],[x1,-.004,z1],[x,-.004,z1]],rgb(s.ground))}
+  s.build(o);
+  /* name boards towards both roads */
+  sign(o,40,7.2,s.s,"#1457c2");
+  const t=[];sign(t,40,7.2,s.s,"#1457c2");
+  for(let i=0;i<t.length;i+=10){const x=t[i],z=t[i+2],nx=t[i+3],nz=t[i+5];t[i]=z;t[i+2]=80-x;t[i+3]=nz;t[i+5]=-nx}
+  for(const v of t)o.push(v);
+}
+
+/* ---- street names and the "you are here" label ---- */
+const ROAD_NS={"1":"Amir Temur shoh ko‘chasi","0":"Shahrisabz ko‘chasi","-2":"Sharof Rashidov ko‘chasi","-5":"Furqat ko‘chasi","-9":"Beruniy ko‘chasi"};
+const ROAD_EW={"0":"Mustaqillik shoh ko‘chasi","-3":"Navoiy shoh ko‘chasi","-6":"Kichik halqa yo‘li","2":"Bobur ko‘chasi","5":"Nukus ko‘chasi"};
+function placeName(x,y){
+  const n=SIGHT.get(Math.floor(x/P)+","+Math.floor(y/P)),i=Math.round(x/P),j=Math.round(y/P),dx=Math.abs(x-i*P),dy=Math.abs(y-j*P);
+  if(dx<RW+2&&ROAD_NS[i])return ROAD_NS[i];
+  if(dy<RW+2&&ROAD_EW[j])return ROAD_EW[j];
+  if(n!==undefined)return SIGHTS[n].n;
+  return y<-4*P?"Yunusobod":y>3*P?"Yakkasaroy":x<-6*P?"Eski shahar":x<-2*P?"Shayxontohur":"Markaz";
+}
+let seenSights=[];
+try{seenSights=JSON.parse(localStorage.getItem("td-sights")||"[]")}catch(e){}
+function sightTick(){
+  const el_=$("place");
+  if(!townOn()||state!=="play"){el_.hidden=true;return}
+  const me=walk?[walk.x,walk.y]:pt(car,1.3,0),t=placeName(me[0],me[1]);
+  el_.hidden=false;if(el_.textContent!==t)el_.textContent=t;
+  for(const s of SIGHTS){
+    if(seenSights.includes(s.n))continue;const p=sightStop(s);
+    if(Math.hypot(p.x-me[0],p.y-me[1])>24)continue;
+    seenSights.push(s.n);try{localStorage.setItem("td-sights",JSON.stringify(seenSights))}catch(e){}
+    wallet.money+=20000;saveWallet();meText="";tone(988,.3,"triangle",.18);
+    toast(s.n+" ochildi! +"+som(20000)+" · "+seenSights.length+"/"+SIGHTS.length,4);
+  }
+}
+function sightsSheet(){
+  const s=sheet("Toshkent joylari"),list=el("div",null,"list");s.append(list);
+  list.append(el("p","Ko‘rilgan: "+seenSights.length+"/"+SIGHTS.length+" · har yangi joy uchun "+som(20000),"note"));
+  const me=pt(car,1.3,0),dist=q=>Math.round((Math.abs(q.x-me[0])+Math.abs(q.y-me[1]))/10)*10;
+  for(const q of SIGHTS.map(sightStop).sort((a,b)=>dist(a)-dist(b)))
+    btn(list,(seenSights.includes(q.n)?"✓ ":"")+q.n+" · "+dist(q)+" m",()=>{nav=q;s.hidden=true;start();toast("Yo‘l ko‘rsatilmoqda: "+q.n)});
+}
+/* passengers ride to real places when one is within reach */
+function sightFrom(a,min,max){
+  const list=SIGHTS.map(sightStop).filter(q=>{const d=Math.abs(q.x-a.x)+Math.abs(q.y-a.y);return d>=min&&d<=max});
+  return list.length?pick(list):null;
+}
 const BLOCKS=[["house","shop","house","park"],["benzin","house","pharm","house"],["house","park","house","gaz"],["bakery","house","servis","house"]];
-const kind=(i,j)=>BLOCKS[mod(j,4)][mod(i,4)];
+const kind=(i,j)=>SIGHT.has(i+","+j)?"lm":BLOCKS[mod(j,4)][mod(i,4)];
 const PLACE={benzin:{n:"Benzin shoxobchasi",s:"BENZIN",c:"#d8232a"},gaz:{n:"Gaz shoxobchasi",s:"GAZ",c:"#1457c2"},shop:{n:"Oziq-ovqat do‘koni",s:"DOKON",c:"#178a4c"},
   pharm:{n:"Dorixona",s:"DORI",c:"#0f9d8f"},bakery:{n:"Nonvoyxona",s:"NON",c:"#c77a17"},servis:{n:"Avtoservis",s:"SERVIS",c:"#6b4fb3"}};
 const PRICE={benzin:13000,gaz:4500},TANK={benzin:40,gaz:30};
@@ -1403,6 +1556,7 @@ function sign(o,cx,z,text,color){
   for(const face of[1,-1])[...text].forEach((ch,k)=>{const g=GLYPH[ch];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r*3+c]==="1"){
     const px=cx+face*(-w/2+(k*4+c)*s+s*.5),y=4.2-r*s,zz=z+face*.09;poly(o,[[px,y,zz],[px+face*s,y,zz],[px+face*s,y-s,zz],[px,y-s,zz]],white,[cx,y,z])}});
 }
+Object.assign(GLYPH,{" ":"000000000000000",C:"011100100100011",F:"111100110100100",H:"101101111101101",J:"001001001101010",L:"100100100100111",M:"101111111101101",P:"110101110100100",Q:"010101101110011",T:"111010010010010",U:"101101101101111",W:"101101101111101",X:"101101010101101",Y:"101101010010010"});
 const blocks={};
 function blockMesh(t,seed){
   const o=[],road=rgb("#43474f"),white=rgb("#eef1f4"),walk=rgb("#a3a9b1"),yellow=rgb("#f2b705");
@@ -1412,7 +1566,7 @@ function blockMesh(t,seed){
   for(let k=-3.6;k<3.6;k+=1.1){for(const a of[4.5,P-7]){flat(k,a,k+.6,a+2.5,white,.014);flat(a,k,a+2.5,k+.6,white,.014)}}
   flat(0,P-7.75,RW,P-7.45,white,.016);flat(-RW,7.45,0,7.75,white,.016);flat(P-7.75,0,P-7.45,RW,white,.016);flat(7.45,-RW,7.75,0,white,.016);
   const rnd=i=>{const v=Math.sin(i*91.7+seed*17.3)*43758.5;return v-Math.floor(v)};
-  const lot=!!PLACE[t];
+  const lot=!!PLACE[t]||t==="lm";
   flat(RW,RW,P-RW,P-RW,rgb(t==="park"?"#5f8f4a":"#7f8a6c"),-.012);
   /* pavement and kerb */
   for(const[a,b,c,d]of[[RW,RW,RW+2,P-RW],[P-RW-2,RW,P-RW,P-RW],[RW+2,RW,P-RW-2,RW+2],[RW+2,P-RW-2,P-RW-2,P-RW]])flat(a,b,c,d,walk,.006);
@@ -1429,7 +1583,8 @@ function blockMesh(t,seed){
     cube(o,x0+2,h+.35,z0+2,x0+4,h+1.2,z0+3.6,rgb("#aab1bb"));cube(o,x1-4,h+.35,z1-3,x1-2.6,h+1,z1-1.8,rgb("#8a929c"))};
   const tree=(x,z,s)=>leafTree(o,x,z,s,x*3+z);
   const tones=["#c98f6b","#d9cbb2","#8fa8bf","#b9a6c9","#c7b36a","#cfd3d8"];
-  if(t==="house"){
+  if(t==="lm")sightMesh(o,seed);
+  else if(t==="house"){
     for(let a=0;a<2;a++)for(let b=0;b<2;b++){const x=9+a*34,z=9+b*34;house(x,z,x+18+rnd(a*2+b)*8,z+18+rnd(a+b*3+4)*8,5+Math.floor(rnd(a*5+b+1)*5)*2,tones[Math.floor(rnd(a*3+b*7)*6)])}
   }else if(t==="park"){
     for(let k=0;k<30;k++)tree(10+rnd(k)*60,10+rnd(k+40)*60,.8+rnd(k+80)*.9);
@@ -1455,7 +1610,7 @@ function blockMesh(t,seed){
   lampPosts(o);
   return chunked(o);
 }
-const blockFor=(i,j)=>{const t=kind(i,j),seed=t==="house"?mod(i+j*2,3):0;return blocks[t+seed]=blocks[t+seed]||blockMesh(t,seed)};
+const blockFor=(i,j)=>{const t=kind(i,j),seed=t==="house"?mod(i+j*2,3):t==="lm"?SIGHT.get(i+","+j):0;return blocks[t+seed]=blocks[t+seed]||blockMesh(t,seed)};
 function paintTown(){
   const i=Math.floor(car.x/P),j=Math.floor(car.y/P);
   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)paint(blockFor(i+a,j+b),tr((i+a)*P,0,(j+b)*P));
@@ -1480,7 +1635,9 @@ function mapDraw(c,W,H,cx,cy,span){
   const s=Math.min(W,H)/span;c.fillStyle="#2f333a";c.fillRect(0,0,W,H);c.save();c.translate(W/2,H/2);c.scale(s,s);c.translate(-cx,-cy);
   const hw=W/s/2+P,hh=H/s/2+P;
   for(let i=Math.floor((cx-hw)/P);i<=(cx+hw)/P;i++)for(let j=Math.floor((cy-hh)/P);j<=(cy+hh)/P;j++){
-    const t=kind(i,j),p=PLACE[t];c.fillStyle=t==="park"?"#3f6b37":p?"#777d87":"#565c66";c.fillRect(i*P+RW,j*P+RW,P-2*RW,P-2*RW);
+    const t=kind(i,j),p=PLACE[t];c.fillStyle=t==="park"?"#3f6b37":p?"#777d87":t==="lm"?"#2f6f93":"#565c66";c.fillRect(i*P+RW,j*P+RW,P-2*RW,P-2*RW);
+    if(t==="lm"&&W>300){c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.font="800 "+(W>300?13:19)+"px Overpass,sans-serif";
+      SIGHTS[SIGHT.get(i+","+j)].s.split(" ").forEach((w,k,a)=>c.fillText(w,i*P+40,j*P+40+(k-(a.length-1)/2)*(W>300?15:20)))}
     if(p){c.fillStyle=p.c;c.fillRect(i*P+RW,j*P+12,34,56);c.fillStyle="#fff";c.font="800 26px Overpass,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(p.s[0]+(t==="gaz"?"Z":""),i*P+21,j*P+40)}
   }
   const pts=route();if(pts){c.strokeStyle="#25e07c";c.lineWidth=span*.014;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
@@ -1498,7 +1655,8 @@ function drawTown(W,H){
   g.restore();
 }
 function openMap(){
-  const s=sheet("Shahar kartasi"),row=el("div",null,"maprow"),c=document.createElement("canvas"),side=el("div",null,"opts");
+  const s=sheet("Toshkent kartasi"),row=el("div",null,"maprow"),c=document.createElement("canvas"),side=el("div",null,"opts");
+  {const b=el("button","★ Toshkent joylari");b.onclick=sightsSheet;side.append(b)}
   c.width=520;c.height=460;row.append(c,side);s.append(row);
   const redraw=()=>{const x=c.getContext("2d");mapDraw(x,520,460,car.x,car.y,560);x.fillStyle="#38b6ff";x.beginPath();x.arc(260,230,9,0,7);x.fill();x.strokeStyle="#fff";x.lineWidth=3;x.stroke()};
   for(const[label,types]of[["Eng yaqin benzin",["benzin"]],["Eng yaqin gaz",["gaz"]],["Eng yaqin do‘kon",["shop","pharm","bakery"]],["Avtoservis",["servis"]]]){
@@ -2006,8 +2164,8 @@ function resetTaxi(){ride=null;fares=[];rideT=0;if(LEVELS[lv].town){fares.push(n
 function offer(f){
   const me=pt(car,1.3,0);
   let i,j;do{i=Math.round(me[0]/P)+Math.floor(Math.random()*9)-4;j=Math.floor(me[1]/P)+Math.floor(Math.random()*9)-4}while(Math.abs(i-me[0]/P)+Math.abs(j-me[1]/P)<2.5);
-  const to=curb(i,j,40,Math.random()<.5?-1:1),dist=Math.abs(to.x-me[0])+Math.abs(to.y-me[1]);
-  const pay=round1000(7000+dist*55),max=round1000(pay*(1.1+Math.random()*.45)),where=pick(WHERE);
+  const sg=sightFrom(f,150,900),to=sg||curb(i,j,40,Math.random()<.5?-1:1),dist=Math.abs(to.x-me[0])+Math.abs(to.y-me[1]);
+  const pay=round1000(7000+dist*55),max=round1000(pay*(1.1+Math.random()*.45)),where=sg?sg.n:pick(WHERE);
   const gone=()=>{fares=fares.filter(q=>q!==f);resume()};
   const take=sum=>{fares=fares.filter(q=>q!==f);ride={x:to.x,y:to.y,pay:sum,n:where,who:f.name,from:tlog.length};nav=ride;resume();toast(f.name+" o‘tirdi. Yashil belgilar bo‘yicha boring: "+som(sum),4.5);[660,880].forEach((h,k)=>tone(h,.2,"triangle",.16,k*.12))};
   const haggle=()=>townCard("Savdolashish","Yo‘lovchi "+som(pay)+" taklif qildi. Qancha so‘raysiz?",[["+20%",()=>ask(round1000(pay*1.2)),true],["+50%",()=>ask(round1000(pay*1.5))],["Orqaga",first]]);
@@ -2511,7 +2669,8 @@ function makeOffers(){
   for(let k=0;k<3;k++){
     let a,b;do a=curb(Math.round(me[0]/P)+Math.floor(Math.random()*5)-2,Math.floor(me[1]/P)+Math.floor(Math.random()*5)-2,18+Math.random()*44,Math.random()<.5?-1:1);while(Math.hypot(a.x-me[0],a.y-me[1])<30);
     do b=curb(Math.round(a.x/P)+Math.floor(Math.random()*9)-4,Math.floor(a.y/P)+Math.floor(Math.random()*9)-4,40,Math.random()<.5?-1:1);while(far(a,b)<200);
-    offers.taxi.push({type:"taxi",who:pick(NAMES),where:pick(WHERE),pick:a,drop:b,pay:round1000(8000+far(a,b)*60)});
+    const sg=k<2&&sightFrom(a,200,1500);if(sg)b=sg;
+    offers.taxi.push({type:"taxi",who:pick(NAMES),where:sg?sg.n:pick(WHERE),pick:a,drop:b,pay:round1000(8000+far(a,b)*60)});
     const s=nearShop(k),d=houseDoor();
     offers.courier.push({type:"courier",what:pick(GOODS),from:s.n,pick:{x:s.x,y:s.y},drop:d,pay:round1000(12000+far(s,d)*65)});
   }
@@ -2706,7 +2865,7 @@ let shown=0;
   while(acc>=1/60){step(1/60);acc-=1/60}
   if(frameN%2===0){hud();extraTick(dt*2)}
   if(frameN%6===0)townHud();
-  stage1Tick(dt);stage2Tick(dt);
+  stage1Tick(dt);stage2Tick(dt);sightTick();
   hum();park(dt);effects(dt);render3d(dt);draw();meter(ms);
 })(last);
 })();
