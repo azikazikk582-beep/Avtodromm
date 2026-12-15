@@ -1449,6 +1449,7 @@ const frac=v=>v-Math.floor(v);
 function solid(x,y){
   const i=Math.floor(x/P),j=Math.floor(y/P),lx=x-i*P,ly=y-j*P,t=kind(i,j);
   const inBox=(a,b,c,d)=>lx>a&&lx<c&&ly>b&&ly<d;
+  if(onAve(x,y))return true;
   if(LAMPS.some(([x,z])=>Math.abs(lx-x)<.14&&Math.abs(ly-z)<.14))return true;
   const seed=t==="house"?mod(i+j*2,3):0,rnd=k=>frac(Math.sin(k*91.7+seed*17.3)*43758.5);
   if(t==="house")return[0,1].some(a=>[0,1].some(b=>{const x0=9+a*34,y0=9+b*34;return inBox(x0,y0,x0+18+rnd(a*2+b)*8,y0+18+rnd(a+b*3+4)*8)}));
@@ -1633,10 +1634,35 @@ function blockMesh(t,seed){
   return chunked(o);
 }
 const blockFor=(i,j)=>{const t=kind(i,j),seed=t==="house"?mod(i+j*2,3):t==="lm"?SIGHT.get(i+","+j):0;return blocks[t+seed]=blocks[t+seed]||blockMesh(t,seed)};
+
+/* ---- main avenues: a tree-lined median down the middle, as on the real Tashkent boulevards ---- */
+const AVE_NS=[0,1,-2],AVE_EW=[0,-3];
+const onAve=(x,y)=>{
+  const i=Math.round(x/P),j=Math.round(y/P),dx=x-i*P,dy=y-j*P;
+  if(AVE_NS.includes(i)&&Math.abs(dx)<.6&&dy>-(P-12)&&mod(dy,P)>12&&mod(dy,P)<P-12)return true;
+  if(AVE_EW.includes(j)&&Math.abs(dy)<.6&&mod(dx,P)>12&&mod(dx,P)<P-12)return true;
+  return false;
+};
+let aveMesh=null;
+function avenue(){
+  if(aveMesh)return aveMesh;
+  const o=[],curb=rgb("#c9ced4"),grass=rgb("#4f8a3f");
+  cube(o,-.55,0,12,.55,.2,P-12,curb);cube(o,-.4,.2,12,.4,.24,P-12,grass);
+  for(let k=16;k<P-14;k+=9)leafTree(o,0,k,.7,k);
+  for(const k of[20,40,60]){cube(o,-.05,.2,k-.05,.05,5,k+.05,rgb("#59616d"));cube(o,-.55,4.9,k-.2,.55,5.05,k+.2,rgb("#fff0c0",3))}
+  aveMesh=chunked(o);return aveMesh;
+}
+function paintAvenues(){
+  const i=Math.round(car.x/P),j=Math.round(car.y/P);
+  for(let a=i-2;a<=i+2;a++)for(let b=j-2;b<=j+2;b++){
+    if(AVE_NS.includes(a))paint(avenue(),tr(a*P,0,b*P));
+    if(AVE_EW.includes(b))paint(avenue(),mul(tr(a*P,0,b*P),ry(-Math.PI/2)));
+  }
+}
 function paintTown(){
   const i=Math.floor(car.x/P),j=Math.floor(car.y/P);
   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)paint(blockFor(i+a,j+b),tr((i+a)*P,0,(j+b)*P));
-  paintStreetSigns();
+  paintStreetSigns();paintAvenues();
 }
 function paintTownMoving(){
   const o=[],ci=Math.round(car.x/P),cj=Math.round(car.y/P);
