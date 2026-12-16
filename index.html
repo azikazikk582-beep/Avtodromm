@@ -723,7 +723,7 @@ function draw(){
 
 /* ---------- 3D renderer (WebGL) ---------- */
 /* graphics quality: "auto" steps down until the frame rate is comfortable */
-const QS=[{r:1.5,det:1,far:112},{r:1.1,det:1,far:105},{r:.85,det:0,far:95},{r:.65,det:0,far:80}];
+const QS=[{r:1.5,det:1,far:112},{r:1.1,det:1,far:105},{r:.85,det:0,far:95},{r:.65,det:0,far:80},{r:.5,det:0,far:64}];
 const QN={auto:"Avto",high:"Yuqori",low:"Past"};
 let qMode="auto",qi=1,fps=60,fpsN=0,fpsT=0,slow=0,frameN=0,cull=null;
 try{qMode=localStorage.getItem("avtodrom-q")||"auto"}catch(e){}
@@ -2246,9 +2246,9 @@ function taxiStep(dt){
   if(ride){
     if(Math.hypot(ride.x-me[0],ride.y-me[1])<10){
       const bad=tlog.length-ride.from,dirty=(wallet.dirt||0)>.6?1:0,tip=bad||dirty?0:round1000(ride.pay*(.1+homeTip())),stars=Math.max(2,5-bad-dirty),sum=ride.pay+tip,who=ride.who,n=ride.n;
-      wallet.money+=sum;wallet.done++;saveWallet();award(stars);if(nav===ride)nav=null;ride=null;rideT=4;
+      wallet.money+=sum;wallet.done++;saveWallet();award(stars);rateIn(stars);if(nav===ride)nav=null;ride=null;rideT=4;
       [523,784,1047].forEach((h,k)=>tone(h,.25,"triangle",.18,k*.1));
-      townCard("Manzilga yetdik",who+" "+n+"da tushdi.\nBaho: "+"★".repeat(stars)+"☆".repeat(5-stars)+"\nTo‘lov: "+som(sum)+(tip?" (choychaqa bilan)":"")+(dirty?"\nMashina iflos ekan. Yuvib oling.":""),[["Davom etish",resume,true]]);
+      townCard("Manzilga yetdik",who+" "+n+"da tushdi.\n«"+cmt(stars)+"»\nBaho: "+"★".repeat(stars)+"☆".repeat(5-stars)+"\nTo‘lov: "+som(sum)+(tip?" (choychaqa bilan)":"")+(dirty?"\nMashina iflos ekan. Yuvib oling.":""),[["Davom etish",resume,true]]);
     }
   }else if(!order&&!job){
     const f=!job&&fares.find(f=>!f.app&&!f.seen&&Math.hypot(f.x-me[0],f.y-me[1])<9);
@@ -3319,7 +3319,7 @@ let fogOn=false,wxT=120+Math.random()*120,fogLvl=0;
 const fogEl=document.createElement("div");fogEl.id="fogv";fogEl.style.cssText="position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 4s;background:linear-gradient(#c9d0d6 0%,rgba(205,211,217,.78) 45%,rgba(205,211,217,.55) 100%)";
 $("app").insertBefore(fogEl,$("app").firstChild);
 function weatherTick(dt){
-  if(!setg.weather||!LEVELS[lv].town||sky==="night"){if(fogOn){fogOn=false}}
+  if(!setg.weather||!LEVELS[lv].town||sky==="night"||clkPh==="n"){if(fogOn){fogOn=false}}
   else if((wxT-=dt)<=0){wxT=150+Math.random()*200;const r=Math.random();
     if(r<.45){fogOn=false;if(sky==="rain"){setSky("day");toast("Yomg‘ir to‘xtadi",3)}}
     else if(r<.75){fogOn=false;if(sky==="day"){setSky("rain");toast("Yomg‘ir boshlandi. Yo‘l sirpanchiq",4)}}
@@ -3348,7 +3348,7 @@ const rankName=()=>{const s=score(),k=stats.km;return k<5?"Yangi haydovchi":s>=8
 function scoreSheet(){
   const s=sheet("Haydovchi bali"),list=el("div",null,"list");s.append(list);
   const b=el("div",null,"card2");list.append(b);b.append(el("b",score()+" / 100"),el("span",rankName()));
-  list.append(el("p","Jami: "+stats.km.toFixed(1)+" km · qoida buzish: "+stats.viol+" · bugun: "+(daily.viol||0),"note"),
+  list.append(el("p","Yo‘lovchi bahosi: "+(stats.rcnt?(stats.rsum/stats.rcnt).toFixed(1)+" ★ ("+stats.rcnt+" ta)":"hali yo‘q"),"note"),el("p","Jami: "+stats.km.toFixed(1)+" km · qoida buzish: "+stats.viol+" · bugun: "+(daily.viol||0),"note"),
     el("p","Ball qoidani buzgan sari kamayadi, ko‘p va toza yurgan sari tiklanadi.","note"));
 }
 /* ---- achievements ---- */
@@ -3357,7 +3357,7 @@ const ACH=[
   ["ord5","5 ta buyurtma",()=>(wallet.done||0)>=5,30000],["ord25","25 ta buyurtma",()=>(wallet.done||0)>=25,120000],
   ["sight5","5 ta diqqatga sazovor joy",()=>seenSights.length>=5,40000],["sight18","Barcha 18 joy",()=>seenSights.length>=18,200000],
   ["race1","Birinchi poyga",()=>stats.races>=1,30000],["race5","5 ta poyga",()=>stats.races>=5,100000],
-  ["car2","Ikkinchi mashina",()=>Object.keys(gar.cars).length>=2,50000],["clean","Toza haydovchi (ball 90+, 20 km)",()=>score()>=90&&stats.km>=20,80000],
+  ["car2","Ikkinchi mashina",()=>Object.keys(gar.cars).length>=2,50000],["star10","10 ta besh yulduzli yo‘lovchi",()=>(stats.r5||0)>=10,60000],["clean","Toza haydovchi (ball 90+, 20 km)",()=>score()>=90&&stats.km>=20,80000],
   ["caught","Politsiya sizni to‘xtatdi",()=>stats.caught>=1,0],["flat","Shina teshildi",()=>stats.flats>=1,0],
 ];
 function achTick(){
@@ -3384,8 +3384,25 @@ function settingsSheet(){
   const s=sheet("Sozlama"),list=el("div",null,"list");s.append(list);
   const row=(name,opts,cur,fn)=>{const b=el("div",null,"card2");list.append(b);b.append(el("b",name));const r=el("div",null,"pair");b.append(r);opts.forEach((o,i)=>btn(r,o+(cur===i?" ✓":""),()=>{fn(i);saveSet();settingsSheet()}))};
   row("Politsiya",["O‘chiq","Oddiy (85 km/s)","Qattiq (65 km/s)"],setg.cop,i=>setg.cop=i);
+  row("Kun va tun",["Qo‘lda","Avtomatik"],setg.clock?1:0,i=>setg.clock=i);
   row("Ob-havo",["Qo‘lda","Avtomatik"],setg.weather?1:0,i=>setg.weather=i);
 }
+/* ===== stage 7: day-night clock, passenger ratings ===== */
+setg.clock=setg.clock==null?1:setg.clock;
+let gmin=(()=>{try{const v=+localStorage.getItem("td-clock");if(v>=0&&v<1440)return v}catch(e){}const d=new Date();return d.getHours()*60+d.getMinutes()})(),clkPh="",clkS=0;
+const clkTxt=()=>String(Math.floor(gmin/60)).padStart(2,"0")+":"+String(Math.floor(gmin%60)).padStart(2,"0");
+let autoLit=false;
+function clockTick(dt){
+  if(!LEVELS[lv].town||!setg.clock)return;
+  gmin=(gmin+dt*(20/60))%1440;
+  const h=gmin/60,ph=h>=20||h<6?"n":"d";
+  if(ph!==clkPh){const first=!clkPh;clkPh=ph;
+    if(ph==="n"){setSky("night");if(!lights){lights=1;autoLit=true;$("lightBtn").setAttribute("aria-pressed",true)}if(!first)toast("Qosh bo‘ldi. Fara yondi",3.5)}
+    else{if(sky==="night")setSky("day");if(autoLit){lights=0;autoLit=false;$("lightBtn").setAttribute("aria-pressed",false)}if(!first)toast("Tong otdi",3)}}
+  if((clkS-=dt)<=0){clkS=2;$("skyBtn").textContent=SKIES[sky].n+" "+clkTxt();try{localStorage.setItem("td-clock",String(Math.round(gmin)))}catch(e){}}
+}
+function rateIn(st){stats.rsum=(stats.rsum||0)+st;stats.rcnt=(stats.rcnt||0)+1;if(st===5)stats.r5=(stats.r5||0)+1;saveStats()}
+const cmt=st=>["Qo‘rqib ketdim!","Haydash yomon ekan","Bo‘ladi, shoshmasdan haydang","Yaxshi haydadingiz","Rahmat, zo‘r haydovchisiz!"][Math.max(0,Math.min(4,st-1))];
 let heat=0,hot=false;
 function heatTick(dt){
   if(!LEVELS[lv].town||spec().ev){heat=0;hot=false;return}
@@ -3396,7 +3413,7 @@ function heatTick(dt){
   else if(heat>.8&&!heatTick.w){heatTick.w=1;toast("Dvigatel qizyapti",2.5)}
   if(heat<.5)heatTick.w=0;
 }
-function stage6Tick(dt){weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}
+function stage6Tick(dt){clockTick(dt);weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}
 Object.assign(ICON,{
   score:["#2f7d4f",'<path d="M4 18a8 8 0 0 1 16 0M12 18l4-6M7 18h.01M17 18h.01M12 8v.01"/>'],
   ach:["#c99700",'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>'],
