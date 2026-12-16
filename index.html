@@ -208,8 +208,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .town #sidebtns{display:flex}
 #sidebtns button{height:32px;padding:0 10px;font-size:12px;font-weight:800}
 #appBtn{background:#e8a90c;border-color:#ffd257;color:#1a1204}
-#radio{position:absolute;z-index:8;right:var(--r);top:calc(var(--t) + 38px);width:250px;background:#101722f5;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+#radio{position:absolute;z-index:8;right:var(--r);top:calc(var(--t) + 38px);width:280px;background:#101722f5;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
 #radio[hidden]{display:none}
+#rLcd{display:flex;gap:10px;align-items:center;background:#06210f;border:1px solid #1d5a33;border-radius:8px;padding:8px;color:#6dff9c;font-family:monospace}
+#rInfo{display:flex;flex-direction:column;min-width:0;flex:1}#rInfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6dff9c}#rInfo span{font-size:10px;color:#3fbf6a}
+#rEq{display:flex;gap:2px;align-items:flex-end;height:22px;width:26px}#rEq i{flex:1;background:#2f8f52;height:4px;border-radius:1px}
+#rEq.on i{background:#6dff9c;animation:eq .6s ease-in-out infinite alternate}#rEq.on i:nth-child(2){animation-duration:.45s}#rEq.on i:nth-child(3){animation-duration:.8s}#rEq.on i:nth-child(4){animation-duration:.5s}#rEq.on i:nth-child(5){animation-duration:.7s}
+@keyframes eq{from{height:4px}to{height:22px}}
+#radio input[type=range]{width:100%;accent-color:var(--warn)}#rT0,#rT1{font-size:10px;color:#9fb0c3;flex:1}#rT1{text-align:right}#rVolT{font-size:11px;color:#9fb0c3;flex:0 0 40px}
+#rList{max-height:96px;overflow:auto;display:flex;flex-direction:column;gap:2px}#rList button{height:26px;font-size:11px;text-align:left;padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#rList button.cur{color:var(--warn)}#rList:empty{display:none}
+#radio.st #rSeek{opacity:.35;pointer-events:none}#radio.st #rT0,#radio.st #rT1{visibility:hidden}
+
 .rrow{display:flex;gap:4px;align-items:center}.rrow b{flex:1;text-align:center;font-size:13px;color:var(--warn);overflow:hidden;white-space:nowrap}
 .rrow button{height:30px;font-size:11px;font-weight:800;flex:1;padding:0 4px}.rrow button[aria-label]{flex:0 0 38px}
 #stick{display:none;position:absolute;z-index:6;left:var(--l);bottom:var(--b);width:128px;height:128px;border-radius:50%;background:#0a0e1399;border:2px solid #ffffff55;touch-action:none}
@@ -305,7 +314,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div id="tools"><button id="camBtn">Kamera</button><button id="lightBtn" type="button" aria-pressed="false">Fara</button><button id="wiperBtn" type="button" aria-pressed="false">Dvornik</button><button id="hornBtn" type="button">Signal</button><button id="radioBtn" type="button">Radio</button></div>
     <div id="fuelbar"><button id="gB" type="button" aria-label="Benzin"><svg viewBox="0 0 20 20"><path d="M3 18V3a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M2 18h11M5 5h5v4H5zM12 8h2a1.5 1.5 0 0 1 1.500 1.5V14a1.300 1.300 0 0 0 2.6 0V7l-3-3"/></svg></button><button id="gG" type="button" aria-label="Gaz"><svg viewBox="0 0 20 20"><path d="M6 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM8 6V3h4v3M7 2h6M7 11h6"/></svg></button><div id="gW" title="Tozalik"><svg viewBox="0 0 20 20"><path d="M10 2.500C10 2.500 4.500 9 4.500 12.500a5.500 5.500 0 0 0 11 0C15.500 9 10 2.500 10 2.500z"/></svg></div><div id="gD" title="Shikast"><svg viewBox="0 0 20 20"><path d="M13 2a5 5 0 0 0-4.600 6.800L2.500 14.700a2 2 0 0 0 2.800 2.800l5.900-5.900A5 5 0 0 0 18 7l-3 3-4-1-1-4 3-3z"/></svg></div></div>
     <div id="sidebtns"><button id="appBtn" type="button">Telefon</button><button id="outBtn" type="button" hidden>Tushish</button></div>
-    <div id="radio" hidden><div class="rrow"><button id="rPrev" type="button" aria-label="Oldingi kanal">◀</button><b id="rName"></b><button id="rNext" type="button" aria-label="Keyingi kanal">▶</button></div><div class="rrow"><button id="rOn" type="button">O‘chirish</button><button id="rVol" type="button">Ovoz</button><button id="rFile" type="button">Telefondan</button><button id="rClose" type="button">Yopish</button></div><input id="rInput" type="file" accept="audio/*" multiple hidden></div>
+    <div id="radio" hidden><div id="rLcd"><div id="rEq"><i></i><i></i><i></i><i></i><i></i></div><div id="rInfo"><b id="rName"></b><span id="rSub"></span></div></div><input id="rSeek" type="range" min="0" max="1000" value="0" aria-label="Qo‘shiq vaqti"><div class="rrow"><span id="rT0">0:00</span><span id="rT1">0:00</span></div><div class="rrow"><button id="rPrev" type="button" aria-label="Oldingi">⏮</button><button id="rOn" type="button" aria-label="Boshlash va to‘xtatish">▶</button><button id="rNext" type="button" aria-label="Keyingi">⏭</button><button id="rMode" type="button">Radio</button></div><div class="rrow"><span id="rVolT">Ovoz</span><input id="rVol" type="range" min="0" max="3" step="1" value="2" aria-label="Ovoz"></div><div id="rList"></div><div class="rrow"><button id="rFile" type="button">Telefondan qo‘shiq</button><button id="rClose" type="button">Yopish</button></div><input id="rInput" type="file" accept="audio/*" multiple hidden></div>
     <div id="phone" hidden><div class="pframe"><div class="pbar"><span id="pTime"></span><i></i><span id="pBal"></span></div><div id="pGrid"></div><button id="pClose" type="button" aria-label="Telefonni yopish"></button></div></div>
     <div id="stick" aria-label="Yurish dastagi"><i></i></div><div id="acts"></div>
     <div id="mirL" class="side"></div><div id="mirR" class="side"></div>
@@ -2794,26 +2803,47 @@ function radioSync(){
   if(ownRadio()&&music&&songs.length&&!document.hidden){if(player.paused)player.play().catch(()=>{});player.volume=Math.min(1,VOL[radio.vol]*.65)}
   else if(!player.paused)player.pause();
 }
+const fmtT=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
 function radioText(){
-  $("rName").textContent=!music?"O‘chiq":ownRadio()?(songs.length?songs[songNo].name:"Qo‘shiq tanlang"):STATIONS[radio.st].n;
-  $("rOn").textContent=music?"O‘chirish":"Yoqish";$("rVol").textContent="Ovoz "+(radio.vol+1)+"/4";
+  const own=ownRadio(),has=songs.length>0;
+  $("rName").textContent=!music?"O‘chiq":own?(has?songs[songNo].name:"Qo‘shiq tanlang"):STATIONS[radio.st].n;
+  $("rSub").textContent=own?(has?"Qo‘shiq "+(songNo+1)+"/"+songs.length:"Telefondan qo‘shiq qo‘shing"):"Radio · "+(radio.st+1)+"/"+STATIONS.length;
+  $("rOn").textContent=music?"❚❚":"▶";$("rMode").textContent=own?"Radio":"Qo‘shiqlarim";
+  $("rVol").value=radio.vol;$("rVolT").textContent="Ovoz "+(radio.vol+1);
+  $("radio").classList.toggle("st",!own);$("rEq").classList.toggle("on",!!music);
+  const L=$("rList");L.innerHTML="";
+  songs.forEach((s,k)=>{const b=el("button",(k===songNo&&own?"▶ ":"")+(k+1)+". "+s.name);b.type="button";if(k===songNo&&own)b.className="cur";b.onclick=()=>{radio.st=STATIONS.length;if(!music)setMusic(true);playSong(k)};L.append(b)});
 }
 function tuneTo(d){
-  const n=STATIONS.length+1;
-  if(ownRadio()&&songs.length>1&&songNo+d>=0&&songNo+d<songs.length){playSong(songNo+d);return}
-  radio.st=(radio.st+d+n)%n;try{localStorage.setItem("td-radio",JSON.stringify(radio))}catch(e){}
+  if(ownRadio()&&songs.length){playSong(songNo+d);return}
+  const n=STATIONS.length;radio.st=(radio.st+d+n)%n;try{localStorage.setItem("td-radio",JSON.stringify(radio))}catch(e){}
   musicStep=0;radioSync();radioText();
 }
 $("radioBtn").onclick=()=>{wake();const r=$("radio");r.hidden=!r.hidden;radioText()};
 $("rPrev").onclick=()=>tuneTo(-1);$("rNext").onclick=()=>tuneTo(1);
 $("rOn").onclick=()=>{setMusic(!music);radioSync();radioText()};
-$("rVol").onclick=()=>{radio.vol=(radio.vol+1)%4;try{localStorage.setItem("td-radio",JSON.stringify(radio))}catch(e){}radioSync();radioText()};
-$("rFile").onclick=()=>$("rInput").click();
-$("rInput").onchange=e=>{
-  const list=[...e.target.files];if(!list.length)return;
-  songs=list.map(f=>({name:f.name.replace(/\.[^.]+$/,"").slice(0,28),url:URL.createObjectURL(f)}));
-  radio.st=STATIONS.length;if(!music)setMusic(true);playSong(0);
+$("rMode").onclick=()=>{
+  if(ownRadio()){radio.st=0}else{if(!songs.length){$("rInput").click();return}radio.st=STATIONS.length;if(!music)setMusic(true);if(player.src===""||player.paused)playSong(songNo)}
+  try{localStorage.setItem("td-radio",JSON.stringify(radio))}catch(e){}musicStep=0;radioSync();radioText();
 };
+$("rVol").oninput=()=>{radio.vol=+$("rVol").value;try{localStorage.setItem("td-radio",JSON.stringify(radio))}catch(e){}radioSync();radioText()};
+$("rSeek").oninput=()=>{if(ownRadio()&&isFinite(player.duration))player.currentTime=player.duration*$("rSeek").value/1000};
+$("rFile").onclick=()=>$("rInput").click();
+/* songs stay on the phone between launches (IndexedDB) */
+const musicDB=()=>new Promise((ok,no)=>{try{const q=indexedDB.open("td-music",1);q.onupgradeneeded=()=>q.result.createObjectStore("s",{autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+async function saveSongs(files){try{const db=await musicDB(),tx=db.transaction("s","readwrite"),st=tx.objectStore("s");st.clear();for(const f of files)st.add({name:f.name,blob:f})}catch(e){}}
+async function loadSongs(){try{const db=await musicDB(),q=db.transaction("s").objectStore("s").getAll();q.onsuccess=()=>{if(!q.result.length)return;
+  songs=q.result.map(r=>({name:r.name.replace(/\.[^.]+$/,"").slice(0,28),url:URL.createObjectURL(r.blob)}));radioText()}}catch(e){}}
+$("rInput").onchange=e=>{
+  const list=[...e.target.files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|flac|opus)$/i.test(f.name));if(!list.length){toast("Audio fayl tanlang",3);return}
+  songs=list.map(f=>({name:f.name.replace(/\.[^.]+$/,"").slice(0,28),url:URL.createObjectURL(f)}));saveSongs(list);
+  radio.st=STATIONS.length;try{localStorage.setItem("td-radio",JSON.stringify(radio))}catch(_){}if(!music)setMusic(true);playSong(0);toast(songs.length+" ta qo‘shiq qo‘shildi",2.5);
+};
+player.addEventListener("error",()=>{if(songs.length&&ownRadio()){toast("Bu faylni ochib bo‘lmadi",3)}});
+loadSongs();
+setInterval(()=>{if($("radio").hidden)return;const own=ownRadio()&&songs.length;
+  $("rT0").textContent=own?fmtT(player.currentTime):"";$("rT1").textContent=own?fmtT(player.duration):"";
+  if(own&&isFinite(player.duration)&&document.activeElement!==$("rSeek"))$("rSeek").value=Math.round(player.currentTime/player.duration*1000)},500);
 $("rClose").onclick=()=>$("radio").hidden=true;
 document.addEventListener("visibilitychange",radioSync);
 setInterval(()=>{radioSync()},1000);
