@@ -3121,18 +3121,52 @@ function evTick(){
 const LOOK_SHIRT=[["Qizil","#d9542f"],["Ko‘k","#2f5d9e"],["Yashil","#2f8f58"],["Qora","#23262c"],["Sariq","#e0b020"]];
 const LOOK_CAP=[["Yo‘q",null],["Qizil","#b3261e"],["Qora","#1a1d22"],["Oq","#e9edf2"]];
 const lookNow=()=>Object.assign({g:"m",shirt:0,cap:0,glasses:0,watch:0},me_.look||{});
-function outfitSheet(){
-  const s=sheet("Kiyim va ko‘rinish"),list=el("div",null,"list");s.append(list);
-  const L=lookNow(),set=(k,v)=>{me_.look=Object.assign(lookNow(),{[k]:v});saveMe();outfitSheet()};
-  const row=(name,opts,cur,k)=>{const box=el("div",null,"card2");list.append(box);box.append(el("b",name));const r=el("div",null,"pair");box.append(r);
-    opts.forEach((o,i)=>btn(r,o+(cur===i?" ✓":""),()=>set(k,i)))};
-  row("Haydovchi",["Erkak","Ayol"],L.g==="f"?1:0,"g");
-  list.querySelectorAll(".card2")[0].querySelectorAll("button").forEach((b,i)=>b.onclick=()=>set("g",i?"f":"m"));
-  row("Ko‘ylak",LOOK_SHIRT.map(x=>x[0]),L.shirt,"shirt");
-  row("Bosh kiyim",LOOK_CAP.map(x=>x[0]),L.cap,"cap");
-  row("Ko‘zoynak",["Yo‘q","Bor"],L.glasses,"glasses");
-  row("Soat",["Yo‘q","Bor"],L.watch,"watch");
-  list.append(el("p","Tushganingizda o‘zingizni ko‘rasiz","note"));
+const LOOK_COST={shirt:15000,cap:20000,glasses:30000,watch:50000};
+function ownedLook(){const o=me_.own=me_.own||{};for(const k of["shirt","cap","glasses","watch"])if(!o[k])o[k]=[0];const l=me_.look||{};for(const k of["shirt","cap","glasses","watch"])if(l[k]!=null&&!o[k].includes(l[k]))o[k].push(l[k]);return o}
+function drawLookPreview(cv,L){
+  const g=cv.getContext("2d"),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#2a3a52");gr.addColorStop(1,"#141c28");g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle="rgba(0,0,0,.35)";g.beginPath();g.ellipse(W/2,H-14,48,9,0,0,7);g.fill();
+  const cx=W/2,skin="#e0b38a",shirt=LOOK_SHIRT[L.shirt][1],f=L.g==="f",hair=f?"#3a2418":"#2a2019",R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(cx+x,y,w,h)};
+  const top=H-26;
+  R(-22,top-70,16,70,"#2c3647");R(6,top-70,16,70,"#2c3647");
+  R(-24,top-6,20,8,"#15181d");R(4,top-6,20,8,"#15181d");
+  if(f){R(-26,top-96,52,34,"#2c3647")}
+  R(-26,top-142,52,74,shirt);R(-42,top-140,16,64,shirt);R(26,top-140,16,64,shirt);
+  R(-42,top-78,16,14,skin);R(26,top-78,16,14,skin);
+  if(L.watch)R(26,top-84,16,6,"#c9ced6");
+  R(-6,top-152,12,12,skin);
+  if(f){R(-24,top-206,48,66,hair);}
+  R(-19,top-200,38,48,skin);
+  R(-21,top-206,42,14,hair);
+  if(f){R(-23,top-200,6,60,hair);R(17,top-200,6,60,hair)}
+  R(-11,top-184,6,5,"#1b1b1b");R(5,top-184,6,5,"#1b1b1b");R(-6,top-166,12,3,"#a8574a");
+  if(L.glasses){g.strokeStyle="#111";g.lineWidth=3;g.strokeRect(cx-15,top-188,13,12);g.strokeRect(cx+2,top-188,13,12);g.beginPath();g.moveTo(cx-2,top-182);g.lineTo(cx+2,top-182);g.stroke()}
+  const cap=LOOK_CAP[L.cap][1];if(cap){R(-22,top-214,44,16,cap);R(-22,top-200,50,5,cap)}
+}
+let outfitDraft=null;
+function outfitSheet(reset){
+  if(reset!==false||!outfitDraft)outfitDraft=lookNow();
+  const s=sheet("Kiyim va ko‘rinish"),D=outfitDraft,own=ownedLook(),L0=lookNow();
+  const wrap=el("div",null,"list");s.append(wrap);
+  const cv=document.createElement("canvas");cv.width=150;cv.height=250;cv.style.cssText="position:static;inset:auto;width:96px;height:160px;border-radius:12px;align-self:center;flex:none;display:block";
+  const cost=()=>["shirt","cap","glasses","watch"].reduce((a,k)=>a+(own[k].includes(D[k])?0:LOOK_COST[k]),0);
+  const buyB=el("div",null,"pair");
+  const redo=()=>outfitSheet(false);
+  const row=(name,k,opts)=>{const box=el("div",null,"card2");wrap.append(box);box.append(el("b",name+(k==="g"?"":" · "+som(LOOK_COST[k]))));const r=el("div",null,"pair");box.append(r);
+    opts.forEach((o,i)=>{const have=k==="g"||own[k].includes(i),b=btn(r,o+(D[k]===i?" ✓":"")+(have?"":" 🔒"),()=>{outfitDraft[k]=i;redo()});});};
+  const gb=el("div",null,"card2");wrap.append(gb);gb.append(el("b","Haydovchi"));const gr=el("div",null,"pair");gb.append(gr);
+  ["Erkak","Ayol"].forEach((o,i)=>btn(gr,o+((D.g==="f")===!!i?" ✓":""),()=>{outfitDraft.g=i?"f":"m";redo()}));
+  row("Ko‘ylak","shirt",LOOK_SHIRT.map(x=>x[0]));row("Bosh kiyim","cap",LOOK_CAP.map(x=>x[0]));row("Ko‘zoynak","glasses",["Yo‘q","Bor"]);row("Soat","watch",["Yo‘q","Bor"]);
+  const c=cost();
+  const box=el("div",null,"card2");wrap.insertBefore(box,wrap.firstChild);
+  const top=document.createElement("div");top.style.cssText="display:flex;gap:12px;align-items:center";box.append(top);top.append(cv);
+  const side=document.createElement("div");side.style.cssText="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0";top.append(side);
+  side.append(el("b","Ko‘rib chiqing"),el("span",c?"Tanlanganlar narxi: "+som(c):"Hammasi sizniki"));
+  btn(side,c?"Sotib olish va kiyish · "+som(c):"Kiyish",()=>{
+    if(c){if(wallet.money<c){toast("Pul yetmaydi",2.5);return}wallet.money-=c;saveWallet();for(const k of["shirt","cap","glasses","watch"])if(!own[k].includes(D[k]))own[k].push(D[k])}
+    me_.look=Object.assign({},D);saveMe();toast("Kiyindingiz",2);outfitDraft=null;outfitSheet()});
+  drawLookPreview(cv,D);
 }
 
 /* ---- daily tasks ---- */
