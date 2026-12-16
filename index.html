@@ -239,6 +239,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pClose{align-self:center;width:90px;height:8px;min-height:8px;padding:0;border:0;border-radius:6px;background:#fff9;flex:none}
 #app.front #phone{display:none}
 #app.lifting .col,#app.lifting #rules,#app.lifting #fuelbar,#app.lifting #tools,#app.lifting #sidebtns,#app.lifting #hint,#app.lifting #cv,#app.lifting #mirror,#app.lifting .side,#app.lifting #nav{display:none!important}
+#raceHud{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:calc(var(--t) + 62px);font-size:13px;font-weight:900;background:#b8312fe6;border-radius:8px;padding:3px 11px;white-space:nowrap;pointer-events:none}
+#app.front #raceHud,#app.walking #raceHud{display:none}
 @keyframes pop{from{transform:scale(.5) rotate(-120deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 #fullBtn{display:none!important}
@@ -308,7 +310,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div id="stick" aria-label="Yurish dastagi"><i></i></div><div id="acts"></div>
     <div id="mirL" class="side"></div><div id="mirR" class="side"></div>
     <div id="nav" hidden><i id="arrow"></i><span id="navt"></span></div>
-    <div id="place" hidden></div><div id="toast" role="status"></div>
+    <div id="place" hidden></div><div id="raceHud" hidden></div><div id="toast" role="status"></div>
     <div id="card"></div>
   </div>
   <div class="col rt">
@@ -865,6 +867,8 @@ function carMesh(color,school,style="sedan",x_={}){
   if(sp){const y=style==="sedan"||style==="sport"?1.02:S_.top-.02,x=style==="sedan"||style==="sport"?-.72:-.66,h=sp===2?.24:.09,w=sp===2?.86:.72;
     for(const z of[-.5,.45])cube(o,x+.08,y-.05,z,x+.14,y+h,z+.05,dark);
     prism(o,[[x-.12,y+h],[x+.24,y+h-.02],[x+.22,y+h+.05],[x-.1,y+h+.06]],-w,w,body)}
+  cube(o,-.875,.36,-.26,-.83,.45,.26,rgb("#f1f3f6"));cube(o,-.88,.385,-.2,-.875,.425,.2,rgb("#26324a"));
+  for(const z of[-.5,.42])cube(o,-.98,.3,z,-.74,.37,z+.08,rgb("#aeb6bf"));
   const lift=(S_.lift||0)-(x_.low?.07:0);if(lift)for(let k=1;k<o.length;k+=10)o[k]+=lift;
   return upload(o);
 }
@@ -880,6 +884,8 @@ function wheelMesh(rim="#cfd6df"){
       poly(w,[P(a,.2,s*.142),P(b,.2,s*.142),P(b,.245,s*.138),P(a,.245,s*.138)],silver,[0,0,0]);
       poly(w,[[0,0,s*.15],P(a,.07,s*.142),P(b,.07,s*.142)],silver,[0,0,0])}
   }
+  for(const s of[-1,1]){const z=s*.13,disc=rgb("#6f7780");for(let i=0;i<N;i++){const a=i/N*6.2832,c=(i+1)/N*6.2832;poly(w,[P(a,.1,z),P(c,.1,z),P(c,.2,z),P(a,.2,z)],disc,[0,0,0])}
+    for(let i=0;i<4;i++){const a=-.9+i*.18;poly(w,[P(a,.12,s*.136),P(a+.17,.12,s*.136),P(a+.17,.215,s*.136),P(a,.215,s*.136)],rgb("#c62828"),[0,0,0])}}
   for(let k=0;k<5;k++){const a=k/5*6.2832;for(const s of[-1,1])poly(w,[P(a-.55,.05,s*.14),P(a-.14,.21,s*.14),P(a+.14,.21,s*.14),P(a+.55,.05,s*.14)],silver,[0,0,0])}
   return upload(w);
 }
@@ -1139,7 +1145,7 @@ function render3d(dt){
   {const w_=[];wiperMesh(w_);gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(w_),gl.DYNAMIC_DRAW);paint({b:dyn,n:w_.length/10},view==="chase"?mul(BODY,tr(0,((STYLES[spec().style].lift||0)),0)):M)}
   for(const tc of traffic){
     if(!seen(tc.x,tc.y,3))continue;
-    const key="t"+tc.col;meshes[key]=meshes[key]||carMesh(tc.col,false,styleOf(tc.col));const m=carMatrix(tc);paint(meshes[key],m,.85);
+    const key="t"+tc.col;meshes[key]=meshes[key]||carMesh(tc.col,false,styleOf(tc.col));const m=carMatrix(tc);paint(meshes[key],m,1.1);
     if(Math.hypot(tc.x-car.x,tc.y-car.y)<45)for(const f of[0,WB])for(const z of[-.82,.82])paint(meshes.wheel,mul(m,tr(f,.35,z)),.25);
   }
   {
@@ -1158,7 +1164,8 @@ function render3d(dt){
     }
   }
   if(L.town)paintTownMoving();
-  {const x_=[];paintWalker(x_);paintFoam(x_);paintLift(x_);if(L.town){paintOwned(x_);paintJob(x_)}
+  paintCopBody();
+  {const x_=[];paintWalker(x_);paintRace(x_);paintFoam(x_);paintLift(x_);if(L.town){paintOwned(x_);paintJob(x_)}
     if(x_.length){gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(x_),gl.DYNAMIC_DRAW);paint({b:dyn,n:x_.length/10},I)}}
   drawSky(e,t,vf,W/H);
   /* overlays: goal areas, gate arrows, guide tracks, shadow */
@@ -1194,7 +1201,7 @@ function render3d(dt){
       gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,w,h);gl.viewport(x,y,w,h);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       const vp=viewProj(from,to,f_,w/h);for(const i of[0,4,8,12])vp[i]=-vp[i];
       gl.uniformMatrix4fv(loc.vp,false,vp);setCull(from,to,f_,w/h);cull.far=far;paintScene();
-      if(id!=="mirror")paint(meshes.own,M,.8);
+      if(id!=="mirror")paint(meshes.own,M,1);
       for(const tc of traffic){const k="t"+tc.col;if(meshes[k]&&seen(tc.x,tc.y,3))paint(meshes[k],carMatrix(tc),.8)}
       L.cars.forEach((r,i)=>paint(meshes.parked[i],carMatrix({x:(r[0]+r[2])/2,y:r[3]+REAR,a:UP})));
       gl.disable(gl.SCISSOR_TEST);
@@ -1528,10 +1535,10 @@ function townRules(dt){
 }
 function townFuel(dt){
   if(!on)return;
-  wallet[wallet.use]=Math.max(0,wallet[wallet.use]-(.0015+Math.abs(u)*(wallet.use==="gaz"?.006:.005))*dt);
+  wallet[wallet.use]=Math.max(0,wallet[wallet.use]-(.0015+Math.abs(u)*(wallet.use==="gaz"?.006:wallet.use==="zaryad"?.0035:.005))*dt);
   if(wallet[wallet.use]<=0){
-    on=false;const other=wallet.use==="benzin"?"gaz":"benzin";
-    toast((wallet.use==="gaz"?"Gaz":"Benzin")+" tugadi. "+(wallet[other]>0?"Yoqilg‘i tugmasini bosib almashtiring":"Menyudan kartani oching"),4);controls();
+    on=false;const other=wallet.use==="zaryad"?"zaryad":wallet.use==="benzin"?"gaz":"benzin";
+    toast((wallet.use==="zaryad"?"Batareya":wallet.use==="gaz"?"Gaz":"Benzin")+" tugadi. "+(wallet[other]>0?"Yoqilg‘i tugmasini bosib almashtiring":"Menyudan kartani oching"),4);controls();
   }
   if((saveT-=dt)<=0){saveT=3;saveWallet()}
 }
@@ -1552,7 +1559,10 @@ function openPlace(t){
   const p=PLACE[t];
   if(job&&(t==="shop"||t==="bakery"||t==="pharm"))return;
   {const i=Math.floor(car.x/P),j=Math.floor(car.y/P);if(SHOPS.some(q=>q.i===i&&q.j===j&&biz.shops[q.id])){bizSheet();return}}
-  if(t==="benzin"||t==="gaz"){
+  if((t==="benzin"||t==="gaz")&&isEv()){
+    const need=Math.max(0,TANK.zaryad-wallet.zaryad),buy=k=>{const l=Math.min(k,need,wallet.money/PRICE.zaryad);if(l<.5){toast(need<.5?"Batareya to‘la":"Pul yetmaydi",3.5)}else{wallet.zaryad+=l;wallet.money-=l*PRICE.zaryad;wallet.use="zaryad";saveWallet();tone(880,.2,"triangle",.16);toast("Zaryadlandi: "+Math.round(wallet.zaryad)+" kVt·soat",3)}resume()};
+    townCard("Zaryadlash shoxobchasi","1 kVt·soat: "+som(PRICE.zaryad)+". Hamyonda: "+som(wallet.money)+".\nBatareya: "+wallet.zaryad.toFixed(0)+" / "+TANK.zaryad+" kVt·soat.",[["To‘liq zaryadlash",()=>buy(999),true],["20 kVt·soat",()=>buy(20)],["Yopish",resume]]);
+  }else if(t==="benzin"||t==="gaz"){
     const need=Math.max(0,TANK[t]-wallet[t]),unit=t==="gaz"?"m³":"litr";
     const buy=amount=>{const l=Math.min(amount,need,wallet.money/PRICE[t]);if(l<.5){toast(need<.5?"Bak to‘la":"Pul yetmaydi. Do‘kondan buyurtma oling",3.5)}else{wallet[t]+=l;wallet.money-=l*PRICE[t];wallet.use=t;saveWallet();tone(880,.3,"triangle",.2);toast(l.toFixed(1)+" "+unit+" quyildi, "+som(l*PRICE[t]),3.5)}resume()};
     townCard(p.n,"1 "+unit+": "+som(PRICE[t])+". Hamyonda: "+som(wallet.money)+".\nBakda: "+wallet[t].toFixed(1)+" / "+TANK[t]+" "+unit+".",[["To‘liq quyish",()=>buy(999),true],["10 "+unit,()=>buy(10)],["Yopish",resume]]);
@@ -1724,7 +1734,7 @@ function townHud(){
     $("arrow").style.transform="rotate("+(rel*180/Math.PI)+"deg)";$("navt").textContent=t.n+" · "+Math.round(Math.hypot(dx,dy))+" m"}
 }
 $("mapBtn").onclick=openMap;
-$("fuel").onclick=()=>{const other=wallet.use==="benzin"?"gaz":"benzin";if(wallet[other]<=0){toast((other==="gaz"?"Gaz":"Benzin")+" baki bo‘sh");return}wallet.use=other;saveWallet();tone(500,.08,"square",.12);toast(other==="gaz"?"Gazga o‘tildi":"Benzinga o‘tildi",1.5)};
+$("fuel").onclick=()=>{const other=wallet.use==="zaryad"?"zaryad":wallet.use==="benzin"?"gaz":"benzin";if(wallet[other]<=0){toast((other==="gaz"?"Gaz":"Benzin")+" baki bo‘sh");return}wallet.use=other;saveWallet();tone(500,.08,"square",.12);toast(other==="gaz"?"Gazga o‘tildi":"Benzinga o‘tildi",1.5)};
 
 /* ====== rules, instructor, city traffic, exam, sign quiz, journal ====== */
 let belt=false,signal=0,mirrorT=0,movedOff=false,revDone=false,speedT=0,onLeft=false,tlog=[],exam=null,instr=true,tick=false,hintText="",park1=0;
@@ -2834,7 +2844,7 @@ function stage2Tick(dt){
   }
   if(walk&&!LEVELS[lv].town)endWalk();
 }
-function resetStage2(){job=null;lift=null;$("app").classList.remove("lifting");$("phone").hidden=true;offers=null;bizView=null;if(walk)endWalk();$("radio").hidden=true}
+function resetStage2(){race=null;cop=null;trail=[];job=null;lift=null;$("app").classList.remove("lifting");$("phone").hidden=true;offers=null;bizView=null;if(walk)endWalk();$("radio").hidden=true}
 /* ====== stage 4: a walker with knees and elbows, the phone, seasons, the service lift, street signs ====== */
 const angDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 /* a box turned to any heading */
@@ -2858,20 +2868,23 @@ function drawMan(o,x,y,a,P_){
   for(const g_ of legs){const{l,th,kn}=g_,kf=.43*Math.sin(th),kh=H-.43*Math.cos(th),af=kf+.43*Math.sin(th-kn),ah=kh-.43*Math.cos(th-kn),z=l*.105;
     seg(0,H,kf,kh,z,.16,.19,.14,jeans);seg(kf,kh,af,ah,z,.135,.14,.11,jeans);
     seg(af-.06,ah-.035,af+.17,ah-.035,z,.15,.09,.07,shoe);seg(af-.065,ah-.075,af+.175,ah-.075,z,.155,.02,.02,sole)}
-  const lean=.03*amp+.16*run*amp,chestH=H+.56;
+  const lean=.03*amp+.16*run*amp,chestH=H+.56;let hf_=0,hh_=0;
   seg(0,H-.04,0,H+.07,0,.36,.22,.22,rgb("#141820"));
   seg(0,H+.05,lean*.6,H+.34,0,.36,.22,.25,shirt);seg(lean*.6,H+.34,lean,chestH,0,.46,.25,.2,shirt);
   for(const l of[-1,1]){const p=ph+(l>0?Math.PI:0),z=l*.285,sf=lean,sh=chestH-.06;
     let th=-(.45+.35*run)*amp*Math.sin(p),el=.18+(.25+1.1*run)*amp;
     if(P_.carry){th=.45;el=1.15}if(P_.rub){th=1.15+Math.sin(performance.now()/110+l)*.3;el=.5}
     const ef=sf+.3*Math.sin(th),eh=sh-.3*Math.cos(th),hf=ef+.27*Math.sin(th+el),hh=eh-.27*Math.cos(th+el);
-    seg(sf,sh,ef,eh,z,.11,.13,.1,shirt);seg(ef,eh,hf,hh,z,.085,.095,.075,skin);seg(hf,hh,hf+.07*Math.sin(th+el),hh-.07*Math.cos(th+el),z,.07,.08,.06,skin)}
+    seg(sf,sh,ef,eh,z,.11,.13,.1,shirt);seg(ef,eh,hf,hh,z,.085,.095,.075,skin);seg(hf,hh,hf+.07*Math.sin(th+el),hh-.07*Math.cos(th+el),z,.07,.08,.06,skin);if(l>0){hf_=ef+.2*Math.sin(th+el);hh_=eh-.2*Math.cos(th+el)}}
   const hx=x+c*lean*1.15,hz=y+s*lean*1.15,top=chestH;
   cone(o,hx,top-.02,hz,.062,.058,.09,skin,8);
   cone(o,hx,top+.06,hz,.08,.125,.06,skin,10);cone(o,hx,top+.12,hz,.125,.128,.1,skin,10);cone(o,hx,top+.22,hz,.128,.1,.05,skin,10);
   if(P_.cap){const cc=rgb(P_.cap);cone(o,hx,top+.23,hz,.14,.135,.06,cc,10);cone(o,hx,top+.29,hz,.135,.05,.06,cc,10);seg(lean*1.15+.08,top+.245,lean*1.15+.2,top+.235,0,.16,.025,.02,cc)}
   else{cone(o,hx-c*.012,top+.235,hz-s*.012,.138,.12,.055,hair,10);cone(o,hx-c*.015,top+.29,hz-s*.015,.12,.03,.045,hair,10);seg(lean*1.15-.1,top+.1,lean*1.15-.1,top+.24,0,.2,.06,.06,hair)}
   for(const l of[-.045,.045])seg(lean*1.15+.118,top+.17,lean*1.15+.132,top+.17,l,.028,.026,.026,rgb("#1b1410"));
+  if(P_.female){const hx2=lean*1.15;seg(hx2-.1,top+.2,hx2-.2,top-.32,0,.2,.07,.05,hair);seg(hx2-.1,top+.2,hx2-.15,top-.05,-.12,.04,.05,.04,hair);seg(hx2-.1,top+.2,hx2-.15,top-.05,.12,.04,.05,.04,hair)}
+  if(P_.glasses)for(const l of[-.045,.045])seg(lean*1.15+.13,top+.185,lean*1.15+.145,top+.185,l,.05,.04,.04,rgb("#0d0f12"));
+  if(P_.watch)seg(hf_,hh_,hf_+.01,hh_-.04,.285,.085,.1,.1,rgb("#cfd6df"));
   if(P_.carry){seg(lean+.24,H+.24,lean+.6,H+.24,0,.46,.3,.3,rgb("#b98a52"));seg(lean+.235,H+.24,lean+.605,H+.24,0,.08,.31,.31,rgb("#8a6236"))}
   if(P_.sponge){const k=Math.sin(performance.now()/110)*.12;seg(.52+k,H+.06,.66+k,H+.06,.22,.16,.1,.1,rgb("#ffd21f"))}
 }
@@ -2931,7 +2944,7 @@ function paintWalker(o){
   }
   if((w.phase==="out"&&w.t<.45)||(w.phase==="in"&&w.t>1.05))return;
   const carry=job&&job.carry&&w.phase==="walk",winter=season()===3;
-  drawMan(o,w.x,w.y,w.a,{phase:w.step,amp:w.amp||0,run:w.run||0,carry,rub:washing,sponge:washing,shirt:winter?"#2f5d9e":"#d9542f",cap:winter?"#b3261e":null});
+  {const L=lookNow();drawMan(o,w.x,w.y,w.a,{phase:w.step,amp:w.amp||0,run:w.run||0,carry,rub:washing,sponge:washing,shirt:LOOK_SHIRT[L.shirt][1],cap:LOOK_CAP[L.cap][1]||(winter?"#b3261e":null),female:L.g==="f",glasses:L.glasses,watch:L.watch})}
 }
 /* drag on the road view to look around while on foot */
 {let id=null,px=0;const s=$("stage");
@@ -3033,7 +3046,7 @@ function openPhone(){
   const box=$("phone"),grid=$("pGrid");box.hidden=false;grid.innerHTML="";
   const d=new Date();$("pTime").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("pBal").textContent=som(wallet.money);
   const apps=[["taxi","Taksi",()=>{appKind="taxi";appSheet()}],["courier","Kuryer",()=>{appKind="courier";appSheet()}],["map","Karta",openMap],["places","Joylar",sightsSheet],
-    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["season","Fasl",seasonSheet]];
+    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet]];
   for(const[k,n,fn]of apps){const b=document.createElement("button");b.type="button";
     b.innerHTML='<i style="background:'+ICON[k][0]+'"><svg viewBox="0 0 24 24">'+ICON[k][1]+'</svg></i><span>'+n+'</span>';b.onclick=()=>{box.hidden=true;fn()};grid.append(b)}
 }
@@ -3087,6 +3100,164 @@ function stage4Tick(dt){
     if(tyre<=.85&&wallet.tyre>.85)toast("G‘ildiraklar yeyildi. Avtoservisga boring",4);
   }
 }
+/* ====== stage 5: daily tasks, police, races, character looks, electric car ====== */
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const mkm=m=>(m/1000).toFixed(1)+" km";
+
+/* ---- electric car: charged at any fuel station ---- */
+CARS.push({id:"shamol",n:"Shamol",kind:"Elektromobil",price:900000,style:"sedan",top:30,acc:1.55,grip:8.4,ev:true});
+TANK.zaryad=60;PRICE.zaryad=3500;if(wallet.zaryad===undefined)wallet.zaryad=40;
+const isEv=()=>!!spec().ev;
+function evTick(){
+  if(isEv()){if(wallet.use!=="zaryad")wallet.use="zaryad"}else if(wallet.use==="zaryad")wallet.use="benzin";
+}
+{const old=gauges;gauges=function(){
+  if(isEv()&&LEVELS[lv].town){const b=$("gB");b.title="Batareya";}else $("gB").title="";
+  old();
+  if(isEv()&&LEVELS[lv].town){const n=Math.max(0,Math.min(8,Math.ceil(wallet.zaryad/TANK.zaryad*8-.02)));$("gB").querySelectorAll("i").forEach((x,i)=>x.className=i<n?(n<=2?"low":"on"):"");$("gB").setAttribute("aria-pressed","true");$("gG").setAttribute("aria-pressed","false")}
+}}
+
+/* ---- the looks of the driver ---- */
+const LOOK_SHIRT=[["Qizil","#d9542f"],["Ko‘k","#2f5d9e"],["Yashil","#2f8f58"],["Qora","#23262c"],["Sariq","#e0b020"]];
+const LOOK_CAP=[["Yo‘q",null],["Qizil","#b3261e"],["Qora","#1a1d22"],["Oq","#e9edf2"]];
+const lookNow=()=>Object.assign({g:"m",shirt:0,cap:0,glasses:0,watch:0},me_.look||{});
+function outfitSheet(){
+  const s=sheet("Kiyim va ko‘rinish"),list=el("div",null,"list");s.append(list);
+  const L=lookNow(),set=(k,v)=>{me_.look=Object.assign(lookNow(),{[k]:v});saveMe();outfitSheet()};
+  const row=(name,opts,cur,k)=>{const box=el("div",null,"card2");list.append(box);box.append(el("b",name));const r=el("div",null,"pair");box.append(r);
+    opts.forEach((o,i)=>btn(r,o+(cur===i?" ✓":""),()=>set(k,i)))};
+  row("Haydovchi",["Erkak","Ayol"],L.g==="f"?1:0,"g");
+  list.querySelectorAll(".card2")[0].querySelectorAll("button").forEach((b,i)=>b.onclick=()=>set("g",i?"f":"m"));
+  row("Ko‘ylak",LOOK_SHIRT.map(x=>x[0]),L.shirt,"shirt");
+  row("Bosh kiyim",LOOK_CAP.map(x=>x[0]),L.cap,"cap");
+  row("Ko‘zoynak",["Yo‘q","Bor"],L.glasses,"glasses");
+  row("Soat",["Yo‘q","Bor"],L.watch,"watch");
+  list.append(el("p","Tushganingizda o‘zingizni ko‘rasiz","note"));
+}
+
+/* ---- daily tasks ---- */
+let daily={day:"",list:[],km:0,done0:0,sights0:0,washed:0,claimed:[]};
+try{Object.assign(daily,JSON.parse(localStorage.getItem("td-daily")||"{}"))}catch(e){}
+const saveDaily=()=>{try{localStorage.setItem("td-daily",JSON.stringify(daily))}catch(e){}};
+const TASKS=[
+  {t:"orders",text:"3 ta buyurtma yetkazing",goal:3,pay:60000},
+  {t:"orders",text:"5 ta buyurtma yetkazing",goal:5,pay:110000},
+  {t:"km",text:"4 km yuring",goal:4000,pay:40000},
+  {t:"km",text:"8 km yuring",goal:8000,pay:80000},
+  {t:"sights",text:"2 ta yangi joyni oching",goal:2,pay:70000},
+  {t:"wash",text:"Mashinani yuving",goal:1,pay:30000},
+  {t:"race",text:"Poygani tugating",goal:1,pay:60000},
+  {t:"clean",text:"Xatosiz 3 km yuring",goal:3000,pay:90000}];
+function dailyInit(){
+  if(daily.day===today())return;
+  const d=new Date(),pickIdx=[];let seed=d.getFullYear()*400+(d.getMonth()+1)*40+d.getDate();
+  let guard=0;while(pickIdx.length<3&&guard++<200){seed=(Math.imul(seed,1103515245)+12345)&0x7fffffff;const i=(seed>>>8)%TASKS.length;if(!pickIdx.some(k=>TASKS[k].t===TASKS[i].t))pickIdx.push(i)}
+  daily={day:today(),list:pickIdx,km:0,clean:0,done0:wallet.done,sights0:seenSights.length,washed:0,race:0,claimed:[]};saveDaily();
+}
+function taskValue(T_){
+  return T_.t==="orders"?wallet.done-daily.done0:T_.t==="km"?daily.km:T_.t==="sights"?seenSights.length-daily.sights0:T_.t==="wash"?daily.washed:T_.t==="race"?daily.race:daily.clean;
+}
+function dailyTick(dt){
+  dailyInit();
+  if(state==="play"&&!walk&&!lift&&LEVELS[lv].town&&Math.abs(u)>.3){
+    const d=Math.abs(u)*dt;daily.km+=d;daily.clean=tlog.length===(daily.lastLog??tlog.length)?daily.clean+d:0;daily.lastLog=tlog.length;
+    if((daily.sv=(daily.sv||0)+dt)>5){daily.sv=0;saveDaily()}
+  }
+  if(wallet.dirt===0&&daily.prevDirt>0)daily.washed=1;daily.prevDirt=wallet.dirt||0;
+}
+function dailySheet(){
+  dailyInit();
+  const s=sheet("Kunlik topshiriqlar"),list=el("div",null,"list");s.append(list);
+  list.append(el("p","Har kuni yangi topshiriqlar chiqadi","note"));
+  daily.list.forEach((n,k)=>{const T_=TASKS[n],v=Math.min(T_.goal,taskValue(T_)),done=v>=T_.goal,got=daily.claimed.includes(k),box=el("div",null,"card2");list.append(box);
+    box.append(el("b",T_.text+" · "+som(T_.pay)),el("span",T_.t==="km"||T_.t==="clean"?mkm(v)+" / "+mkm(T_.goal):Math.floor(v)+" / "+T_.goal));
+    btn(box,got?"Olindi ✓":done?"Mukofotni olish":"Hali bajarilmagan",()=>{if(!done||got)return;daily.claimed.push(k);wallet.money+=T_.pay;saveWallet();saveDaily();meText="";tone(1047,.25,"triangle",.18);toast("+"+som(T_.pay),2.5);dailySheet()},done&&!got?"buy":"")});
+  if(daily.claimed.length===3&&!daily.bonus){daily.bonus=1;wallet.money+=100000;saveWallet();saveDaily();toast("Uchalasi bajarildi! Bonus +"+som(100000),4)}
+  else if(daily.bonus)list.append(el("p","Bonus olingan ✓","note"));
+  else list.append(el("p","Uchalasini bajarsangiz bonus: "+som(100000),"note"));
+}
+
+/* ---- police ---- */
+let trail=[],trailD=0,cop=null,copCool=Date.now()+30000,wantedT=0,prevErr=0;
+function copTick(dt){
+  if(!townOn()||state!=="play"||walk||lift){if(cop&&!townOn())cop=null;return}
+  const me={x:car.x,y:car.y},last=trail[trail.length-1];
+  if(!last||Math.hypot(last[0]-me.x,last[1]-me.y)>1.5){trailD+=last?Math.hypot(last[0]-me.x,last[1]-me.y):0;trail.push([me.x,me.y,trailD]);if(trail.length>600)trail.shift()}
+  const fast=u*3.6>85;wantedT=fast?wantedT+dt:Math.max(0,wantedT-dt*.5);
+  const bad=tlog.slice(prevErr).some(m=>/qizil|piyoda|qarama/i.test(m));prevErr=tlog.length;
+  if(!cop&&Date.now()>copCool&&(wantedT>3||bad)&&trail.length>40){
+    const p=trail[Math.max(0,trail.length-45)];cop={d:p[2],gap:0,v:Math.max(0,u),x:p[0],y:p[1],a:car.a,t:0,away:0,caught:0};
+    toast("Politsiya sizni quvyapti! To‘xtang",4);buzz();
+  }
+  if(!cop)return;
+  cop.t+=dt;
+  const gap=trailD-cop.d,want=gap>8?Math.min(34,Math.abs(u)+8+gap*.15):Math.abs(u)*.9;
+  cop.v+=(want-cop.v)*Math.min(1,dt*2);cop.d=Math.min(trailD,cop.d+cop.v*dt);
+  let k=trail.length-1;while(k>1&&trail[k-1][2]>cop.d)k--;
+  const A=trail[Math.max(0,k-1)],B=trail[k],f=B[2]>A[2]?(cop.d-A[2])/(B[2]-A[2]):1;
+  cop.x=A[0]+(B[0]-A[0])*f;cop.y=A[1]+(B[1]-A[1])*f;cop.a=Math.atan2(B[1]-A[1],B[0]-A[0]);
+  if(Math.floor(cop.t*2.5)%2===0&&Math.hypot(cop.x-car.x,cop.y-car.y)<90&&Math.random()<dt*6)tone(Math.floor(cop.t*2.5)%4<2?820:640,.12,"square",.05);
+  const dist=Math.hypot(cop.x-car.x,cop.y-car.y);
+  if(dist<9&&Math.abs(u)<1.5){cop.caught+=dt;if(cop.caught>1.2){
+    const fine=Math.min(wallet.money,50000);wallet.money-=fine;saveWallet();meText="";cop=null;copCool=Date.now()+90000;wantedT=0;
+    toast("Jarima: "+som(fine)+". Qoidaga rioya qiling",4.5);buzz();return}}else cop.caught=0;
+  if(dist>140){cop.away+=dt;if(cop.away>8){cop=null;copCool=Date.now()+60000;wantedT=0;toast("Qochib qutuldingiz",3)}}else cop.away=0;
+}
+function paintCopBody(){
+  if(!cop||!townOn())return;
+  if(!seen(cop.x,cop.y,4))return;
+  meshes.cop=meshes.cop||carMesh("#eef2f7",false,"sedan",{});
+  const m=carMatrix(cop);paint(meshes.cop,m,.85);
+  if(Math.hypot(cop.x-car.x,cop.y-car.y)<60)for(const f of[0,WB])for(const z of[-.82,.82])paint(meshes.wheel,mul(m,tr(f,.35,z)),.25);
+  const o=[],blue=rgb("#1b4fd1"),ph=Math.floor(cop.t*5)%2;
+  for(const s of[-1,1])lbox(o,cop.x,cop.y,cop.a,.1,.5,s*.905-.01,2.7,.78,s*.905+.01,blue);
+  lbox(o,cop.x,cop.y,cop.a,.55,1.55,-.5,.95,1.66,.5,rgb("#15191f"));
+  lbox(o,cop.x,cop.y,cop.a,.58,1.66,-.5,.92,1.78,-.02,rgb(ph?"#ff2d2d":"#5a1010",ph?3:1));
+  lbox(o,cop.x,cop.y,cop.a,.58,1.66,.02,.92,1.78,.5,rgb(ph?"#1a1a40":"#2f6bff",ph?1:3));
+  gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(o),gl.DYNAMIC_DRAW);paint({b:dyn,n:o.length/10},I);
+}
+
+/* ---- races ---- */
+let race=null,rbest=0;try{rbest=+localStorage.getItem("td-race")||0}catch(e){}
+function raceStart(){
+  if(job||ride||order){toast("Avval hozirgi ishni tugating",3);return}
+  if(Math.abs(u)>.3){toast("Avval to‘xtang",2.5);return}
+  const me=pt(car,1.3,0);let i=Math.round(me[0]/P),j=Math.round(me[1]/P);const cp=[];let len=0,px=i,py=j;
+  for(let k=0;k<6;k++){let ni,nj,tries=0;do{ni=i+Math.floor(Math.random()*9)-4;nj=j+Math.floor(Math.random()*9)-4}while((Math.abs(ni-i)+Math.abs(nj-j)<3||solid(ni*P,nj*P))&&tries++<40);
+    len+=(Math.abs(ni-i)+Math.abs(nj-j))*P;i=ni;j=nj;cp.push({x:i*P,y:j*P})}
+  race={cp,k:0,t:0,len,go:3};nav={x:cp[0].x,y:cp[0].y,n:"Poyga 1/6"};start();
+  toast("Poyga! 6 ta nuqtadan tezroq o‘ting",3.5);
+}
+function raceTick(dt){
+  const el_=$("raceHud");
+  if(!race||!townOn()){if(race&&!townOn())race=null;el_.hidden=true;return}
+  if(state!=="play"||walk){return}
+  race.t+=dt;el_.hidden=false;el_.textContent="POYGA "+(race.k+1)+"/6 · "+race.t.toFixed(1)+" s"+(rbest?" · rekord "+rbest.toFixed(1):"");
+  const me=pt(car,1.3,0),c=race.cp[race.k];
+  if(Math.hypot(c.x-me[0],c.y-me[1])<12){
+    race.k++;tone(880,.15,"triangle",.18);
+    if(race.k>=6){
+      const par=race.len/17,bonus=Math.max(0,(par*1.5-race.t))*2500,pay=Math.round((50000+bonus)/1000)*1000;
+      const rec=!rbest||race.t<rbest;if(rec){rbest=race.t;try{localStorage.setItem("td-race",String(rbest))}catch(e){}}
+      wallet.money+=pay;saveWallet();meText="";daily.race=1;saveDaily();award(race.t<par*1.3?3:2);
+      [523,659,784,1047].forEach((h,k)=>tone(h,.25,"triangle",.18,k*.1));
+      toast("Poyga tugadi! "+race.t.toFixed(1)+" s"+(rec?" · yangi rekord!":"")+" · +"+som(pay),5);race=null;nav=null;el_.hidden=true;return}
+    nav={x:race.cp[race.k].x,y:race.cp[race.k].y,n:"Poyga "+(race.k+1)+"/6"};
+  }
+}
+function paintRace(o){
+  if(!race)return;
+  for(let k=race.k;k<Math.min(6,race.k+2);k++){const c=race.cp[k],col=rgb(k===race.k?"#ffd21f":"#7ab8ff",3);
+    for(let a=0;a<12;a++){const t=a/12*6.283,u2=(a+1)/12*6.283;poly(o,[[c.x+Math.cos(t)*11,.05,c.y+Math.sin(t)*11],[c.x+Math.cos(u2)*11,.05,c.y+Math.sin(u2)*11],[c.x+Math.cos(u2)*10,7,c.y+Math.sin(u2)*10],[c.x+Math.cos(t)*10,7,c.y+Math.sin(t)*10]],col)}}
+}
+
+/* ---- the phone gets three more apps ---- */
+Object.assign(ICON,{
+  daily:["#d98b0f",'<path d="M5 4h14v17H5zM5 9h14M9 2v4M15 2v4M9 14l2 2 4-4"/>'],
+  race:["#b8312f",'<path d="M5 21V4M5 4h13l-3 4 3 4H5"/>'],
+  look:["#5a49c9",'<circle cx="12" cy="7" r="3.500"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8z"/>']});
+function stage5Tick(dt){evtick_(dt)}
+const evtick_=dt=>{evTick();dailyTick(dt);copTick(dt);raceTick(dt)};
 home();splash();
 let last=performance.now(),acc=0;
 function qLabel(){const b=$("qBtn");if(b)b.textContent="Grafika: "+QN[qMode]+" · "+Math.round(fps)+" FPS"}
@@ -3108,7 +3279,7 @@ let shown=0;
   while(acc>=1/60){step(1/60);acc-=1/60}
   if(frameN%2===0){hud();extraTick(dt*2)}
   if(frameN%6===0)townHud();
-  stage1Tick(dt);stage2Tick(dt);sightTick();stage4Tick(dt);
+  stage1Tick(dt);stage2Tick(dt);sightTick();stage4Tick(dt);stage5Tick(dt);
   hum();park(dt);effects(dt);render3d(dt);draw();meter(ms);
 })(last);
 })();
