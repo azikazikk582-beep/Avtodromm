@@ -1402,8 +1402,8 @@ function sightMesh(o,n){
 }
 
 /* ---- street names and the "you are here" label ---- */
-const ROAD_NS={"1":"Amir Temur shoh ko‘chasi","0":"Shahrisabz ko‘chasi","-2":"Sharof Rashidov ko‘chasi","-5":"Furqat ko‘chasi","-9":"Beruniy ko‘chasi"};
-const ROAD_EW={"0":"Mustaqillik shoh ko‘chasi","-3":"Navoiy shoh ko‘chasi","-6":"Kichik halqa yo‘li","2":"Bobur ko‘chasi","5":"Nukus ko‘chasi"};
+const ROAD_NS={"1":"Amir Temur shoh ko‘chasi","0":"Shahrisabz ko‘chasi","-2":"Sharof Rashidov ko‘chasi","-5":"Halqa yo‘li","6":"Halqa yo‘li","-9":"Beruniy ko‘chasi"};
+const ROAD_EW={"0":"Mustaqillik shoh ko‘chasi","-3":"Navoiy shoh ko‘chasi","-6":"Kichik halqa yo‘li","2":"Bobur ko‘chasi","5":"Halqa yo‘li"};
 function placeName(x,y){
   const n=SIGHT.get(Math.floor(x/P)+","+Math.floor(y/P)),i=Math.round(x/P),j=Math.round(y/P),dx=Math.abs(x-i*P),dy=Math.abs(y-j*P);
   if(dx<RW+2&&ROAD_NS[i])return ROAD_NS[i];
@@ -1646,7 +1646,7 @@ function blockMesh(t,seed){
 const blockFor=(i,j)=>{const t=kind(i,j),seed=t==="house"?mod(i+j*2,3):t==="lm"?SIGHT.get(i+","+j):0;return blocks[t+seed]=blocks[t+seed]||blockMesh(t,seed)};
 
 /* ---- main avenues: a tree-lined median down the middle, as on the real Tashkent boulevards ---- */
-const AVE_NS=[0,1,-2],AVE_EW=[0,-3];
+const AVE_NS=[0,1,-2,-5,6],AVE_EW=[0,-3,-6,5];
 const onAve=(x,y)=>{
   const i=Math.round(x/P),j=Math.round(y/P),dx=x-i*P,dy=y-j*P;
   if(AVE_NS.includes(i)&&Math.abs(dx)<.6&&dy>-(P-12)&&mod(dy,P)>12&&mod(dy,P)<P-12)return true;
@@ -1666,7 +1666,7 @@ function paintAvenues(){
   const i=Math.round(car.x/P),j=Math.round(car.y/P);
   for(let a=i-2;a<=i+2;a++)for(let b=j-2;b<=j+2;b++){
     if(AVE_NS.includes(a))paint(avenue(),tr(a*P,0,b*P));
-    if(AVE_EW.includes(b))paint(avenue(),mul(tr(a*P,0,b*P),ry(-Math.PI/2)));
+    if(AVE_EW.includes(b))paint(b===-3?canal():avenue(),mul(tr(a*P,0,b*P),ry(-Math.PI/2)));
   }
 }
 function paintTown(){
@@ -3023,7 +3023,8 @@ function serviceSheet(){
   const dmg=Math.round(wallet.damage*1500);
   item("Ta’mirlash","Urilgan joylar tuzatiladi",dmg,wallet.damage>0,()=>wallet.damage=0);
   item("Moy almashtirish","Eski moy mashinani sekinlashtiradi",120000,(wallet.oil||0)>.1,()=>wallet.oil=0);
-  item("G‘ildirak almashtirish","Yeyilgan shina sirpanadi",300000,(wallet.tyre||0)>.1,()=>wallet.tyre=0);
+  item("Teshilgan shina","Shina teshilgan, tezlik cheklangan",35000,wallet.flat,()=>wallet.flat=0);
+  item("G‘ildirak almashtirish","Yeyilgan shina sirpanadi",300000,(wallet.tyre||0)>.1,()=>{wallet.tyre=0;wallet.flat=0});
   item("Ustada yuvish","O‘zingiz yuvsangiz bepul",25000,(wallet.dirt||0)>.05,()=>wallet.dirt=0);
   s.scrollTop=old;
 }
@@ -3046,7 +3047,7 @@ function openPhone(){
   const box=$("phone"),grid=$("pGrid");box.hidden=false;grid.innerHTML="";
   const d=new Date();$("pTime").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("pBal").textContent=som(wallet.money);
   const apps=[["taxi","Taksi",()=>{appKind="taxi";appSheet()}],["courier","Kuryer",()=>{appKind="courier";appSheet()}],["map","Karta",openMap],["places","Joylar",sightsSheet],
-    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet]];
+    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["set","Sozlama",settingsSheet]];
   for(const[k,n,fn]of apps){const b=document.createElement("button");b.type="button";
     b.innerHTML='<i style="background:'+ICON[k][0]+'"><svg viewBox="0 0 24 24">'+ICON[k][1]+'</svg></i><span>'+n+'</span>';b.onclick=()=>{box.hidden=true;fn()};grid.append(b)}
 }
@@ -3217,7 +3218,7 @@ function copTick(dt){
   if(!townOn()||state!=="play"||walk||lift){if(cop&&!townOn())cop=null;return}
   const me={x:car.x,y:car.y},last=trail[trail.length-1];
   if(!last||Math.hypot(last[0]-me.x,last[1]-me.y)>1.5){trailD+=last?Math.hypot(last[0]-me.x,last[1]-me.y):0;trail.push([me.x,me.y,trailD]);if(trail.length>600)trail.shift()}
-  const fast=u*3.6>85;wantedT=fast?wantedT+dt:Math.max(0,wantedT-dt*.5);
+  const fast=u*3.6>copLimit();wantedT=fast?wantedT+dt:Math.max(0,wantedT-dt*.5);
   const bad=tlog.slice(prevErr).some(m=>/qizil|piyoda|qarama/i.test(m));prevErr=tlog.length;
   if(!cop&&Date.now()>copCool&&(wantedT>3||bad)&&trail.length>40){
     const p=trail[Math.max(0,trail.length-45)];cop={d:p[2],gap:0,v:Math.max(0,u),x:p[0],y:p[1],a:car.a,t:0,away:0,caught:0};
@@ -3233,7 +3234,7 @@ function copTick(dt){
   if(Math.floor(cop.t*2.5)%2===0&&Math.hypot(cop.x-car.x,cop.y-car.y)<90&&Math.random()<dt*6)tone(Math.floor(cop.t*2.5)%4<2?820:640,.12,"square",.05);
   const dist=Math.hypot(cop.x-car.x,cop.y-car.y);
   if(dist<9&&Math.abs(u)<1.5){cop.caught+=dt;if(cop.caught>1.2){
-    const fine=Math.min(wallet.money,50000);wallet.money-=fine;saveWallet();meText="";cop=null;copCool=Date.now()+90000;wantedT=0;
+    const fine=Math.min(wallet.money,50000);wallet.money-=fine;saveWallet();meText="";cop=null;stats.caught++;saveStats();copCool=Date.now()+90000;wantedT=0;
     toast("Jarima: "+som(fine)+". Qoidaga rioya qiling",4.5);buzz();return}}else cop.caught=0;
   if(dist>140){cop.away+=dt;if(cop.away>8){cop=null;copCool=Date.now()+60000;wantedT=0;toast("Qochib qutuldingiz",3)}}else cop.away=0;
 }
@@ -3272,7 +3273,7 @@ function raceTick(dt){
     race.k++;tone(880,.15,"triangle",.18);
     if(race.k>=6){
       const par=race.len/17,bonus=Math.max(0,(par*1.5-race.t))*2500,pay=Math.round((50000+bonus)/1000)*1000;
-      const rec=!rbest||race.t<rbest;if(rec){rbest=race.t;try{localStorage.setItem("td-race",String(rbest))}catch(e){}}
+      stats.races++;saveStats();const rec=!rbest||race.t<rbest;if(rec){rbest=race.t;try{localStorage.setItem("td-race",String(rbest))}catch(e){}}
       wallet.money+=pay;saveWallet();meText="";daily.race=1;saveDaily();award(race.t<par*1.3?3:2);
       [523,659,784,1047].forEach((h,k)=>tone(h,.25,"triangle",.18,k*.1));
       toast("Poyga tugadi! "+race.t.toFixed(1)+" s"+(rec?" · yangi rekord!":"")+" · +"+som(pay),5);race=null;nav=null;el_.hidden=true;return}
@@ -3290,7 +3291,108 @@ Object.assign(ICON,{
   daily:["#d98b0f",'<path d="M5 4h14v17H5zM5 9h14M9 2v4M15 2v4M9 14l2 2 4-4"/>'],
   race:["#b8312f",'<path d="M5 21V4M5 4h13l-3 4 3 4H5"/>'],
   look:["#5a49c9",'<circle cx="12" cy="7" r="3.500"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8z"/>']});
-function stage5Tick(dt){evtick_(dt)}
+/* ===== stage 6: canal, ring road, weather, flat tyres, driver score, achievements, selling, settings ===== */
+let stats={km:0,races:0,caught:0,viol:0,sold:0,flats:0,claimed:[]};
+try{Object.assign(stats,JSON.parse(localStorage.getItem("td-stats")||"{}"))}catch(e){}
+const saveStats=()=>{try{localStorage.setItem("td-stats",JSON.stringify(stats))}catch(e){}};
+let setg={cop:1,weather:1};
+try{Object.assign(setg,JSON.parse(localStorage.getItem("td-set")||"{}"))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem("td-set",JSON.stringify(setg))}catch(e){}};
+const copLimit=()=>setg.cop===0?1e9:setg.cop===2?65:85;
+
+/* ---- the Anhor canal along Navoiy avenue ---- */
+let canalMesh=null;
+function canal(){
+  if(canalMesh)return canalMesh;
+  const o=[],stone=rgb("#cfc6b0"),water=rgb("#3f9bd4");
+  cube(o,-.62,0,12,.62,.32,P-12,stone);cube(o,-.4,.2,12,.4,.27,P-12,water);
+  cube(o,-.62,.32,12,-.5,.7,P-12,stone);cube(o,.5,.32,12,.62,.7,P-12,stone);
+  cube(o,-.62,0,10.5,.62,.7,12,stone);cube(o,-.62,0,P-12,.62,.7,P-10.5,stone);
+  for(const k of[20,40,60]){cube(o,-.06,.27,k-3,.06,.3,k+3,rgb("#8fd0f4",1.6))}
+  for(let k=16;k<P-14;k+=10){leafTree(o,-1.6,k,.7,k);leafTree(o,1.6,k+5,.7,k)}
+  canalMesh=chunked(o);return canalMesh;
+}
+/* ---- weather: slow automatic changes, plus fog ---- */
+let fogOn=false,wxT=120+Math.random()*120,fogLvl=0;
+const fogEl=document.createElement("div");fogEl.id="fogv";fogEl.style.cssText="position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 4s;background:linear-gradient(#c9d0d6 0%,rgba(205,211,217,.78) 45%,rgba(205,211,217,.55) 100%)";
+$("app").insertBefore(fogEl,$("app").firstChild);
+function weatherTick(dt){
+  if(!setg.weather||!LEVELS[lv].town||sky==="night"){if(fogOn){fogOn=false}}
+  else if((wxT-=dt)<=0){wxT=150+Math.random()*200;const r=Math.random();
+    if(r<.45){fogOn=false;if(sky==="rain"){setSky("day");toast("Yomg‘ir to‘xtadi",3)}}
+    else if(r<.75){fogOn=false;if(sky==="day"){setSky("rain");toast("Yomg‘ir boshlandi. Yo‘l sirpanchiq",4)}}
+    else{fogOn=true;toast("Tuman tushdi. Sekin yuring",4)}}
+  fogEl.style.opacity=fogOn?(sky==="rain"?.4:.62):0;
+}
+/* ---- flat tyre ---- */
+let flatD=0;
+function flatTick(dt){
+  if(!LEVELS[lv].town)return;
+  if(!wallet.flat){flatD+=Math.abs(u)*dt;
+    if(flatD>1500+(wallet.tyre||0)*1500&&Math.abs(u)>8&&Math.random()<dt*.05){flatD=0;wallet.flat=1;stats.flats++;saveWallet();saveStats();toast("Shina teshildi! Avtoservisda almashtiring",5);buzz()}}
+  else{const m=7;if(u>m)u=m;if(u<-m)u=-m}
+}
+/* ---- driver score and stats ---- */
+let prevLog=tlog.length;
+function statsTick(dt){
+  if(!LEVELS[lv].town)return;
+  stats.km+=Math.abs(u)*dt/1000;
+  if(tlog.length>prevLog){for(const m of tlog.slice(prevLog))if(/qizil|piyoda|qarama|tezlik|chiziq|belgi|urildi/i.test(m)){stats.viol++;daily.viol=(daily.viol||0)+1}prevLog=tlog.length}
+  else if(tlog.length<prevLog)prevLog=tlog.length;
+  if(!stats._t||(stats._t-=dt)<=0){stats._t=3;saveStats();achTick()}
+}
+const score=()=>{const k=Math.max(1,stats.km);return Math.max(0,Math.min(100,Math.round(100-stats.viol*60/(k+8))))};
+const rankName=()=>{const s=score(),k=stats.km;return k<5?"Yangi haydovchi":s>=85&&k>=40?"Usta haydovchi":s>=65?"Tajribali haydovchi":"Xavfli haydovchi"};
+function scoreSheet(){
+  const s=sheet("Haydovchi bali"),list=el("div",null,"list");s.append(list);
+  const b=el("div",null,"card2");list.append(b);b.append(el("b",score()+" / 100"),el("span",rankName()));
+  list.append(el("p","Jami: "+stats.km.toFixed(1)+" km · qoida buzish: "+stats.viol+" · bugun: "+(daily.viol||0),"note"),
+    el("p","Ball qoidani buzgan sari kamayadi, ko‘p va toza yurgan sari tiklanadi.","note"));
+}
+/* ---- achievements ---- */
+const ACH=[
+  ["km10","10 km yurdingiz",()=>stats.km>=10,20000],["km100","100 km yurdingiz",()=>stats.km>=100,100000],
+  ["ord5","5 ta buyurtma",()=>(wallet.done||0)>=5,30000],["ord25","25 ta buyurtma",()=>(wallet.done||0)>=25,120000],
+  ["sight5","5 ta diqqatga sazovor joy",()=>seenSights.length>=5,40000],["sight18","Barcha 18 joy",()=>seenSights.length>=18,200000],
+  ["race1","Birinchi poyga",()=>stats.races>=1,30000],["race5","5 ta poyga",()=>stats.races>=5,100000],
+  ["car2","Ikkinchi mashina",()=>Object.keys(gar.cars).length>=2,50000],["clean","Toza haydovchi (ball 90+, 20 km)",()=>score()>=90&&stats.km>=20,80000],
+  ["caught","Politsiya sizni to‘xtatdi",()=>stats.caught>=1,0],["flat","Shina teshildi",()=>stats.flats>=1,0],
+];
+function achTick(){
+  for(const[id,n,ok,pay]of ACH)if(!stats.claimed.includes(id)&&ok()){stats.claimed.push(id);if(pay){wallet.money+=pay;saveWallet()}saveStats();toast("Yutuq: "+n+(pay?" · +"+som(pay):""),4.5);tone(880,.2,"triangle",.12);break}
+}
+function achSheet(){
+  const s=sheet("Yutuqlar"),list=el("div",null,"list");s.append(list);
+  list.append(el("p",stats.claimed.length+" / "+ACH.length+" ochilgan","note"));
+  for(const[id,n,ok,pay]of ACH){const b=el("div",null,"card2");list.append(b);b.append(el("b",(stats.claimed.includes(id)?"✓ ":"🔒 ")+n),el("span",pay?"Mukofot: "+som(pay):"Nishon"))}
+}
+/* ---- selling a car ---- */
+let sellAsk=null;
+function sellSheet(){
+  const s=sheet("Mashina sotish"),list=el("div",null,"list");s.append(list);
+  const own=Object.keys(gar.cars).filter(id=>id!==gar.car);
+  list.append(el("p","Hozirgi mashinani sotib bo‘lmaydi. Narx: sotib olingan narxning 55%.","note"));
+  if(!own.length){list.append(el("p","Sotish uchun boshqa mashinangiz yo‘q.","note"));return}
+  for(const id of own){const c=CARS.find(x=>x.id===id);if(!c)continue;const pr=Math.round(c.price*.55/1000)*1000,b=el("div",null,"card2");list.append(b);b.append(el("b",c.n+" · "+c.kind));
+    btn(b,sellAsk===id?"Tasdiqlang: "+som(pr):"Sotish · "+som(pr),()=>{if(sellAsk!==id){sellAsk=id;sellSheet();return}
+      delete gar.cars[id];wallet.money+=pr;stats.sold++;saveGar();saveWallet();saveStats();sellAsk=null;toast(c.n+" sotildi",3);sellSheet()},"buy")}
+}
+/* ---- settings ---- */
+function settingsSheet(){
+  const s=sheet("Sozlama"),list=el("div",null,"list");s.append(list);
+  const row=(name,opts,cur,fn)=>{const b=el("div",null,"card2");list.append(b);b.append(el("b",name));const r=el("div",null,"pair");b.append(r);opts.forEach((o,i)=>btn(r,o+(cur===i?" ✓":""),()=>{fn(i);saveSet();settingsSheet()}))};
+  row("Politsiya",["O‘chiq","Oddiy (85 km/s)","Qattiq (65 km/s)"],setg.cop,i=>setg.cop=i);
+  row("Ob-havo",["Qo‘lda","Avtomatik"],setg.weather?1:0,i=>setg.weather=i);
+}
+function stage6Tick(dt){weatherTick(dt);flatTick(dt);statsTick(dt)}
+Object.assign(ICON,{
+  score:["#2f7d4f",'<path d="M4 18a8 8 0 0 1 16 0M12 18l4-6M7 18h.01M17 18h.01M12 8v.01"/>'],
+  ach:["#c99700",'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>'],
+  sell:["#3a6fb0",'<path d="M3 14l2-5h14l2 5v4H3zM7 18v2M17 18v2M3 14h18"/>'],
+  set:["#6b7280",'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/>']
+});
+
+function stage5Tick(dt){evtick_(dt);stage6Tick(dt)}
 const evtick_=dt=>{evTick();dailyTick(dt);copTick(dt);raceTick(dt)};
 home();splash();
 let last=performance.now(),acc=0;
