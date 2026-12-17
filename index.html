@@ -2281,7 +2281,7 @@ function paintFares(o){
     else if(!ride&&!order){cube(o,f.x-.2,0,f.y-.2,f.x+.2,2.1,f.y+.2,rgb(f.col))}
     if(!ride&&!order){const hh=3.2+Math.sin(performance.now()/300)*.2;cone(o,f.x,hh,f.y,.02,.38,.55,rgb("#ffc400"),4)}
   }
-  paintPassenger(o);paintCrowd(o);
+  paintPassenger(o);
 }
 /* the passenger on the back seat, seen from the cockpit camera */
 function paintPassenger(o){
@@ -2467,7 +2467,7 @@ function garageMenu(msg){
 }
 /* show a car in the showroom before buying it */
 function preview(c){showSpec=c;repaint();showSpec=null}
-const carPaint=()=>(window.JC&&!showSpec)?window.JC:PAINTS[showSpec?0:tune().paint][1];
+const carPaint=()=>PAINTS[showSpec?0:tune().paint][1];
 
 /* ---- headlights, wipers, horn ---- */
 let lights=0,wipe=false,wipeT=0,darkT=0;
@@ -2767,7 +2767,6 @@ function actions(){
   $("outBtn").hidden=true;
   const list=[];
   if(walk.phase==="walk"){
-    if(setg.fight!==0){list.push(["punch","Mushtlash"],["gun",gunOn?"Qurolni yashirish":"Qurol olish"]);if(gunOn)list.push(["fire","Otish"]);if(nearTraffic(4.5))list.push(["jack","Mashinani tortib olish"])}
     if(inCarRect(walk.x,walk.y,1.4))list.push(["in","Mashinaga o‘tirish"]);
     if(washReady())list.push(["wash",washing?"Yuvilyapti… "+Math.round((1-(wallet.dirt||0))*100)+"%":"Mashinani yuvish"]);
     if(job&&job.phase==="drop"&&job.carry&&Math.hypot(job.drop.x-walk.x,job.drop.y-walk.y)<2.4)list.push(["give","Yukni topshirish"]);
@@ -2787,7 +2786,6 @@ function act(k){
   else if(k==="wash"){washing=true;actText=""}
   else if(k==="give"){const bad=tlog.length-job.from_;jobDone(job.pay,Math.max(3,5-bad),"Yetkazildi!")}
   else if(k==="biz"){stick={x:0,y:0};bizSheet()}
-  else if(k==="punch")punch();else if(k==="fire")fire();else if(k==="jack")jack();else if(k==="gun"){gunOn=!gunOn;actText=""}
 }
 $("outBtn").onclick=getOut;
 {const pad=$("stick"),dot=pad.firstElementChild;let id=null;
@@ -2922,7 +2920,7 @@ function drawMan(o,x,y,a,P_){
   seg(0,H+.05,lean*.6,H+.34,0,.36,.22,.25,shirt);seg(lean*.6,H+.34,lean,chestH,0,.46,.25,.2,shirt);
   for(const l of[-1,1]){const p=ph+(l>0?Math.PI:0),z=l*.285,sf=lean,sh=chestH-.06;
     let th=-(.45+.35*run)*amp*Math.sin(p),el=.18+(.25+1.1*run)*amp;
-    if(P_.carry){th=.45;el=1.15}if(P_.wave&&l>0){th=2.75+Math.sin(performance.now()/170)*.28;el=.3}if(P_.aim&&l>0){th=1.55;el=.05}else if(P_.punch&&l>0){th=1.25+Math.sin(performance.now()/55)*.8;el=.25}if(P_.rub){th=1.15+Math.sin(performance.now()/110+l)*.3;el=.5}
+    if(P_.carry){th=.45;el=1.15}if(P_.wave&&l>0){th=2.75+Math.sin(performance.now()/170)*.28;el=.3}if(P_.rub){th=1.15+Math.sin(performance.now()/110+l)*.3;el=.5}
     const ef=sf+.3*Math.sin(th),eh=sh-.3*Math.cos(th),hf=ef+.27*Math.sin(th+el),hh=eh-.27*Math.cos(th+el);
     seg(sf,sh,ef,eh,z,.11,.13,.1,shirt);seg(ef,eh,hf,hh,z,.085,.095,.075,skin);seg(hf,hh,hf+.07*Math.sin(th+el),hh-.07*Math.cos(th+el),z,.07,.08,.06,skin);if(l>0){hf_=ef+.2*Math.sin(th+el);hh_=eh-.2*Math.cos(th+el)}}
   const hx=x+c*lean*1.15,hz=y+s*lean*1.15,top=chestH;
@@ -2933,7 +2931,6 @@ function drawMan(o,x,y,a,P_){
   for(const l of[-.045,.045])seg(lean*1.15+.118,top+.17,lean*1.15+.132,top+.17,l,.028,.026,.026,rgb("#1b1410"));
   if(P_.female){const hx2=lean*1.15;seg(hx2-.1,top+.2,hx2-.2,top-.32,0,.2,.07,.05,hair);seg(hx2-.1,top+.2,hx2-.15,top-.05,-.12,.04,.05,.04,hair);seg(hx2-.1,top+.2,hx2-.15,top-.05,.12,.04,.05,.04,hair)}
   if(P_.glasses)for(const l of[-.045,.045])seg(lean*1.15+.13,top+.185,lean*1.15+.145,top+.185,l,.05,.04,.04,rgb("#0d0f12"));
-  if(P_.gun&&hf_)seg(hf_-.02,hh_+.02,hf_+.2,hh_+.03,.285,.045,.07,.05,rgb("#15171b"));
   if(P_.watch)seg(hf_,hh_,hf_+.01,hh_-.04,.285,.085,.1,.1,rgb("#cfd6df"));
   if(P_.carry){seg(lean+.24,H+.24,lean+.6,H+.24,0,.46,.3,.3,rgb("#b98a52"));seg(lean+.235,H+.24,lean+.605,H+.24,0,.08,.31,.31,rgb("#8a6236"))}
   if(P_.sponge){const k=Math.sin(performance.now()/110)*.12;seg(.52+k,H+.06,.66+k,H+.06,.22,.16,.1,.1,rgb("#ffd21f"))}
@@ -2994,7 +2991,7 @@ function paintWalker(o){
   }
   if((w.phase==="out"&&w.t<.45)||(w.phase==="in"&&w.t>1.05))return;
   const carry=job&&job.carry&&w.phase==="walk",winter=season()===3;
-  {const L=lookNow();drawMan(o,w.x,w.y,w.a,{phase:w.step,amp:w.amp||0,run:w.run||0,carry,rub:washing,sponge:washing,shirt:LOOK_SHIRT[L.shirt][1],cap:LOOK_CAP[L.cap][1]||(winter?"#b3261e":null),female:L.g==="f",glasses:L.glasses,watch:L.watch,gun:gunOn,aim:aimT>0&&gunOn,punch:punchT>0})}
+  {const L=lookNow();drawMan(o,w.x,w.y,w.a,{phase:w.step,amp:w.amp||0,run:w.run||0,carry,rub:washing,sponge:washing,shirt:LOOK_SHIRT[L.shirt][1],cap:LOOK_CAP[L.cap][1]||(winter?"#b3261e":null),female:L.g==="f",glasses:L.glasses,watch:L.watch})}
 }
 /* drag on the road view to look around while on foot */
 {let id=null,px=0;const s=$("stage");
@@ -3097,7 +3094,7 @@ function openPhone(){
   const box=$("phone"),grid=$("pGrid");box.hidden=false;grid.innerHTML="";
   const d=new Date();$("pTime").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("pBal").textContent=som(wallet.money);
   const apps=[["taxi","Taksi",()=>{appKind="taxi";appSheet()}],["courier","Kuryer",()=>{appKind="courier";appSheet()}],["map","Karta",openMap],["places","Joylar",sightsSheet],
-    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["set","Sozlama",settingsSheet]];
+    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["set","Sozlama",settingsSheet],["prava","Prava",pravaSheet],["park","Park",parkSheet],["vip","Safarlar",vipSheet],["serv","Servis ishi",workSheet]];
   for(const[k,n,fn]of apps){const b=document.createElement("button");b.type="button";
     b.innerHTML='<i style="background:'+ICON[k][0]+'"><svg viewBox="0 0 24 24">'+ICON[k][1]+'</svg></i><span>'+n+'</span>';b.onclick=()=>{box.hidden=true;fn()};grid.append(b)}
 }
@@ -3270,7 +3267,7 @@ function copTick(dt){
   if(!last||Math.hypot(last[0]-me.x,last[1]-me.y)>1.5){trailD+=last?Math.hypot(last[0]-me.x,last[1]-me.y):0;trail.push([me.x,me.y,trailD]);if(trail.length>600)trail.shift()}
   const fast=u*3.6>copLimit();wantedT=fast?wantedT+dt:Math.max(0,wantedT-dt*.5);
   const bad=tlog.slice(prevErr).some(m=>/qizil|piyoda|qarama/i.test(m));prevErr=tlog.length;
-  if(!cop&&Date.now()>copCool&&(wantedT>3||bad||wanted>0)&&trail.length>40){
+  if(!cop&&Date.now()>copCool&&(wantedT>3||bad)&&trail.length>40){
     const p=trail[Math.max(0,trail.length-45)];cop={d:p[2],gap:0,v:Math.max(0,u),x:p[0],y:p[1],a:car.a,t:0,away:0,caught:0};
     toast("Politsiya sizni quvyapti! To‘xtang",4);buzz();
   }
@@ -3284,7 +3281,7 @@ function copTick(dt){
   if(Math.floor(cop.t*2.5)%2===0&&Math.hypot(cop.x-car.x,cop.y-car.y)<90&&Math.random()<dt*6)tone(Math.floor(cop.t*2.5)%4<2?820:640,.12,"square",.05);
   const dist=Math.hypot(cop.x-car.x,cop.y-car.y);
   if(dist<9&&Math.abs(u)<1.5){cop.caught+=dt;if(cop.caught>1.2){
-    const fine=Math.min(wallet.money,50000);wallet.money-=fine;saveWallet();meText="";cop=null;wanted=0;gunOn=false;wantedShow();stats.caught++;saveStats();copCool=Date.now()+90000;wantedT=0;
+    const fine=Math.min(wallet.money,50000);wallet.money-=fine;saveWallet();meText="";cop=null;stats.caught++;saveStats();copCool=Date.now()+90000;wantedT=0;
     toast("Jarima: "+som(fine)+". Qoidaga rioya qiling",4.5);buzz();return}}else cop.caught=0;
   if(dist>140){cop.away+=dt;if(cop.away>8){cop=null;copCool=Date.now()+60000;wantedT=0;toast("Qochib qutuldingiz",3)}}else cop.away=0;
 }
@@ -3317,11 +3314,12 @@ function raceTick(dt){
   const el_=$("raceHud");
   if(!race||!townOn()){if(race&&!townOn())race=null;el_.hidden=true;return}
   if(state!=="play"||walk){return}
-  race.t+=dt;el_.hidden=false;el_.textContent="POYGA "+(race.k+1)+"/6 · "+race.t.toFixed(1)+" s"+(rbest?" · rekord "+rbest.toFixed(1):"");
+  race.t+=dt;el_.hidden=false;el_.textContent=(race.exam?"IMTIHON ":"POYGA ")+(race.k+1)+"/6 · "+race.t.toFixed(1)+" s"+(rbest?" · rekord "+rbest.toFixed(1):"");
   const me=pt(car,1.3,0),c=race.cp[race.k];
   if(Math.hypot(c.x-me[0],c.y-me[1])<12){
     race.k++;tone(880,.15,"triangle",.18);
     if(race.k>=6){
+      if(race.exam){examEnd();race=null;nav=null;el_.hidden=true;return}
       const par=race.len/17,bonus=Math.max(0,(par*1.5-race.t))*2500,pay=Math.round((50000+bonus)/1000)*1000;
       stats.races++;saveStats();const rec=!rbest||race.t<rbest;if(rec){rbest=race.t;try{localStorage.setItem("td-race",String(rbest))}catch(e){}}
       wallet.money+=pay;saveWallet();meText="";daily.race=1;saveDaily();award(race.t<par*1.3?3:2);
@@ -3433,7 +3431,7 @@ function settingsSheet(){
   const row=(name,opts,cur,fn)=>{const b=el("div",null,"card2");list.append(b);b.append(el("b",name));const r=el("div",null,"pair");b.append(r);opts.forEach((o,i)=>btn(r,o+(cur===i?" ✓":""),()=>{fn(i);saveSet();settingsSheet()}))};
   row("Politsiya",["O‘chiq","Oddiy (85 km/s)","Qattiq (65 km/s)"],setg.cop,i=>setg.cop=i);
   row("Kun va tun",["Qo‘lda","Avtomatik"],setg.clock?1:0,i=>setg.clock=i);
-  row("Mushtlashuv va qurol",["O‘chiq","Yoqilgan"],setg.fight===0?0:1,i=>{setg.fight=i;if(!i)gunOn=false;actText=""});
+  row("Navigator ovozi",["Yo‘q","Bor"],setg.navv===0?0:1,i=>setg.navv=i);
   row("Ob-havo",["Qo‘lda","Avtomatik"],setg.weather?1:0,i=>setg.weather=i);
 }
 /* ===== stage 7: day-night clock, passenger ratings ===== */
@@ -3493,98 +3491,138 @@ function heatTick(dt){
   else if(heat>.8&&!heatTick.w){heatTick.w=1;toast("Dvigatel qizyapti",2.5)}
   if(heat<.5)heatTick.w=0;
 }
-/* ===== stage 8: city life: crowd, fights, wanted level, carjacking (cartoon style, no blood) ===== */
-let crowd=[],wanted=0,wantedLeft=0,arrestT=0,gunOn=false,punchT=0,punchCd=0,aimT=0,fireCd=0,crowdT=0,honkT=0;
-const nr=(a,b)=>a+Math.random()*(b-a);
-const wantedEl=document.createElement("div");wantedEl.id="wantedHud";wantedEl.hidden=true;
-wantedEl.style.cssText="position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(var(--t) + 4px);font-size:20px;letter-spacing:3px;color:#ff3b30;text-shadow:0 1px 3px #000;pointer-events:none";
-$("app").append(wantedEl);
-const wantedShow=()=>{wantedEl.hidden=!wanted;wantedEl.textContent="★".repeat(wanted)+"☆".repeat(3-wanted)};
-function addWanted(n,cap){if(wanted>=cap)return;wanted=Math.min(cap,wanted+n);wantedLeft=45;copCool=0;wantedShow();toast("Qidiruv: "+"★".repeat(wanted),2.5)}
-function newNpc(){
-  const me=walk?[walk.x,walk.y]:pt(car,1.3,0);
-  for(let k=0;k<14;k++){
-    const ang=nr(0,6.2832),d=nr(30,105),px=me[0]+Math.cos(ang)*d,py=me[1]+Math.sin(ang)*d,side=Math.random()<.5?-1:1,vert=Math.random()<.5;
-    let x,y,a;
-    if(vert){x=Math.round(px/P)*P+side*6.4;y=py;a=Math.random()<.5?Math.PI/2:-Math.PI/2;if(Math.abs(y-Math.round(y/P)*P)<14)continue}
-    else{y=Math.round(py/P)*P+side*6.4;x=px;a=Math.random()<.5?0:Math.PI;if(Math.abs(x-Math.round(x/P)*P)<14)continue}
-    if(crowd.some(q=>Math.hypot(q.x-x,q.y-y)<8))continue;
-    const nm=pick(NAMES);
-    return{x,y,a,spd:nr(1.0,1.6),ph:nr(0,6),col:pick(["#2f7bf0","#c22a2a","#1c7a4f","#8b46b8","#d98a12","#e8e8ea","#2a2f3a","#d9542f"]),pants:pick(["#2a3a5e","#3a3a3f","#5a4a35","#26402f","#1c1c22"]),cap:Math.random()<.2?pick(["#c22a2a","#1c1c22","#2f7bf0"]):null,g:isFem(nm)?"f":"m",st:"walk",t:0,turn:nr(8,20)};
+/* ===== stage 9: driving licence, taxi park career, navigator voice, VIP trips, service jobs ===== */
+const QBANK=[
+ ["Qizil svetofor yonganda nima qilish kerak?",["To‘xtash","Sekinlashib o‘tib ketish","Signal berib o‘tish"],0],
+ ["Piyoda yo‘l bo‘yicha o‘tayotgan bo‘lsa, haydovchi nima qiladi?",["Yo‘l beradi","Signal beradi","Tezlashadi"],0],
+ ["Xavfsizlik kamari qachon taqiladi?",["Har doim, haydovchi va yo‘lovchi","Faqat shahar tashqarisida","Faqat tunda"],0],
+ ["Burilishdan oldin nima qilinadi?",["Burilish ko‘rsatkichi yoqiladi","Fara miltillatiladi","Hech narsa"],0],
+ ["Haydash paytida telefon bilan gaplashish:",["Xavfli, tavsiya etilmaydi","Doim mumkin","Faqat tirbandlikda"],0],
+ ["Oldingi mashina bilan masofa:",["Tezlikka qarab xavfsiz bo‘lishi kerak","Imkon qadar yaqin","Muhim emas"],0],
+ ["STOP belgisi oldida:",["To‘liq to‘xtash shart","Sekinlashish yetarli","Faqat mashina bo‘lsa to‘xtash"],0],
+ ["Tunda yo‘lda qaysi chiroq yoqiladi?",["Yaqin yoki uzoq yorug‘lik fara","Faqat gabarit","Hech biri"],0],
+ ["Spirtli ichimlik ichgan holda rulga o‘tirish:",["Qat’iyan mumkin emas","Oz miqdorda mumkin","Tunda mumkin"],0],
+ ["Yomg‘irli ob-havoda tezlik:",["Pasaytiriladi","Oshiriladi","O‘zgarmaydi"],0],
+ ["Mashina to‘xtab qolsa, avariya signali:",["Yoqiladi va belgi qo‘yiladi","Yoqilmaydi","Faqat kunduzi"],0],
+ ["Teng ahamiyatli chorrahada o‘ngdan kelgan mashinaga:",["Yo‘l beriladi","Signal beriladi","Tezlashiladi"],0],
+ ["Ob’ektda tez yordam mashinasi signal bilan kelsa:",["Yo‘l bo‘shatiladi","Orqasidan ergashiladi","Tezlik oshiriladi"],0],
+ ["Mashina oynalari va ko‘zgularini haydashdan oldin:",["Sozlash va tozalash kerak","Tekshirish shart emas","Faqat qishda"],0],
+ ["Shinalar holati:",["Muntazam tekshiriladi","Faqat teshilganda ko‘riladi","Muhim emas"],0],
+ ["Ustidan o‘tib ketish (quvib o‘tish) joyiga ko‘ra:",["Ko‘rinish yaxshi va yo‘l bo‘sh bo‘lganda","Burilishda","Ko‘prik ustida"],0],
+];
+const closeSheet=()=>{$("sheet").hidden=true;resume()};
+let qState=null;
+const lic=()=>!!stats.lic;
+function pravaSheet(){
+  const s=sheet("Haydovchilik guvohnomasi"),list=el("div",null,"list");s.append(list);
+  const b=el("div",null,"card2");list.append(b);b.append(el("b",lic()?"Guvohnoma: bor ✓":"Guvohnoma: yo‘q"),el("span",lic()?"Safarlar va Park ochiq.":"Nazariya va amaliy imtihondan o‘ting."));
+  if(stats.theory)list.append(el("p","Nazariya: topshirilgan ✓","note"));
+  btn(list,stats.theory?"Nazariyani qayta yechish":"Nazariya imtihoni (10 ta savol)",()=>{qState={qs:[...QBANK].sort(()=>Math.random()-.5).slice(0,10).map(q=>{const o=q[1].map((t,i)=>({t,ok:i===q[2]})).sort(()=>Math.random()-.5);return{q:q[0],o}}),k:0,ok:0};theorySheet()});
+  btn(list,"Amaliy imtihon (6 nuqta, 2 tadan ko‘p xato yo‘q)",()=>{if(!stats.theory){toast("Avval nazariyadan o‘ting",3);return}closeSheet();examDrive()});
+}
+function theorySheet(){
+  const s=sheet("Nazariya imtihoni"),list=el("div",null,"list");s.append(list);const Q=qState;
+  if(Q.k>=Q.qs.length){const pass=Q.ok>=8;if(pass){stats.theory=1;saveStats()}
+    list.append(el("p",Q.ok+" / "+Q.qs.length+(pass?" · Topshirdingiz!":" · 8 tadan kam. Qayta urinib ko‘ring"),"note"));btn(list,"Orqaga",pravaSheet);return}
+  list.append(el("p",(Q.k+1)+"/"+Q.qs.length+" · "+Q.qs[Q.k].q,"note"));
+  for(const o of Q.qs[Q.k].o)btn(list,o.t,()=>{if(o.ok)Q.ok++;Q.k++;theorySheet()});
+}
+function examDrive(){
+  raceStart();if(race){race.exam=true;race.v0=tlog.length;toast("Amaliy imtihon boshlandi. Qoidalarga rioya qiling",4)}
+}
+function examEnd(){
+  const bad=tlog.length-race.v0;
+  if(bad<=2){if(!stats.lic){stats.lic=1;wallet.money+=100000;saveWallet()}saveStats();[523,659,784,1047].forEach((h,k)=>tone(h,.25,"triangle",.18,k*.1));toast("Guvohnoma olindi! +"+som(100000)+" · xatolar: "+bad,5)}
+  else toast("Imtihondan o‘tmadingiz. Xatolar: "+bad+". Qayta urinib ko‘ring",5);
+}
+/* ---- taxi tpark ---- */
+let tpark={n:0,pend:0};
+try{Object.assign(tpark,JSON.parse(localStorage.getItem("td-park")||"{}"))}catch(e){}
+const savePark=()=>{try{localStorage.setItem("td-park",JSON.stringify(tpark))}catch(e){}};
+const PARK_COST=[150000,300000,500000,800000,1200000],PARK_RATE=1800;
+const parkTitle=()=>tpark.n>=5?"Taksi park direktori":tpark.n>=3?"Taksi park rahbari":tpark.n>=1?"Kichik park egasi":"Taksichi";
+function parkTick(dt){if(tpark.n&&townOn()&&state==="play"){tpark.pend=Math.min(tpark.n*PARK_RATE*60,tpark.pend+tpark.n*PARK_RATE*dt/60);if((tpark._s=(tpark._s||0)-dt)<=0){tpark._s=10;savePark()}}}
+function parkSheet(){
+  const s=sheet("Taksi park"),list=el("div",null,"list");s.append(list);
+  if(!lic()){list.append(el("p","Park ochish uchun avval guvohnoma oling (Prava ilovasi).","note"));return}
+  const b=el("div",null,"card2");list.append(b);b.append(el("b",parkTitle()),el("span","Haydovchilar: "+tpark.n+"/5 · daromad: "+som(tpark.n*PARK_RATE)+" / daqiqa"));
+  const pend=Math.floor(tpark.pend/100)*100;
+  btn(list,pend?"Daromadni olish: "+som(pend):"Daromad hali yo‘q",()=>{if(!pend)return;wallet.money+=pend;tpark.pend=0;saveWallet();savePark();toast("+"+som(pend),2.5);parkSheet()},"buy");
+  if(tpark.n<5)btn(list,"Haydovchi yollash · "+som(PARK_COST[tpark.n]),()=>{if(wallet.money<PARK_COST[tpark.n]){toast("Pul yetmaydi",2.5);return}wallet.money-=PARK_COST[tpark.n];tpark.n++;saveWallet();savePark();toast("Yangi haydovchi yollandi",2.5);parkSheet()},"buy");
+  list.append(el("p","Daromad o‘yin ochiq turganda yig‘iladi (1 soatgacha).","note"));
+}
+/* ---- VIP trips ---- */
+let vipOffers=[];
+const VIP=[["To‘y mehmonlari","#8b46b8"],["Aeroport yo‘lovchisi","#2a2f3a"],["Vokzalga shoshilayotgan","#c22a2a"],["Turistlar","#1c7a4f"]];
+function vipMake(){
+  const me=pt(car,1.3,0);vipOffers=[];
+  for(let k=0;k<3;k++){const sg=sightFrom({x:me[0],y:me[1]},350,1200);if(!sg||vipOffers.some(o=>o.n===sg.n))continue;
+    const dist=Math.abs(sg.x-me[0])+Math.abs(sg.y-me[1]),v=pick(VIP);vipOffers.push({to:sg,n:sg.n,who:pick(VIP)[0]==="x"?"":pick(NAMES),kind:v[0],col:v[1],pay:round1000(25000+dist*90)})}
+}
+function vipSheet(){
+  const s=sheet("Safarlar (VIP)"),list=el("div",null,"list");s.append(list);
+  if(!lic()){list.append(el("p","VIP safarlar uchun guvohnoma kerak (Prava ilovasi).","note"));return}
+  if(ride){list.append(el("p","Avval hozirgi yo‘lovchini yetkazing.","note"));return}
+  if(!vipOffers.length)vipMake();
+  for(const o of vipOffers){const b=el("div",null,"card2");list.append(b);b.append(el("b",o.kind+" → "+o.n),el("span","To‘lov: "+som(o.pay)));
+    btn(b,"Qabul qilish",()=>{ride={x:o.to.x,y:o.to.y,pay:o.pay,n:o.n,who:o.who,col:o.col,from:tlog.length,vip:1};nav=ride;vipOffers=[];closeSheet();toast(o.kind+" mashinaga o‘tirdi. Manzil: "+o.n,4.5)},"buy")}
+  btn(list,"Boshqa takliflar",()=>{vipMake();vipSheet()});
+}
+/* ---- service jobs (mini games) ---- */
+function workLeft(){return Math.max(0,12-(daily.work||0))}
+function workSheet(){
+  const s=sheet("Servis ishi"),list=el("div",null,"list");s.append(list);
+  list.append(el("p","Bugun qolgan buyurtmalar: "+workLeft()+"/12","note"));
+  btn(list,"Mashina yuvish",()=>{if(!workLeft()){toast("Bugungi ishlar tugadi",2.5);return}washGame()});
+  btn(list,"Ta’mirlash",()=>{if(!workLeft()){toast("Bugungi ishlar tugadi",2.5);return}repairGame()});
+}
+function washGame(){
+  const s=sheet("Mashina yuvish"),list=el("div",null,"list");s.append(list);
+  list.append(el("p","Hamma kirlarni bosib tozalang","note"));
+  const g=el("div",null,"pair");g.style.flexWrap="wrap";list.append(g);let left=6;
+  for(let i=0;i<6;i++){const b=document.createElement("button");b.type="button";b.textContent="🟫";b.style.cssText="flex:1 1 30%;height:54px;font-size:22px";
+    b.addEventListener("pointerdown",e=>{e.preventDefault();if(b.dataset.d)return;b.dataset.d=1;b.textContent="✨";tone(700+i*60,.08,"triangle",.1);if(--left===0){const pay=6000+Math.floor(Math.random()*4)*1000;wallet.money+=pay;daily.work=(daily.work||0)+1;saveDaily();saveWallet();toast("Yuvildi! +"+som(pay),2.5);workSheet()}});g.append(b)}
+}
+const FIXES=[["Shina teshilgan",["Domkrat va ehtiyot g‘ildirak","Bo‘yoq","Antenna"],0],["Akkumulyator o‘tirgan",["Sim bilan ulash","Oyna artgich","Haydash"],0],["Moy kam",["Moy quyish","Suv quyish","Shina shishirish"],0],["Chiroq kuygan",["Lampochka almashtirish","Eshikni moylash","G‘ildirak yuvish"],0],["Dvigatel qizigan",["Sovutish suyuqligi","Radio","Antenna"],0]];
+function repairGame(st){
+  st=st||{k:0,ok:0,q:[...FIXES].sort(()=>Math.random()-.5).slice(0,3)};
+  const s=sheet("Ta’mirlash"),list=el("div",null,"list");s.append(list);
+  if(st.k>=3){const pay=st.ok===3?12000:st.ok===2?6000:0;if(pay){wallet.money+=pay;saveWallet()}daily.work=(daily.work||0)+1;saveDaily();list.append(el("p",st.ok+"/3 to‘g‘ri · "+(pay?"+"+som(pay):"mijoz norozi"),"note"));btn(list,"Davom etish",workSheet);return}
+  const f=st.q[st.k];list.append(el("p",f[0]+". Nima kerak?","note"));
+  f[1].map((t,i)=>({t,ok:i===f[2]})).sort(()=>Math.random()-.5).forEach(o=>btn(list,o.t,()=>{if(o.ok)st.ok++;st.k++;repairGame(st)}));
+}
+/* ---- navigator ---- */
+const navB=document.createElement("div");navB.id="navb";navB.hidden=true;
+navB.style.cssText="position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(var(--t) + 40px);padding:6px 12px;border-radius:10px;background:#0b3d91e6;color:#fff;font-size:14px;font-weight:700;pointer-events:none;white-space:nowrap";
+$("app").append(navB);
+let navSaid="";
+function navTick(){
+  if(setg.navv===0||!nav||!townOn()||state!=="play"||walk){navB.hidden=true;return}
+  const r=route();if(!r||r.length<2){navB.hidden=true;return}
+  const L0=pt(car,0,0),L1=pt(car,0,1),L=[L1[0]-L0[0],L1[1]-L0[1]];
+  let acc=0,msg="",key="";
+  for(let i=1;i<r.length;i++){
+    acc+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);
+    if(i+1>=r.length){msg=acc>45?"Manzilgacha "+Math.round(acc/10)*10+" m":"Manzil yaqin";key="end"+(acc>45?0:1);break}
+    const v1=[r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]],v2=[r[i+1][0]-r[i][0],r[i+1][1]-r[i][1]],n1=Math.hypot(...v1)||1,n2=Math.hypot(...v2)||1;
+    if((v1[0]*v2[0]+v1[1]*v2[1])/(n1*n2)<.5){const right=(v2[0]*L[0]+v2[1]*L[1])>0,dir=right?"o‘ngga":"chapga",b=acc>110?0:acc>45?1:2;
+      msg=(right?"➡ ":"⬅ ")+(acc>45?Math.round(acc/10)*10+" m dan keyin "+dir+" buriling":"Hozir "+dir+" buriling");key=r[i].join()+b+(acc>200?"x":"");
+      if(acc>200){msg="⬆ To‘g‘ri yuring";key="s"}break}
   }
-  return null;
+  navB.textContent=msg;navB.hidden=!msg;
+  if(key&&key!==navSaid&&key!=="s"&&!/x$/.test(key)){navSaid=key;
+    try{const vs=window.speechSynthesis&&speechSynthesis.getVoices().find(v=>/^uz/i.test(v.lang));
+      if(vs&&setg.navv!==0){const ut=new SpeechSynthesisUtterance(msg.replace(/[⬅➡⬆]/g,""));ut.voice=vs;ut.lang=vs.lang;speechSynthesis.speak(ut)}else tone(660,.1,"sine",.08)}catch(e){tone(660,.1,"sine",.08)}}
 }
-function knock(n,kind){
-  if(n.st==="down")return;
-  n.st="down";n.t=7;n.dir=n.a;
-  for(const m of crowd)if(m!==n&&m.st!=="down"&&Math.hypot(m.x-n.x,m.y-n.y)<35){m.st="flee";m.t=7;m.a=Math.atan2(m.y-n.y,m.x-n.x)}
-  if(kind==="car"){tone(70,.16,"square",.3);tlog.push("Piyodaga urildingiz");toast("Piyodaga urildingiz! U hushidan ketdi",3);addWanted(1,2);u*=.8}
-  else if(kind==="punch"){tone(140,.07,"triangle",.3);toast("Odam hushidan ketdi",2);addWanted(1,1)}
-  else{toast("Odam hushidan ketdi",2);addWanted(1,2)}
-}
-const nearTraffic=r=>{if(!walk)return null;let b=null,bd=r;for(const o of traffic){const d=Math.hypot(o.x+Math.cos(o.a)*1.4-walk.x,o.y+Math.sin(o.a)*1.4-walk.y);if(d<bd){bd=d;b=o}}return b};
-function driverOut(tc){
-  const side=Math.random()<.5?-1:1,p=[tc.x+Math.cos(tc.a)*1.2-Math.sin(tc.a)*side*1.6,tc.y+Math.sin(tc.a)*1.2+Math.cos(tc.a)*side*1.6];
-  crowd.push({x:p[0],y:p[1],a:tc.a+side*Math.PI/2,spd:1.4,ph:0,col:pick(["#2f7bf0","#c22a2a","#2a2f3a"]),pants:"#2a3a5e",cap:null,g:"m",st:"flee",t:8,turn:99});
-}
-function punch(){
-  if(!walk||punchCd>0)return;punchCd=.55;punchT=.3;tone(180,.05,"triangle",.2);
-  let best=null,bd=1.7;for(const n of crowd){if(n.st==="down")continue;const dx=n.x-walk.x,dy=n.y-walk.y,f=dx*Math.cos(walk.a)+dy*Math.sin(walk.a),d=Math.hypot(dx,dy);if(f>0&&d<bd){bd=d;best=n}}
-  if(best)knock(best,"punch");
-  else{const tc=nearTraffic(2.8);if(tc){driverOut(tc);tc.v=0;addWanted(1,1);toast("Haydovchi mashinadan tushdi",2)}}
-}
-function fire(){
-  if(!walk||!gunOn||fireCd>0)return;fireCd=.5;aimT=.3;
-  tone(1700,.03,"square",.14);tone(95,.14,"sawtooth",.25);tone(55,.2,"square",.18,.02);
-  const c=Math.cos(walk.a),s=Math.sin(walk.a);let best=null,bf=45;
-  for(const n of crowd){if(n.st==="down")continue;const dx=n.x-walk.x,dy=n.y-walk.y,f=dx*c+dy*s,sd=Math.abs(dx*s-dy*c);if(f>0&&f<bf&&sd<.75){bf=f;best=n}}
-  for(const m of crowd)if(m.st!=="down"&&Math.hypot(m.x-walk.x,m.y-walk.y)<45){m.st="flee";m.t=8;m.a=Math.atan2(m.y-walk.y,m.x-walk.x)}
-  let tcHit=null;for(const o of traffic){const dx=o.x-walk.x,dy=o.y-walk.y,f=dx*c+dy*s,sd=Math.abs(dx*s-dy*c);if(f>0&&f<bf&&sd<1.8){bf=f;tcHit=o;best=null}}
-  if(best)knock(best,"shot");else if(tcHit){driverOut(tcHit);tcHit.v=0;toast("Haydovchi mashinani tashlab qochdi",2.5)}
-  addWanted(1,2);
-}
-function jack(){
-  const tc=nearTraffic(4.5);if(!tc||!walk)return;
-  driverOut(tc);
-  car.x=tc.x;car.y=tc.y;car.a=tc.a;u=0;window.JC=tc.col;meshes.player=null;initMeshes();
-  for(let k=0;k<20&&!spawnCar(tc,90);k++);
-  endWalk();on=true;hand=false;controls();tone(180,.14,"square",.14);
-  addWanted(3,3);toast("Mashina tortib olindi! Qoching",3.5);
-}
-function crowdTick(dt){
-  if(!townOn()||state!=="play"){if(crowd.length)crowd.length=0;if(wanted){wanted=0;wantedShow()}return}
-  const me=walk?[walk.x,walk.y]:pt(car,1.3,0);
-  if(crowd.length<10&&(crowdT-=dt)<=0){crowdT=.8;const n=newNpc();if(n)crowd.push(n)}
-  fireCd-=dt;punchCd-=dt;punchT-=dt;aimT-=dt;
-  for(let i=crowd.length-1;i>=0;i--){
-    const n=crowd[i];
-    if(Math.hypot(n.x-me[0],n.y-me[1])>150){crowd.splice(i,1);continue}
-    if(n.st==="down"){if((n.t-=dt)<=0){n.st="flee";n.t=6;n.a=nr(0,6.28)}continue}
-    if(n.st==="flee"&&(n.t-=dt)<=0){n.st="walk";n.turn=nr(8,16)}
-    const sp=n.st==="flee"?5.2:n.spd;
-    n.x+=Math.cos(n.a)*sp*dt;n.y+=Math.sin(n.a)*sp*dt;n.ph+=dt*sp*(n.st==="flee"?2.6:5);
-    if(n.st==="walk"&&(n.turn-=dt)<=0){n.a+=Math.PI;n.turn=nr(10,25)}
-    if(!walk&&Math.abs(u)>2.5&&[0,1.3,2.6].some(f=>{const p=pt(car,f,0);return Math.hypot(p[0]-n.x,p[1]-n.y)<1.35})&&n.st!=="down")knock(n,"car");
-  }
-  /* wanted level fades when the police is not close */
-  if(wanted){if(!cop&&(wantedLeft-=dt)<=0){wanted=0;wantedShow();toast("Qidiruv to‘xtadi",2.5)}
-    if(walk&&wanted>=2){if((arrestT+=dt)>16){arrestT=0;const f=Math.min(wallet.money,30000);wallet.money-=f;saveWallet();wanted=0;gunOn=false;wantedShow();toast("Politsiya sizni ushladi. Jarima "+som(f),4)}}else arrestT=0}
-  /* impatient drivers honk when blocked */
-  if(!walk&&(honkT-=dt)<=0){honkT=2.5+Math.random()*3;if(traffic.some(o=>{const p=pt(car,1.3,0);return Math.hypot(o.x-p[0],o.y-p[1])<9&&o.v<.5}))tone(430,.3,"square",.06);}
-}
-function paintCrowd(o){
-  const me=walk?[walk.x,walk.y]:pt(car,1.3,0),near=crowd.filter(n=>Math.hypot(n.x-me[0],n.y-me[1])<62).sort((a,b)=>Math.hypot(a.x-me[0],a.y-me[1])-Math.hypot(b.x-me[0],b.y-me[1])).slice(0,8);
-  for(const n of near){
-    if(n.st==="down"){const c=Math.cos(n.dir),s=Math.sin(n.dir);
-      lbox(o,n.x,n.y,n.dir,-.5,.0,-.2,.2,.28,.2,rgb(n.col));lbox(o,n.x,n.y,n.dir,-1.4,0,-.18,-.5,.22,.18,rgb(n.pants));
-      cone(o,n.x+c*.5,.12,n.y+s*.5,.11,.1,.2,rgb("#e2ad85"),8);continue}
-    drawMan(o,n.x,n.y,n.a,{phase:n.ph,amp:n.st==="flee"?1:.85,run:n.st==="flee"?1:0,shirt:n.col,pants:n.pants,cap:n.cap,female:n.g==="f"});
-  }
-  if(walk&&aimT>.18){const x=walk.x+Math.cos(walk.a)*1.0,y=walk.y+Math.sin(walk.a)*1.0;cube(o,x-.09,1.18,y-.09,x+.09,1.34,y+.09,rgb("#ffe27a",2))}
-}
-function stage8Tick(dt){crowdTick(dt)}
+function stage9Tick(dt){parkTick(dt);navTick()}
+Object.assign(ICON,{
+  prava:["#2b6cb0",'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 13h4M6 16h6"/>'],
+  park:["#b7791f",'<path d="M3 17V9l4-3h10l4 3v8zM3 12h18M7 17v2M17 17v2"/>'],
+  vip:["#7b3fa0",'<path d="M12 3l3 6 6 1-4.500 4 1.200 6L12 17l-5.700 3 1.200-6L3 10l6-1z"/>'],
+  serv:["#2f855a",'<path d="M14 6l4 4-8 8H6v-4zM13 7l4 4"/>']
+});
 
-function stage6Tick(dt){stage8Tick(dt);chatTick(dt);clockTick(dt);weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}
+function stage6Tick(dt){stage9Tick(dt);chatTick(dt);clockTick(dt);weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}
 Object.assign(ICON,{
   score:["#2f7d4f",'<path d="M4 18a8 8 0 0 1 16 0M12 18l4-6M7 18h.01M17 18h.01M12 8v.01"/>'],
   ach:["#c99700",'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>'],
