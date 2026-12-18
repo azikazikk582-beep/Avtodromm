@@ -944,6 +944,18 @@ function initMeshes(){
   cube(c,.62,.6,.14,.76,1.2,.58,seat);cube(c,.64,1.24,.26,.74,1.42,.48,seat);
   cube(c,-.25,.5,-.86,-.02,1,.86,seat);
   prism(c,[[-.8,.68],[-.15,.68],[-.15,.95],[-.8,.9]],-.88,.88,body);
+  if((showSpec||spec()).style==="kobalt"){
+    const bg=rgb("#b9a98e"),bk=rgb("#15181d"),sd=rgb("#2c3139"),ch=rgb("#c9d0d9");
+    cube(c,.58,1.42,.26,.8,1.66,.5,sd);                         /* passenger headrest */
+    cube(c,.3,.5,.14,.9,.64,.62,sd);  /* seat cushions */
+    cube(c,.55,.62,-.1,1.6,.86,.1,bk);                          /* centre console */
+    cube(c,.85,.86,-.07,1.15,.9,.07,ch);                        /* handbrake lever */
+    for(const z of[-.05,.05])cube(c,1.2,.87,z-.03,1.4,.89,z+.03,sd); /* cup holders */
+    cube(c,1.84,.97,-.9,1.9,1.0,.9,bg);                         /* beige dash trim */
+    cube(c,1.78,.7,-.5,1.9,.94,-.3,bk);                         /* steering column shroud */
+    for(const z of[-.92,.86])cube(c,.5,.78,z-(z>0?.02:-.02),1.1,.84,z+(z>0?.02:-.02),bg);  /* door armrests */
+    for(const z of[-.5,.5])cube(c,-.2,1,z-.1,-.05,1.14,z+.1,sd);   /* rear headrests */
+  }
   meshes.cabin=upload(c);
 }
 /* parts of the cabin that move: steering wheel with hands, gear lever, dial needles */
