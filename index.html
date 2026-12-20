@@ -269,6 +269,39 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #app.front #raceHud,#app.walking #raceHud{display:none}
 @keyframes pop{from{transform:scale(.5) rotate(-120deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---- main menu (home) ---- */
+#front.home{display:block;overflow:auto;background:linear-gradient(90deg,#050914d8 0,#050914a0 32%,#0000 58%),linear-gradient(0deg,#050914cc 0,#0000 24%),linear-gradient(180deg,#050914aa 0,#0000 22%)}
+.hm{position:relative;height:100%;min-height:330px;display:grid;grid-template-columns:minmax(210px,36%) 1fr minmax(160px,25%);grid-template-rows:1fr auto;gap:8px 10px;grid-template-areas:"l . r" "n n b"}
+.hm-l{grid-area:l;display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:0}
+.pv{display:block;font-size:clamp(34px,9vh,60px);line-height:.95;font-weight:900;font-style:italic;letter-spacing:-.02em;text-shadow:0 3px 0 #0a1a44,0 0 18px #2d7dffaa}
+.pv i{font-style:italic;color:#fff}.pv em{font-style:italic;background:linear-gradient(180deg,#8fd6ff,#2d7dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #0a1a44)}
+.hm-brand small{display:block;margin-top:3px;font-size:clamp(11px,2.8vh,14px);font-style:italic;font-weight:700;color:#e9f2ff}
+.hm-brand span{display:block;font-size:clamp(12px,3.4vh,19px);font-weight:900;font-style:italic;letter-spacing:.04em;color:#dbe8ff;border-top:2px solid #2d7dff;padding-top:2px;margin-top:2px;width:max-content;max-width:100%}
+#front.home button.hb{display:flex;align-items:center;gap:12px;text-align:left;min-height:clamp(30px,8.4vh,42px);padding:0 14px;font-size:clamp(13px,3.4vh,16px);font-weight:800;border-radius:13px;border:1px solid #2b4a86;background:linear-gradient(180deg,#111c33e6,#0a1222e6);color:#fff}
+#front.home button.hb b{font-size:1.25em;width:1.3em;text-align:center;font-weight:400}
+#front.home button.go{min-height:clamp(40px,11vh,56px);font-size:clamp(17px,5vh,26px);font-style:italic;justify-content:center;background:linear-gradient(180deg,#3f8dff,#1456d6);border:2px solid #7fb4ff;box-shadow:0 0 18px #2d7dffaa,inset 0 2px 0 #ffffff55;letter-spacing:.03em}
+.hm-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#front.home .hm-mini button{min-height:28px;font-size:12px;border-radius:10px;border:1px solid #2b4a86;background:#0d1628d9;color:#cfe0ff}
+.hm-top{position:absolute;right:0;top:0;display:flex;gap:7px;z-index:2}
+.chip{display:flex;align-items:center;gap:9px;padding:5px 12px;border-radius:12px;border:1px solid #2b4a86;background:#0b1424e6;color:#fff;font-size:13px;font-weight:800;min-height:38px;cursor:pointer}
+.chip small{display:block;font-size:11px;color:#46e08a;font-weight:700}
+#front.home button.chip.sq{width:42px;padding:0;justify-content:center;font-size:20px}
+.hm-r{grid-area:r;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}
+#front.home button.card3{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:clamp(60px,22vh,100px);padding:8px 12px;border-radius:14px;border:1px solid #3a63b4;text-align:left;color:#fff;font-size:15px;line-height:1.15;background:linear-gradient(0deg,#050a16f0 0,#050a1655 70%),linear-gradient(135deg,#2a5fc4,#6aa8ff 55%,#f3b24a)}
+#front.home button.card3.b{background:linear-gradient(0deg,#050a16f0 0,#050a1655 70%),linear-gradient(135deg,#432a7a,#7a8cff 55%,#f08aa8)}
+.card3 small{font-size:12px;color:#ffc84a;font-weight:800}
+.hm-n{grid-area:n;display:flex;align-items:center;gap:10px;min-width:0}
+#front.home button.news{flex:1;max-width:60%;display:flex;gap:10px;align-items:center;text-align:left;font-size:13px;min-height:44px;border-radius:13px;border:1px solid #2b4a86;background:#0b1424e6;color:#fff}
+#front.home button.news small{display:block;color:#ffc84a}
+.hm-b{grid-area:b;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#front.home button.bn{display:flex;flex-direction:column;justify-content:center;min-height:44px;border-radius:13px;border:1px solid #2b6fb4;background:#0b1424e6;color:#7fd0ff;text-align:left;font-size:14px}
+#front.home button.bn small{color:#fff;font-size:12px;font-variant-numeric:tabular-nums}
+#front.home button.bn.gold{border-color:#c9921f;color:#ffc84a;background:linear-gradient(180deg,#2a1d06e6,#1a1204e6)}
+@media (max-height:390px){.hm-brand small{display:none}.hm{gap:5px 8px;min-height:300px}.hm-l{gap:4px}.pv{font-size:34px}#front.home button.hb{min-height:30px}#front.home .hm-mini button{min-height:24px;white-space:nowrap}}
+#front.home .hm-mini button{white-space:nowrap;padding:0 4px}
+@media (max-width:640px) and (orientation:portrait){.hm{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"l" "r" "n" "b"}.hm-r{flex-direction:row}.hm-top{position:static}}
+
 #fullBtn{display:none!important}
 </style>
 
@@ -2227,12 +2260,33 @@ function panel(title,sub){
   const t=el("div");t.append(el("h1",title),el("p",sub));head.append(t);p.append(head);f.append(p);return p;
 }
 function mainMenu(){
-  const p=panel("TOSHKENT DRIVER","Xush kelibsiz, "+(me_.name||"haydovchi")+" · "+LEVELNAMES[levelNo()][1]+" ★ "+me_.stars),list=el("div",null,"list");p.append(list);
-  btn(list,"▶ O‘yinni boshlash",startMenu,"big");
-  const row=el("div",null,"pair");list.append(row);
-  btn(row,"Garaj",garageMenu);btn(row,"Prava",pravaMenu);btn(row,"Biznes",bizMenu);
-  btn(list,"Fasl: "+seasonLabel(),b=>{setSeason(seasonPick>=3?-1:seasonPick+1);b.textContent="Fasl: "+seasonLabel()});
-  btn(list,"Musiqa: "+(music?"yoniq":"o‘chiq"),b=>{setMusic(!music);b.textContent="Musiqa: "+(music?"yoniq":"o‘chiq")});
+  const f=screen("home"),hm=el("div",null,"hm");f.append(hm);
+  const L=el("div",null,"hm-l");hm.append(L);
+  const br=el("div",null,"hm-brand");br.innerHTML='<b class="pv"><i>Play</i><em>vio</em></b><span>TOSHKENT DRIVER</span><small>O‘yin dunyosi — endi Playvio’da!</small>';L.append(br);
+  const hb=(box,ic,text,fn,cls)=>{const b=document.createElement("button");b.type="button";b.className=cls||"hb";b.innerHTML=(ic?"<b>"+ic+"</b>":"")+text;b.onclick=()=>{wake();tone(620,.07,"triangle",.14);fn(b)};box.append(b);return b};
+  hb(L,"▶","BOSHLASH",startMenu,"hb go");
+  hb(L,"🚗","O‘yin rejimlari",startMenu);
+  hb(L,"🛒","Do‘kon",garageMenu);
+  hb(L,"🏆","Reyting",scoreSheet);
+  hb(L,"👥","Do‘stlar",()=>toast("Do‘stlar bo‘limi tez orada qo‘shiladi",2.5));
+  const mini=el("div",null,"hm-mini");L.append(mini);
+  const mb=(t,fn)=>{const b=el("button",t);b.type="button";b.onclick=()=>{wake();tone(620,.07,"triangle",.14);fn(b)};mini.append(b);return b};
+  mb("Prava",pravaMenu);mb("Fasl",b=>{setSeason(seasonPick>=3?-1:seasonPick+1);toast("Fasl: "+seasonLabel(),1.8)});
+  mb("Musiqa "+(music?"✓":"✗"),b=>{setMusic(!music);b.textContent="Musiqa "+(music?"✓":"✗")});
+  const top=el("div",null,"hm-top");hm.append(top);
+  const chip=(cls,html,fn)=>{const b=document.createElement("button");b.type="button";b.className="chip "+cls;b.innerHTML=html;b.onclick=()=>{wake();tone(620,.07,"triangle",.14);fn()};top.append(b);return b};
+  chip("","<span style='font-size:22px'>👤</span><span>"+(me_.name||"Haydovchi")+"<small>"+LEVELNAMES[levelNo()][1]+" · ★ "+me_.stars+"</small></span>",scoreSheet);
+  chip("","<span style='font-size:22px'>💰</span><span>"+som(wallet.money)+"<small>Oflayn rejim</small></span>",bankSheet);
+  chip("sq","⚙",settingsSheet);
+  const R=el("div",null,"hm-r");hm.append(R);
+  hb(R,"","Yangi mashinalar!<small>Garajni oching</small>",garageMenu,"card3");
+  hb(R,"","Toshkent shahri<small>Kashf et!</small>",()=>{leave();load(townIdx(),true);toast("Qo‘l ko‘tarib turgan yo‘lovchi yonida to‘xtang",5)},"card3 b");
+  const N=el("div",null,"hm-n");hm.append(N);
+  hb(N,"📣","<span>Yangiliklar:<small>Haqiqiy Toshkent xaritasi: svetoforlar, taksi, benzin</small></span>",startMenu,"news");
+  const B=el("div",null,"hm-b");hm.append(B);
+  const bonus=hb(B,"","🎁 Bonus<small id='bnT'>—</small>",dailySheet,"bn");
+  hb(B,"","👑 Biznes<small>Daromad</small>",bizMenu,"bn gold");
+  const tick=()=>{const t=$("bnT");if(!t||!t.isConnected)return clearInterval(iv);const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const d=Math.floor((e-n)/1000),p=x=>String(x).padStart(2,"0");t.textContent=p(Math.floor(d/3600))+":"+p(Math.floor(d%3600/60))+":"+p(d%60)},iv=setInterval(tick,1000);tick();
 }
 function startMenu(){
   const p=panel("Qayerda haydaymiz?","Uzatma: "+(mech?"mexanika":"avtomat")),list=el("div",null,"list");p.append(list);
