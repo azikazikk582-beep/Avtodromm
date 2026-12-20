@@ -166,17 +166,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .licence span{font-size:11px;color:var(--muted)}
 #splash{position:absolute;inset:0;z-index:30;background:#02050c;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s,transform .6s}
 #splash[hidden]{display:none}#splash.gone{opacity:0;transform:scale(1.18);pointer-events:none}
-#splash .sp-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(22px) brightness(.55) saturate(1.25);transform:scale(1.05);animation:spbg 9s ease-in-out infinite alternate}
+#splash .sp-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(18px) brightness(.8) saturate(1.2);transform:scale(1.05);animation:spbg 9s ease-in-out infinite alternate}
 #splash .sp-shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 35%,#02050ccc 100%)}
 #splash .sp-road{position:absolute;left:0;right:0;bottom:0;height:34%;background:repeating-linear-gradient(90deg,#ffd25a 0 46px,#0000 46px 110px);background-size:220px 4px;background-repeat:repeat-x;background-position:0 62%;opacity:.55;animation:sproad .55s linear infinite}
 #splash .sp-streak{position:absolute;height:2px;width:30%;left:-35%;border-radius:2px;background:linear-gradient(90deg,#0000,#7fc2ff,#fff);opacity:0;animation:spstreak 2.4s ease-in infinite}
 #splash .sp-spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd25a;box-shadow:0 0 10px 2px #ffb21caa;opacity:0;animation:spspark 3.2s ease-in-out infinite}
-#splash .sp-card{position:relative;height:min(64vh,64vw,520px);margin-top:-10px;aspect-ratio:1;border-radius:7%;overflow:hidden;z-index:2;animation:sppop 1s cubic-bezier(.2,1.2,.3,1) both,spglow 2.6s 1s ease-in-out infinite;box-shadow:0 0 40px 6px #2d7dff55,0 0 90px 10px #ffb21c33}
+#splash .sp-card{position:relative;height:min(100%,100vw);margin-top:0;aspect-ratio:1;border-radius:0;overflow:hidden;z-index:2;animation:sppop 1s cubic-bezier(.2,1.2,.3,1) both,spglow 2.6s 1s ease-in-out infinite;box-shadow:0 0 40px 6px #2d7dff55,0 0 90px 10px #ffb21c33}
 #splash .sp-card img{width:100%;height:100%;display:block}
 #splash .sp-card::after{content:"";position:absolute;top:-20%;bottom:-20%;width:28%;left:-40%;background:linear-gradient(100deg,#fff0,#ffffff70,#fff0);transform:skewX(-18deg);animation:spshine 2.8s 1.1s ease-in-out infinite}
 #splash .sp-tag{position:absolute;left:0;right:0;top:calc(var(--t,0px) + 10px);text-align:center;z-index:3;font-size:13px;font-weight:800;letter-spacing:.35em;color:#ffd25a;text-shadow:0 0 12px #ffb21c;animation:rise .8s .6s both}
 #splash h2,#splash h1{display:none}
-#splash .sp-tip{position:absolute;left:0;right:0;bottom:calc(var(--b,0px) + 12px);z-index:3;text-align:center;font-size:12px;color:#c9d6e6;padding:0 14px;min-height:16px;text-shadow:0 1px 6px #000}
+#splash .sp-tip{display:none;position:absolute;left:0;right:0;bottom:calc(var(--b,0px) + 12px);z-index:3;text-align:center;font-size:12px;color:#c9d6e6;padding:0 14px;min-height:16px;text-shadow:0 1px 6px #000}
 @keyframes sppop{from{transform:scale(.4) rotate(-8deg);opacity:0;filter:brightness(2.5)}to{transform:none;opacity:1;filter:none}}
 @keyframes spglow{50%{box-shadow:0 0 62px 12px #2d7dff88,0 0 120px 20px #ffb21c55}}
 @keyframes spshine{0%{left:-40%}55%,100%{left:130%}}
@@ -185,7 +185,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes spstreak{0%{left:-35%;opacity:0}15%{opacity:.9}70%{opacity:.5}100%{left:110%;opacity:0}}
 @keyframes spspark{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translateY(-70px) scale(1.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){#splash .sp-bg,#splash .sp-road,#splash .sp-streak,#splash .sp-spark,#splash .sp-card,#splash .sp-card::after{animation:none!important}}
-#loadbox{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--b,0px) + 34px);width:min(300px,64%);opacity:0;transition:opacity .3s;text-align:center;font-size:12px;color:var(--muted)}
+#loadbox{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--b,0px) + 8px);width:min(300px,64%);padding:6px 10px 4px;border-radius:10px;background:#02050ccc;opacity:0;transition:opacity .3s;text-align:center;font-size:12px;color:var(--muted)}
 #splash.loading #loadbox{opacity:1}
 #loadbox div{height:7px;border-radius:4px;background:#1b232f;overflow:hidden;margin-bottom:6px}
 #loadbar{display:block;height:100%;width:0;background:linear-gradient(90deg,#2d7dff,#7fe0ff,#ffd25a);box-shadow:0 0 10px #4aa8ffaa;transition:width .25s;position:relative}#loadbar::after{content:"🚕";position:absolute;right:-9px;top:-12px;font-size:15px}
