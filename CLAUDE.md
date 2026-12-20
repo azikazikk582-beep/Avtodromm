@@ -1,0 +1,309 @@
+# TOSHKENT DRIVER — DOIMIY LOYIHA QOIDALARI (MASTER v3)
+
+> Ushbu fayl loyiha ildizida `CLAUDE.md` nomi bilan turadi. Claude Code har sessiyada uni o'qishi kerak.
+> Bosqichma-bosqich vazifalar `TOSHKENT_DRIVER_MILESTONES.md` faylida yuritiladi.
+> Ushbu hujjat loyiha arxitekturasi, o'zgarmas qoidalar va tasdiqlangan o'yin talablarini belgilaydi.
+
+## 0. Loyiha nima
+
+O'zbekiston hayotini aks ettiradigan, Toshkentdan boshlanadigan 3D ochiq dunyo hayot simulyatori. Asosiy platforma — Android, dvigatel — mavjud loyihadagi Godot 4.x.
+
+O'yinchi personaj yaratadi, shahar bo'ylab yuradi, avtomobil haydaydi, ishlaydi, pul topadi, uy va mashina sotib oladi, savdo qiladi, jamoat transportidan foydalanadi va keyinchalik do'stlari bilan multiplayer o'ynaydi.
+
+**Asosiy tamoyil:** kichik, lekin to'liq ishlaydigan vertikal bo'lak birinchi. Keng, lekin bo'sh dunyo yaratma.
+
+## 1. Ish protokoli (har sessiya boshida)
+
+1. Loyiha fayllariga kira olishingni aniqlagin.
+2. Kirish mavjud bo'lsa: `project.godot`, `git log -5`, papkalar daraxti va ushbu faylning "Joriy holat" bo'limini o'qi.
+3. Godot versiyasini `project.godot` ichidagi `config/features` orqali aniqlagin. Taxmin qilma.
+4. Oddiy chatda loyiha fayllari ko'rinmasa, buni ochiq ayt va `tree -L 3` natijasi hamda kerakli fayllarni so'ra. Fayllarni ko'rmasdan mavjud kodni tuzatib yozma.
+5. Bitta sessiya = bitta kichik, aniq vazifa.
+6. Boshlashdan oldin 5–10 qatorli reja yoz: qaysi fayllar yaratiladi/o'zgaradi va nima sinaladi.
+7. Katta o'zgarishdan oldin `git status`ni tekshir. Ishchi daraxt toza bo'lmasa, mavjud o'zgarishlarni saqla va foydalanuvchidan keyingi qadam bo'yicha ko'rsatma ol.
+8. Tugagach, 7-bo'limdagi hisobot formatidan foydalan va "Joriy holat"ni yangila.
+
+## 2. Qat'iy qoidalar
+
+- Mavjud ishlayotgan funksiyani ko'rmasdan o'chirma, almashtirma yoki qayta yozma.
+- Holatlarni aniq belgilagin: `ISHLAYDI (sinalgan)`, `QISMAN`, `STUB`, `ISHLAMAYDI`, `SINАLMAGAN`.
+- Har bir tugma va menyu haqiqiy mantiqqa ulangan bo'lsin.
+- Narx, maosh, tezlik, tarif, foiz va boshqa balanslar kodga qattiq yozilmasin; `data/` ichidagi JSON yoki `.tres` fayllarda saqlansin.
+- GDScript'da statik tiplardan foydalan: `var x: int`, `func f() -> void`.
+- Bir skript bitta vazifani bajarsin; zarurat bo'lmasa 300 qatordan oshirma.
+- Tizimlar `EventBus`/signal orqali bog'lansin; bir tizim boshqasining ichki o'zgaruvchilariga bevosita tegmasin.
+- Android ishlashi va xotira byudjetlari har bir o'zgarishda hisobga olinsin.
+- Litsenziyasi noma'lum aktivlar, ruxsatsiz logotiplar yoki mavjud o'yin dizaynining nusxalaridan foydalanma.
+- Aktiv manbasi, litsenziyasi va muallifi `docs/ASSETS.md`da yozilsin.
+- Noaniq talab bo'lsa, faqat eng muhim bitta savolni ber; qolgan ishni konservativ default bilan davom ettirish mumkin bo'lsa, davom et va taxminni hisobotda qayd et.
+- API kalitlari, parollar va server sirlari kodga yoki Git'ga kiritilmasin.
+- Sinovdan o'tmagan funksiyani tayyor deb ko'rsatma. APK qurilmagan bo'lsa, APK tayyor dema.
+
+## 3. Qabul qilingan qarorlar
+
+| Mavzu | Qaror |
+|---|---|
+| Dvigatel | Godot 4.x, loyihadagi aniq versiya; Mobile renderer; GDScript |
+| Uslub | Stilizatsiyalangan low-poly, mobilga mos |
+| Aktivlar | O'zimiz yaratgan yoki ochiq litsenziyali (CC0/CC-BY), manbasi qayd etilgan |
+| Mashinalar | Cobalt, Gentra, Matiz, Damas, Spark, BYD, Captiva, Jiguli kabi mashinalardan ilhom olish mumkin; tijoriy nomlar va logotiplar huquqiy tekshiruvsiz ishlatilmasin. O'yin ichida xayoliy nomlar afzal |
+| Brendlar | MEGAMART, PIZZA TIME, LAVASH HOUSE, UZBANK — ishchi nomlar; chiqarishdan oldin savdo belgisi tekshiruvi |
+| Valyuta | Bitta o'yin valyutasi; butun son; nomi `data/economy.json`da |
+| Til | O'zbek lotin asosiy; matnlar `translations/` orqali |
+| Offline | Single-player imkon qadar to'liq offline; internet faqat online AI va multiplayer uchun |
+| Multiplayer | Keyingi bosqich; arxitektura boshidan serverga tayyor |
+| Xarita | Dastlab soddalashtirilgan Toshkent hududi; OSM ishlatilsa ODbL atribusiyasi shart |
+
+## 4. Arxitektura
+
+### 4.1 Tavsiya etilgan papkalar
+
+```text
+res://
+  core/          # EventBus, GameClock, SaveSystem, Economy, Settings
+  systems/       # needs/, jobs/, bank/, vehicles/, realestate/, services/, npc/
+                 # car_market/, taxi/, metro/, bus/, weather/, public_transport/
+  world/         # chunklar, ko'chalar, binolar, streaming
+  ui/            # HUD, telefon, menyular
+  data/          # narxlar, transport, tariflar, savollar, ishlar, yo'nalishlar
+  assets/        # modellar, tekstura, audio
+  tests/         # avtomatik va sahna testlari
+  docs/          # ARCHITECTURE.md, ASSETS.md, BUILD_ANDROID.md, CHANGELOG.md
+  translations/  # uz, keyinchalik ru va boshqa tillar
+```
+
+### 4.2 Autoload'lar
+
+- `EventBus`: umumiy signallar.
+- `GameClock`: o'yin vaqti, kun/oy/fasl, tezlashtirish va pauza.
+- `SaveSystem`: versiyalangan saqlash.
+- `Economy`: yagona pul operatsiyalari kirish nuqtasi.
+- `Settings`: grafika, FPS, ovoz va til.
+
+### 4.3 Iqtisodiyot
+
+- Pul hech qachon `player.money += x` orqali o'zgarmaydi.
+- Faqat `Economy.request(tx)` orqali: `{id, from, to, amount, reason, time}`.
+- Har tranzaksiya ledger tarixida qoladi.
+- Manba va pul sarflanadigan nuqtalar alohida hisoblanadi.
+- Hozir `LocalAuthority`, kelajakda `RemoteAuthority` ishlatilishi mumkin.
+- Manfiy balans, cheksiz pul va ikki marta sarflash taqiqlanadi.
+- `tx.id` idempotent bo'lsin.
+- Avtomobil savdosi, taksi haqi, metro/avtobus chiptasi va boshqa barcha to'lovlar shu tizimdan o'tsin.
+
+### 4.4 Saqlash
+
+- Versiyalangan JSON (`save_version`), `migrations/` orqali eski saqlashlarni yangilash.
+- Atomik yozish: vaqtinchalik faylga yozish, tekshirish, keyin asosiy faylga almashtirish; zaxira nusxa saqlash.
+- Checksum; buzilgan bo'lsa zaxira nusxadan tiklash.
+- Muhim xarid, savdo, ish hodisasi va o'yin kuni boshida avto-saqlash.
+- Personaj, ehtiyojlar, inventar, pul/ledger, uy/mulk, mashinalar, ish, transport holati, o'yin vaqti va sozlamalar saqlansin.
+
+### 4.5 Dunyo va yuklash
+
+- Dunyo chunklarga bo'linadi; boshlang'ich chunk o'lchami 128 m x 128 m bo'lishi mumkin.
+- Atrofdagi chunklar yuklanadi, uzoqdagilari asinxron yuklanadi/bo'shatiladi.
+- Binolar ichi alohida sahna sifatida kerak bo'lganda yuklanadi.
+- NPC va transport uchun object pooling ishlat.
+- Qurilma darajasiga qarab NPC va transport sonini moslashtir.
+
+### 4.6 NPC suhbati
+
+- 0-daraja: offline dialog daraxtlari va tanlovlar.
+- 1-daraja: offline shablonlar va o'zgaruvchilar (ism, kasb, vaqt, ob-havo, kayfiyat).
+- 2-daraja: ixtiyoriy online LLM, faqat server proxy orqali. API kalit qurilmada bo'lmasin.
+- AI suhbat iqtisodiyot, egalik yoki ruxsatlarni o'zgartira olmasin; faqat matn qaytarsin.
+
+## 5. O'yin tizimlari
+
+### 5.1 Ochiq dunyo va hayot
+
+- Toshkentdan ilhomlangan ko'chalar, mahallalar, chorrahalar, binolar va jamoat joylari.
+- O'yinchi personaj yaratishi, yurishi, kiyim almashtirishi va turli ishlarni bajarishi mumkin.
+- Ochlik, chanqoqlik, energiya va uyqu kabi ehtiyojlar.
+- Uy, kvartira, yer va ko'chmas mulk sotib olish/sotish/ijaraga berish.
+- Biznes ochish va yuritish.
+- Bank, kredit, omonat va to'lovlar.
+- Futbol, sport zali, do'stlar va uy hayvonlari.
+- Politsiya, YPX, tez yordam, shifoxona, avtoservis, do'kon va restoranlar.
+- Ob-havo va to'rt fasl; bular o'yin jarayoniga ta'sir qilishi mumkin.
+
+### 5.2 Avtomobillar va haydash
+
+- Turli toifadagi avtomobillar, garaj, dilerlik va avtomobil sozlash.
+- Tashqi model va salon; birinchi va uchinchi shaxs kamerasi.
+- Rul, gaz, tormoz, uzatmalar qutisi, dvigatel ovozi va yoqilg'i.
+- Avtomobil shikastlanishi va ta'mirlash.
+- Mobil boshqaruv va optimallashtirilgan fizika.
+- Har bir avtomobilning texnik holati va egaligi saqlansin.
+
+### 5.3 YANGI: AVTOMOBIL BOZORI VA SAVDOLASHISH
+
+O'yinchi va NPC'lar avtomobil bozorida mashina sotishi va sotib olishi mumkin.
+
+**Mashina holatini baholash:**
+- Kuzov va bo'yoq holati.
+- Dvigatel va texnik holat.
+- Salon holati.
+- Probeg.
+- Shikastlanish va ta'mir tarixi.
+- Yoshi va bozor talabi.
+
+Holat va bozor ma'lumotlari asosida taxminiy qiymat hisoblanadi. Narxlar `data/` fayllarida sozlanadi.
+
+**NPC xaridorlar:**
+- Har bir xaridorning shaxsiy budjeti, xohishi, sabri va savdolashish xarakteri bo'lsin.
+- NPC mashinani ko'zdan kechirib, holatiga qarab narx taklif qilsin.
+- Dialoglar kontekstga mos bo'lsin: "Oxirgi narx qancha?", "Yana tushiring", "Yana qo'shing", "Bundan pastga bermayman".
+- Xaridor taklif qiladi; sotuvchi qabul qiladi, rad etadi yoki qarshi narx aytadi.
+- Bir necha raund savdolashish mumkin.
+- Sotuvchi xaridor narxiga rozi bo'lmasa, "yana qo'shing" deya olsin.
+- Kelishuv bo'lmasa, sotuvchi mashinani sotmasin va xaridor ketishi mumkin.
+- O'yinchi sotuvchi bo'lsa, sotish majburiy bo'lmasin.
+- Savdo faqat ikki tomon yakuniy narxga rozilik bildirganda bajarilsin.
+- Pul `Economy` orqali o'tsin; mashina egaligi atomik yangilansin.
+- Bir mashinani ikki marta sotish, budjetdan ortiq xarid va takroriy tranzaksiya bloklansin.
+- Savdo tarixi saqlansin.
+
+### 5.4 YANGI: O'YIN ICHIDAGI SMARTFON VA TAKSI
+
+O'yinchida telefon UI bo'lsin. Ilovalar:
+- Taksi.
+- Xarita.
+- Bank.
+- Kontaktlar va xabarlar.
+- Avtomobil bozori.
+- Ishlar.
+- Sozlamalar.
+
+**Taksi chaqirish:**
+- O'yinchi telefon orqali taksi buyurtma qiladi.
+- Olib ketish joyi avtomatik olinadi; borish manzili xaritadan tanlanadi.
+- Taxminiy narx va kelish vaqti ko'rsatiladi.
+- Taksi xaritada harakatlanib, o'yinchining oldiga keladi.
+- O'yinchi taksiga o'tiradi va manzilga boradi.
+- Safar davomida bekor qilish qoidalari aniq bo'lsin.
+- Safar tugaganda haq `Economy` orqali yechiladi.
+- Taksi yo'l tarmog'i bo'ylab harakatlansin; devor yoki binolardan o'tmasin.
+- Yandex Go tajribasidan ilhom olish mumkin, lekin ruxsatsiz Yandex nomi, logotipi yoki API'sidan foydalanma. Xayoliy taksi brendi yarat.
+
+### 5.5 YANGI: TOSHKENT METROSI
+
+- Toshkent metrosidan ilhomlangan, kengaytiriladigan bekatlar va yo'nalishlar.
+- Bekat kirishlari, kassalar yoki chipta olish, platformalar, eskalator/zinalar.
+- Yerosti tunnellari va poyezdlar.
+- Poyezd eshiklari, kelish-ketish jadvali va bekat e'lonlari.
+- Yo'lovchi NPC'lar.
+- O'yinchi chipta olib platformaga tushadi, poyezdni kutadi, unga chiqadi va kerakli bekatda tushadi.
+- Bekat nomlari o'zbek lotinida ko'rsatiladi.
+- Yo'nalish va tariflar `data/` ichida saqlansin.
+- Dastlab kichik, ishlaydigan metro yo'nalishini yarat; keyin kengaytir.
+
+### 5.6 YANGI: SHAHAR AVTOBUSLARI
+
+- Avtobus yo'nalishlari, raqamlari, bekatlar va jadval.
+- Avtobuslar yo'l tarmog'i bo'ylab harakatlansin.
+- Eshiklar, yo'lovchi chiqish/tushishi va chipta to'lovi.
+- O'yinchi bekatda kutishi, yaqinlashayotgan avtobusni ko'rishi, chiqishi va kerakli bekatda tushishi mumkin.
+- NPC yo'lovchilar ham mustaqil ravishda avtobuslardan foydalansin.
+- Yo'nalishlar xaritada ko'rsatilsin.
+- Tariflar va jadval `data/` ichida saqlansin.
+
+### 5.7 Haydovchilik imtihoni
+
+- A1, A, B, C, D toifalari.
+- Nazariy imtihon: 20 savol, kamida 18 to'g'ri.
+- Amaliy imtihon uzluksiz marshrut bo'yicha.
+- Xatolar ballni kamaytiradi.
+- Yakuniy ball 95 yoki undan yuqori bo'lsa prava beriladi.
+- Nazariyadan o'tmagan o'yinchi amaliyotga kira olmaydi.
+- Savollar va ballar `data/exam/` ichida saqlansin.
+
+### 5.8 Politsiya va qoidabuzarlik
+
+- Politsiya/YPX sababsiz jarima bermasin.
+- Har jarima aniq qoidabuzarlik va dalil/log bilan bog'lansin.
+- Qoidalar va jarimalar sozlanadigan ma'lumot fayllarida bo'lsin.
+
+### 5.9 Multiplayer
+
+- Multiplayer keyingi milestone'da amalga oshiriladi.
+- Do'stlar bilan bir dunyoda o'ynash, transport va savdo.
+- Pul, mashina egaligi va inventar server tomonidan tasdiqlansin.
+- Client hech qachon o'zi pul yoki egalikni yakuniy belgilamasin.
+
+## 6. Android byudjetlari
+
+Maqsad qurilma: taxminan 3 GB RAM va o'rta darajali chipset.
+
+| Ko'rsatkich | Maqsad |
+|---|---|
+| FPS | Past rejimda barqaror 30; yuqori rejimda 30–60 |
+| Ko'rinadigan uchburchaklar | <= 150 000 |
+| Draw call | <= 200 |
+| Tekstura | Odatda max 1024 px; istisnoda 2048 px |
+| Xotira | Maqsad <= 1.2 GB |
+| Boshlang'ich APK | Maqsad <= 150 MB |
+| NPC | Past/o'rta/yuqori: 10/20/40 |
+| Transport | Past/o'rta/yuqori: 6/12/24 |
+| Yuklash | Maqsad <= 15 soniya |
+
+Bu ko'rsatkichlar o'lchov bilan tekshirilsin; taxminni natija sifatida ko'rsatma. Debug overlay'da FPS, draw call, xotira va chunk soni ko'rinsin.
+
+## 7. Har vazifa oxiridagi hisobot
+
+```text
+## Hisobot: <vazifa nomi>
+Holat: ISHLAYDI (sinalgan) | QISMAN | STUB | ISHLAMAYDI | SINАLMAGAN
+Yaratilgan fayllar: ...
+O'zgartirilgan fayllar (nima uchun): ...
+Godot'da qanday sinash: 1) ... 2) ...
+Test ro'yxati: [x] o'tdi / [ ] o'tmadi
+Ma'lum xatolar va cheklovlar: ...
+O'lchovlar (FPS/xotira): ...
+Keyingi qadam taklifi: ...
+Foydalanuvchi qilishi kerak bo'lgan narsa (aniq buyruqlar): ...
+```
+
+## 8. Man etilgan xatti-harakatlar
+
+- "Hammasini bir javobda tugatdim" deb da'vo qilish.
+- Sinamay turib "ishlaydi" deyish.
+- Xatoni yashirish yoki testni o'tkazib yuborish.
+- Bitta vazifadan chiqib, aloqasiz refaktor qilish.
+- Pul/ruxsat/xavfsizlik mantig'ini UI yoki NPC AI ichiga yashirish.
+- Mavjud fayllarni ko'rmasdan ustidan yozish.
+- APK eksport qilinmagan bo'lsa, APK tayyor deb aytish.
+
+## 9. Joriy holat
+
+Yangilangan: 2026-12-20. Ushbu repo (Avtodromm) uchun.
+
+- Dvigatel: Godot emas. Bitta `index.html` (o'z WebGL renderi) + Android WebView qobig'i. Foydalanuvchi qarori bilan (2026-12-20) Godot loyihasi to'xtatilgan, ushbu prompt qoidalari shu HTML o'yinga moslab qo'llanadi.
+- Versiya: 9.17. APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
+- Oxirgi bajarilgan ish: M0 audit; M1 dan "Economy" va "Saqlash/yuklash" qismi.
+- ISHLAYDI (sinalgan, headless Chrome, telefonda emas): ochilish, profil, bosh menyu, Shahar va taksi, avtomatda haydash (0-64 km/soat), joy mukofoti; `Economy.request` (13 ta test), eski saqlashni ko'chirish, buzilgan saqlashni `.bak` dan tiklash.
+- SINALMAGAN: telefon FPS, taksi buyurtma sikli, imtihon, garaj, biznes, poyga, piyoda rejimi.
+- Pul: faqat `Economy.request(tx)` (`ecoIn`/`ecoOut`). `wallet.money` ga to'g'ridan yozish ham Economy orqali o'tadi va 0 dan pastga tushmaydi. Jurnal: `td-ledger` (200 ta yozuv).
+- Saqlash: `Store.read/write`, `td-save-version` = 1, har kalit uchun `.bak` nusxa.
+- Ma'lum kamchiliklar: hammasi bitta faylda (4 400 qator); narxlar kod ichida, `data/` yo'q; EventBus, GameClock, Settings alohida modul emas; debug overlay yo'q; model va xarita manbalari fayli yo'q; tunda shahar bo'sh ko'rinadi; shrift internetdan olinadi.
+- Ochiq savol: "Kirish" tugmasi birinchi bosishda javob bermagan holat (sinovda bir marta), telefonda tekshirilmagan.
+
+---
+
+# CLAUDE CODE SESSIYA PROMPTI
+
+Har yangi vazifada quyidagilarga amal qil:
+
+1. Avval ushbu `CLAUDE.md`ni o'qi.
+2. Loyiha fayllariga kirish mavjudligini tekshir.
+3. `project.godot`, Godot versiyasi, `git status`, `git log -5` va tegishli fayllarni ko'r.
+4. Foydalanuvchi so'ramagan funksiyalarni o'zgartirma.
+5. Ishni boshlashdan oldin qisqa reja va o'zgaradigan fayllarni ayt.
+6. Bitta kichik vazifani bajar.
+7. Mavjud testlarni va yangi testlarni ishga tushir.
+8. Imkon bo'lsa Godot editor/import va Android build bilan tekshir.
+9. Natijani hisobot formatida yoz.
+10. `CLAUDE.md`dagi Joriy holat va milestone hujjatini yangila.
+
+**Birinchi sessiya uchun:** hech qanday kodni o'zgartirma. To'liq audit qil, mavjud tizimlar va xatolarni aniqlagin, keyin birinchi milestone rejasini taqdim et va foydalanuvchi tasdig'ini kut.

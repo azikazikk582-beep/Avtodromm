@@ -1,0 +1,113 @@
+# TOSHKENT DRIVER — MILESTONES
+
+Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kichik, tekshiriladigan vazifalarga bo'linadi. Bir vaqtda faqat bitta vazifa bajariladi.
+
+## M0 — Audit va ishga tushirish
+- [x] Dvigatelni aniqlash: Godot emas, HTML + WebView
+- [x] Loyiha tuzilmasi va Git holatini tekshirish
+- [x] Mavjud sahnalar, skriptlar va aktivlarni inventarizatsiya qilish
+- [x] Loyiha ochilishi va xatolarini tekshirish
+- [x] Android export sozlamalarini tekshirish
+- [x] Birinchi vertikal bo'lak rejasini tasdiqlatish
+
+## M1 — Asosiy o'yin skeleti
+- [ ] Autoload'lar: EventBus, GameClock, SaveSystem, Economy, Settings (SaveSystem va Economy tayyor; qolgani yo'q)
+- [ ] O'yinchi personaji va mobil boshqaruv
+- [ ] Kamera va asosiy HUD
+- [x] Saqlash/yuklash (versiya, zaxira nusxa; 2026-12-20, brauzerda sinalgan)
+- [ ] Debug overlay
+
+## M2 — Birinchi kichik shahar hududi
+- [ ] Bitta kichik, optimallashtirilgan shahar hududi
+- [ ] Yo'l, piyodalar yo'lagi va oddiy binolar
+- [ ] Kun/tun sikli
+- [ ] Birinchi ichki bino
+- [ ] Android FPS/xotira o'lchovi
+
+## M3 — Birinchi avtomobil
+- [ ] Bitta avtomobil modeli
+- [ ] Haydash fizikasi va mobil boshqaruv
+- [ ] Kamera rejimlari
+- [ ] Salon ko'rinishi
+- [ ] Yoqilg'i va shikastlanishning minimal versiyasi
+- [ ] Test va optimizatsiya
+
+## M4 — Iqtisodiyot va o'yinchi progressi
+- [ ] Economy ledger
+- [ ] Bitta ish va maosh
+- [ ] Xarid/to'lov
+- [ ] Saqlashga ulash
+- [ ] Tranzaksiya testlari
+
+## M5 — Avtomobil bozori
+- [ ] Mashina holati va baholash modeli
+- [ ] O'yinchi mashinasini sotuvga qo'yish
+- [ ] NPC xaridor budjeti va xarakteri
+- [ ] Taklif/qarshi taklif/savdolashish dialogi
+- [ ] Ikki tomon roziligi bilan savdoni yakunlash
+- [ ] Egalik va Economy tranzaksiyasini atomik yangilash
+- [ ] Takroriy savdo va pul eksploitlariga qarshi testlar
+
+## M6 — Telefon va taksi
+- [ ] O'yin ichidagi telefon UI
+- [ ] Xarita va manzil tanlash
+- [ ] Taksi buyurtmasi va tarif hisoblash
+- [ ] NPC taksining yo'l bo'ylab kelishi
+- [ ] O'yinchini olib borish
+- [ ] Safar to'lovi va bekor qilish
+- [ ] Testlar
+
+## M7 — Avtobuslar
+- [ ] Bekatlar va yo'nalish ma'lumotlari
+- [ ] Avtobus harakati va jadval
+- [ ] Yo'lovchi NPC'lar
+- [ ] Chiqish/tushish va chipta to'lovi
+- [ ] Xarita yo'nalishlari
+- [ ] Testlar
+
+## M8 — Metro
+- [ ] Birinchi metro bekatlari
+- [ ] Platforma va tunnel
+- [ ] Poyezd jadvali va harakati
+- [ ] Chipta va turniket
+- [ ] Poyezdga chiqish/tushish
+- [ ] Yo'lovchi NPC'lar
+- [ ] Testlar
+
+## M9 — Hayot, xizmatlar va ko'chmas mulk
+- [ ] Ehtiyojlar
+- [ ] Uy/yer sotib olish va ijaraga berish
+- [ ] Bank va kredit
+- [ ] Do'kon/restoran
+- [ ] Politsiya/YPX va tez yordam
+- [ ] Avtoservis va yoqilg'i shoxobchasi
+
+## M10 — Ob-havo, fasllar va faoliyatlar
+- [ ] Yomg'ir/qor/tuman
+- [ ] To'rt fasl
+- [ ] Sport zali va futbol
+- [ ] Uy hayvonlari
+- [ ] NPC dialoglari
+
+## M11 — Multiplayer tayyorgarligi va multiplayer
+- [ ] Server-authoritative iqtisodiyot
+- [ ] Hisob va sessiya
+- [ ] Do'stlar bilan ulanish
+- [ ] Umumiy dunyo
+- [ ] Savdo va egalik sinovlari
+
+## M12 — Android yakuniy sifat nazorati
+- [ ] Past/o'rta/yuqori grafik rejimlari
+- [ ] Turli Android qurilmalarda sinov
+- [ ] FPS/xotira o'lchovlari
+- [ ] APK eksport
+- [ ] Toza o'rnatish va yangilash sinovi
+- [ ] Ma'lum xatolar va cheklovlar ro'yxati
+
+## Milestone qoidasi
+Har bir milestone uchun:
+- Vazifani kichik qadamlarga ajrat.
+- Foydalanuvchi tasdig'isiz katta, xavfli o'zgarish qilma.
+- Ishlayotgan funksiyalarni saqla.
+- Test natijalarini aniq yoz.
+- Tugallanmagan ishni tayyor deb ko'rsatma.
