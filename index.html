@@ -3940,7 +3940,15 @@ function rtInit(){
   for(const[,n,inc]of cand){const x=RT.nx[n],y=RT.ny[n],ci=Math.floor(x/60),cj=Math.floor(y/60);let ok=true;
     for(let i=-1;i<=1&&ok;i++)for(let j=-1;j<=1&&ok;j++){const a=sgrid.get((ci+i)+","+(cj+j));if(a&&a.some(q=>Math.hypot(q.x-x,q.y-y)<36))ok=false}
     if(!ok)continue;
-    const ap=[];for(const e of inc){const o=e.a===n?e.b:e.a;if(e.ow&&e.b!==n)continue;const dx=RT.nx[o]-x,dy=RT.ny[o]-y,l=Math.hypot(dx,dy);ap.push({e,tx:dx/l,ty:dy/l,w:e.w,axis:Math.abs(dx)>Math.abs(dy)?1:0})}
+    const ap=[];for(const e of inc){if(e.ow&&e.b!==n)continue;
+      /* follow the road ~20 m away from the junction for a steady direction */
+      let cur=e,from=n,o=e.a===n?e.b:e.a,tot=e.len,hop=0;
+      while(tot<20&&hop++<3){const pdx=RT.nx[o]-RT.nx[from],pdy=RT.ny[o]-RT.ny[from],pl=Math.hypot(pdx,pdy)||1;let best=null,bc=.3;
+        for(const q of RT.adj[o]){if(q.e===cur||!TRFC[q.e.c])continue;const dx=RT.nx[q.to]-RT.nx[o],dy=RT.ny[q.to]-RT.ny[o],c=(dx*pdx+dy*pdy)/((Math.hypot(dx,dy)||1)*pl);if(c>bc){bc=c;best=q}}
+        if(!best)break;from=o;o=best.to;cur=best.e;tot+=best.e.len}
+      const dx=RT.nx[o]-x,dy=RT.ny[o]-y,l=Math.hypot(dx,dy)||1,tx=dx/l,ty=dy/l;
+      if(ap.some(q=>q.tx*tx+q.ty*ty>.85)){continue}
+      ap.push({e,tx,ty,w:e.w,axis:Math.abs(tx)>Math.abs(ty)?1:0})}
     if(ap.length<2)continue;
     const s={n,x,y,ap};RT.sig.push(s);RT.sigAt.set(n,s);const k=ci+","+cj;let a=sgrid.get(k);if(!a)sgrid.set(k,a=[]);a.push(s)}
   rtPois();rtSights();rtLamps();rtProps();
