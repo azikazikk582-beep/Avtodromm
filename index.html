@@ -3775,6 +3775,7 @@ function realMesh(o){
   const GY=-.2,hx=x=>x;
   poly(o,[[-2500,GY,-2500],[REAL.w*.1+2500,GY,-2500],[REAL.w*.1+2500,GY,REAL.h*.1+2500],[-2500,GY,REAL.h*.1+2500]],rgb("#6c7d58"));
   for(const p of REAL.ped){const P=[];for(let i=0;i<p.length;i+=2)P.push([p[i]*.1,p[i+1]*.1]);for(const t of earcut(P))poly(o,t.map(q=>[q[0],-.11,q[1]]),rgb("#b7b09f"))}
+  for(const r of REAL.roads){const c=r[0];if(c==='f'||c==='d'||c==='v'||c==='b')continue;realRibbon(o,r[1],RL.cls[c][0]+(c==='p'||c==='s'?5.2:4.2),rgb('#b3aea4'),-.09)}
   const order=["d","f","v","r","l","b","t","S","s","P","p"];
   for(const c of order){const[w,col,lift]=RL.cls[c];
     for(const r of REAL.roads)if(r[0]===c)realRibbon(o,r[1],w,rgb(col),lift)}
@@ -3787,22 +3788,27 @@ function realMesh(o){
   const tones=["#d9cbb2","#cdbfa5","#c9b79c","#d8d2c4","#bfb4a2","#e0d6c0","#b9a58a","#c8c2b6"],
     grand={theatre:"#e3d2a8",museum:"#dccba0",government:"#d5c9ad",townhall:"#d5c9ad",university:"#d9c9a9",library:"#d9c9a9",hotel:"#b6c4d1",commercial:"#aebccb",retail:"#b9c4cf",office:"#aab9c9",bank:"#c3cdd6",school:"#dfc79a",arts_centre:"#dccba0"};
   REAL.bld.forEach((b,bi)=>{
-    const p=b[1],n=p.length/2,kind=b[3];let h=b[0]*.1;if(!h)h=kind==="apartments"?13:kind==="yes"?9:11;h=Math.max(5,h);
+    const p=b[1],n=p.length/2,kind=b[3];let h=b[0]*.1;if(!h)h=(kind==="apartments"?15:kind==="yes"?9:11)+((bi*37)%9)*1.5;h=Math.max(5,h);
     const col=rgb(grand[kind]||tones[(bi*7)%tones.length]),roof=rgb("#7d6f66");
     let cx=0,cy=0;const P=[];for(let i=0;i<n;i++){P.push([p[i*2]*.1,p[i*2+1]*.1]);cx+=P[i][0];cy+=P[i][1]}cx/=n;cy/=n;
-    const fl=Math.min(8,Math.max(1,Math.floor(h/3.2)));
+    const fl=Math.min(5,Math.max(1,Math.floor(h/3.2)));
     for(let i=0;i<n;i++){const A=P[i],B=P[(i+1)%n],l=Math.hypot(B[0]-A[0],B[1]-A[1]);if(l<.3)continue;
       poly(o,[[A[0],GY,A[1]],[B[0],GY,B[1]],[B[0],h,B[1]],[A[0],h,A[1]]],col,[cx,h/2,cy]);
       if(l>=5&&h>=6){const dx=(B[0]-A[0])/l,dy=(B[1]-A[1])/l;let nx=dy,ny=-dx;if(nx*(A[0]-cx)+ny*(A[1]-cy)<0){nx=-nx;ny=-ny}
-        const u0=l*.12,u1=l*.88,wc=rgb(kind==="hotel"||kind==="commercial"||kind==="office"?"#5c7d9c":"#3a566f");
-        for(let f=0;f<fl;f++){const y0=f*3.2+1.1;if(y0+1.5>h)break;
-          poly(o,[[A[0]+dx*u0+nx*.05,y0,A[1]+dy*u0+ny*.05],[A[0]+dx*u1+nx*.05,y0,A[1]+dy*u1+ny*.05],[A[0]+dx*u1+nx*.05,y0+1.5,A[1]+dy*u1+ny*.05],[A[0]+dx*u0+nx*.05,y0+1.5,A[1]+dy*u0+ny*.05]],wc,[cx,y0,cy])}}}
+        const glass=kind==="hotel"||kind==="commercial"||kind==="office"||kind==="retail",u0=l*.08,u1=l*.92,wc=rgb(glass?"#6a8fb0":"#35506a"),fc=rgb("#f0ede4"),
+          q=(a,b,y0,y1,c)=>poly(o,[[A[0]+dx*a+nx*.05,y0,A[1]+dy*a+ny*.05],[A[0]+dx*b+nx*.05,y0,A[1]+dy*b+ny*.05],[A[0]+dx*b+nx*.05,y1,A[1]+dy*b+ny*.05],[A[0]+dx*a+nx*.05,y1,A[1]+dy*a+ny*.05]],c,[cx,y0,cy]);
+        if(bi%3!==1)q(u0,u1,.3,2.7,rgb("#26323e"));
+        const nw=Math.floor((l-1.4)/5.6),f0=bi%3!==1?1:0;
+        for(let f=f0;f<fl;f++){const y0=f*3.2+1.1;if(y0+1.5>h)break;
+          if(glass){q(u0,u1,y0,y0+1.7,wc)}
+          else for(let w=0;w<nw;w++){const c0=(l-(nw-1)*5.6)/2+w*5.6;q(c0-1.2,c0+1.2,y0,y0+1.7,wc)}}}}
     for(const t of earcut(P))poly(o,t.map(q=>[q[0],h,q[1]]),roof);
+    if(n<=12&&h>7){const bx=cx+(bi%5-2)*1.2,by=cy+(bi%3-1)*1.2;cube(o,bx-1.2,h,by-1,bx+1.2,h+1.3,by+1,rgb('#8f8b84'))}
   });
   /* trees along the main avenues */
   let ti=0;for(const r of REAL.roads)if(r[0]==="p"||r[0]==="s"){const a=r[1],half=RL.cls[r[0]][0]/2+2.4;
     for(let i=0;i<a.length-2&&ti<90;i+=2){const x0=a[i]*.1,y0=a[i+1]*.1,x1=a[i+2]*.1,y1=a[i+3]*.1,l=Math.hypot(x1-x0,y1-y0);if(l<10)continue;
-      const dx=(x1-x0)/l,dy=(y1-y0)/l;for(let t=4;t<l-3&&ti<90;t+=26){const sd=ti%2?1:-1;leafTree(o,x0+dx*t-dy*half*sd,y0+dy*t+dx*half*sd,1+((ti*7)%5)*.08,ti);ti++}}}
+      const dx=(x1-x0)/l,dy=(y1-y0)/l;for(let t=4;t<l-3&&ti<90;t+=26){const sd=ti%2?1:-1,tx=x0+dx*t-dy*half*sd,ty=y0+dy*t+dx*half*sd,ne=nearEdge(tx,ty,30,e=>1);if((ne&&ne.d<ne.e.w/2+1.2)||inBld(tx,ty)){continue}leafTree(o,tx,ty,1+((ti*7)%5)*.08,ti);ti++}}}
 }
 function drawReal(W,H){
   realInit();
@@ -3928,11 +3934,11 @@ function rtInit(){
     const o={p,x0,y0,x1,y1,b};for(let i=Math.floor(x0/30);i<=Math.floor(x1/30);i++)for(let j=Math.floor(y0/30);j<=Math.floor(y1/30);j++){const k=i+","+j;let a=RT.bc.get(k);if(!a)RT.bc.set(k,a=[]);a.push(o)}});
   /* traffic lights at big junctions */
   const cand=[];
-  RT.nx.forEach((_,n)=>{if(RT.comp[n]!==RT.main)return;const inc=RT.inc[n].filter(e=>TRFC[e.c]&&e.len>=11);if(inc.length<3)return;
-    const maj=inc.filter(e=>PRIO[e.c]>=1).length;if(maj<3&&!(maj>=2&&inc.some(e=>PRIO[e.c]>=3)))return;cand.push([inc.reduce((a,e)=>a+PRIO[e.c],0),n,inc])});
+  RT.nx.forEach((_,n)=>{if(RT.comp[n]!==RT.main)return;const inc=RT.inc[n].filter(e=>TRFC[e.c]&&e.len>=7);if(inc.length<3)return;
+    const maj=inc.filter(e=>PRIO[e.c]>=1).length;if(maj<2)return;cand.push([inc.reduce((a,e)=>a+PRIO[e.c],0),n,inc])});
   cand.sort((a,b)=>b[0]-a[0]);const sgrid=new Map();
   for(const[,n,inc]of cand){const x=RT.nx[n],y=RT.ny[n],ci=Math.floor(x/60),cj=Math.floor(y/60);let ok=true;
-    for(let i=-1;i<=1&&ok;i++)for(let j=-1;j<=1&&ok;j++){const a=sgrid.get((ci+i)+","+(cj+j));if(a&&a.some(q=>Math.hypot(q.x-x,q.y-y)<55))ok=false}
+    for(let i=-1;i<=1&&ok;i++)for(let j=-1;j<=1&&ok;j++){const a=sgrid.get((ci+i)+","+(cj+j));if(a&&a.some(q=>Math.hypot(q.x-x,q.y-y)<36))ok=false}
     if(!ok)continue;
     const ap=[];for(const e of inc){const o=e.a===n?e.b:e.a;if(e.ow&&e.b!==n)continue;const dx=RT.nx[o]-x,dy=RT.ny[o]-y,l=Math.hypot(dx,dy);ap.push({e,tx:dx/l,ty:dy/l,w:e.w,axis:Math.abs(dx)>Math.abs(dy)?1:0})}
     if(ap.length<2)continue;
@@ -3990,8 +3996,8 @@ function rtSights(){
 function rtLamps(){
   let k=0;for(const e of RT.E){if((e.c!=="p"&&e.c!=="s"&&e.c!=="P")||RT.comp[e.a]!==RT.main||e.len<12)continue;
     const ax=RT.nx[e.a],ay=RT.ny[e.a],tx=(RT.nx[e.b]-ax)/e.len,ty=(RT.ny[e.b]-ay)/e.len,sd=(k++)%2?1:-1;
-    for(let t=e.len*.35;t<e.len;t+=42){const x=ax+tx*t-ty*sd*(e.w/2+1.1),y=ay+ty*t+tx*sd*(e.w/2+1.1);if(inBld(x,y))continue;RT.lamps.push([x,y,ty*sd,-tx*sd])}}
-  if(RT.lamps.length>260){const s=RT.lamps.length/260;RT.lamps=RT.lamps.filter((_,i)=>Math.floor(i/s)!==Math.floor((i-1)/s)||i===0)}
+    for(let t=e.len*.35;t<e.len;t+=42){const x=ax+tx*t-ty*sd*(e.w/2+1.1),y=ay+ty*t+tx*sd*(e.w/2+1.1);if(inBld(x,y))continue;{const ne=nearEdge(x,y,30,q=>1);if(ne&&ne.d<ne.e.w/2+1.3)continue}RT.lamps.push([x,y,ty*sd,-tx*sd])}}
+  if(RT.lamps.length>150){const s=RT.lamps.length/150;RT.lamps=RT.lamps.filter((_,i)=>Math.floor(i/s)!==Math.floor((i-1)/s)||i===0)}
 }
 function rtXf(t,cx,cy,ang,o){
   const c=Math.cos(ang),s=Math.sin(ang);
