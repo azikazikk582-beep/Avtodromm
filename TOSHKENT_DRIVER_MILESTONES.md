@@ -62,7 +62,7 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [x] Bekatlar va yo'nalish ma'lumotlari (2 yo'nalish: 12, 25; kod ichida `BUS`, `data/` ga ko'chirilmagan)
 - [x] Avtobus harakati va jadval (bekatda to'xtaydi, qizil chiroqda turadi; headless sinalgan, telefonda emas)
 - [ ] Yo'lovchi NPC'lar
-- [ ] Chiqish/tushish va chipta to'lovi
+- [x] Chiqish/tushish va chipta to'lovi (Economy orqali 1 500; headless sinalgan, telefonda emas)
 - [x] Xarita yo'nalishlari (minixaritada raqamli)
 - [ ] Testlar
 

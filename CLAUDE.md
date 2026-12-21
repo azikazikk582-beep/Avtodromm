@@ -280,7 +280,7 @@ Foydalanuvchi qilishi kerak bo'lgan narsa (aniq buyruqlar): ...
 Yangilangan: 2026-12-20. Ushbu repo (Avtodromm) uchun.
 
 - Dvigatel: Godot emas. Bitta `index.html` (o'z WebGL renderi) + Android WebView qobig'i. Foydalanuvchi qarori bilan (2026-12-20) Godot loyihasi to'xtatilgan, ushbu prompt qoidalari shu HTML o'yinga moslab qo'llanadi.
-- Versiya: 9.20 (M7 1-qadam: avtobus yo‘nalishlari, bekatlar, yurib turgan avtobuslar; M5 bozor). APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
+- Versiya: 9.21 (M7: avtobusga chiqish, chipta Economy orqali, tushish, telefonda "Avtobus"; M5 bozor). APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
 - Oxirgi bajarilgan ish: M0 audit; M1 (Economy, Saqlash, EventBus, debug overlay); M5 (mashina bozori: holat baholash, NPC xaridor/sotuvchi, savdolashish, tarix; 15 test).
 - ISHLAYDI (sinalgan, headless Chrome, telefonda emas): ochilish, profil, bosh menyu, Shahar va taksi, avtomatda haydash (0-64 km/soat), joy mukofoti; `Economy.request` (13 ta test), eski saqlashni ko'chirish, buzilgan saqlashni `.bak` dan tiklash.
 - SINALMAGAN: telefon FPS, taksi buyurtma sikli, imtihon, garaj, biznes, poyga, piyoda rejimi.
