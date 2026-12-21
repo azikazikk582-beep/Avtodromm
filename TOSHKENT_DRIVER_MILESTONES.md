@@ -59,11 +59,11 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [ ] Testlar
 
 ## M7 — Avtobuslar
-- [ ] Bekatlar va yo'nalish ma'lumotlari
-- [ ] Avtobus harakati va jadval
+- [x] Bekatlar va yo'nalish ma'lumotlari (2 yo'nalish: 12, 25; kod ichida `BUS`, `data/` ga ko'chirilmagan)
+- [x] Avtobus harakati va jadval (bekatda to'xtaydi, qizil chiroqda turadi; headless sinalgan, telefonda emas)
 - [ ] Yo'lovchi NPC'lar
 - [ ] Chiqish/tushish va chipta to'lovi
-- [ ] Xarita yo'nalishlari
+- [x] Xarita yo'nalishlari (minixaritada raqamli)
 - [ ] Testlar
 
 ## M8 — Metro

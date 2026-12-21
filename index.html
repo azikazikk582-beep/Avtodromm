@@ -1709,6 +1709,7 @@ function sign(o,cx,z,text,color){
   for(const face of[1,-1])[...text].forEach((ch,k)=>{const g=GLYPH[ch];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r*3+c]==="1"){
     const px=cx+face*(-w/2+(k*4+c)*s+s*.5),y=4.2-r*s,zz=z+face*.09;poly(o,[[px,y,zz],[px+face*s,y,zz],[px+face*s,y-s,zz],[px,y-s,zz]],white,[cx,y,z])}});
 }
+Object.assign(GLYPH,{0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"111001111001111",4:"101101111001001",5:"111100111001111",6:"111100111101111",7:"111001001001001",8:"111101111101111",9:"111101111001111"});
 Object.assign(GLYPH,{" ":"000000000000000",C:"011100100100011",F:"111100110100100",H:"101101111101101",J:"001001001101010",L:"100100100100111",M:"101111111101101",P:"110101110100100",Q:"010101101110011",T:"111010010010010",U:"101101101101111",W:"101101101111101",X:"101101010101101",Y:"101101010010010"});
 const blocks={};
 function blockMesh(t,seed){
@@ -4167,7 +4168,7 @@ function rtInit(){
       ap.push({e,tx,ty,w:e.w,axis:Math.abs(tx)>Math.abs(ty)?1:0})}
     if(ap.length<2)continue;
     const s={n,x,y,ap};RT.sig.push(s);RT.sigAt.set(n,s);const k=ci+","+cj;let a=sgrid.get(k);if(!a)sgrid.set(k,a=[]);a.push(s)}
-  rtPois();rtSights();rtLamps();rtProps();
+  rtPois();rtSights();rtLamps();rtProps();busInit();
 }
 /* ---- places: stations, shops, workshops ---- */
 const POIN={benzin:6,gaz:4,shop:8,pharm:5,bakery:5,servis:3};
@@ -4260,6 +4261,7 @@ function rtMesh(o){
   for(const[x,y,dx,dy]of RT.lamps){cube(o,x-.09,0,y-.09,x+.09,6,y+.09,rgb("#59616d"));
     cube(o,Math.min(x,x+dx*1.4)-.05,5.9,Math.min(y,y+dy*1.4)-.05,Math.max(x,x+dx*1.4)+.05,6.02,Math.max(y,y+dy*1.4)+.05,rgb("#59616d"));
     cube(o,x+dx*1.4-.28,5.72,y+dy*1.4-.28,x+dx*1.4+.28,5.92,y+dy*1.4+.28,rgb("#fff0c0",3))}
+  busStopsMesh(o);
 }
 function rtGlow(g_){
   if(sky!=="night")return;
@@ -4338,6 +4340,7 @@ function rtStep(dt){
     const px=o.x,py=o.y;rtPlace(o,dt);
     if(edges(o).some(s=>segHitsCar(car,s))){o.s=keep.s;o.e=keep.e;o.dir=keep.dir;o.x=px;o.y=py;o.v=0}
   }
+  busStep(dt);
   if(walk||lift)return;
   townRules(dt);townFuel(dt);townStops(dt);if(state==="play")taxiStep(dt);
 }
@@ -4429,7 +4432,7 @@ function rtMoving(){
       [["red",4.05],["yellow",3.56],["green",3.08]].forEach(([n,h])=>{const lx=x+a.tx*.3,lz=z+a.ty*.3;cube(o,lx-.17,h,lz-.17,lx+.17,h+.34,lz+.17,rgb(st===n?col[n]:"#3a4048",st===n?3:1))})}}
   const sw=Math.sin(performance.now()/130)*.16;
   for(const[x,z]of peds()){cube(o,x-.1+sw,0,z-.14,x+.1+sw,.8,z,rgb("#27303f"));cube(o,x-.1-sw,0,z,x+.1-sw,.8,z+.14,rgb("#27303f"));cube(o,x-.24,.8,z-.22,x+.24,1.45,z+.22,rgb("#d94a3d"));cube(o,x-.15,1.48,z-.15,x+.15,1.8,z+.15,rgb("#e2ad85"))}
-  paintFares(o);
+  paintFares(o);busDraw(o);
   for(const t of new Set([nav,order,ride]))if(t){const c=rgb(t===order||t===ride?"#2fe08a":"#ffc400");cube(o,t.x-.18,0,t.y-.18,t.x+.18,14,t.y+.18,c);cube(o,t.x-.9,14,t.y-.9,t.x+.9,15.8,t.y+.9,c)}
   gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(o),gl.DYNAMIC_DRAW);paint({b:dyn,n:o.length/10},I);
 }
@@ -4439,6 +4442,7 @@ function rtOverlay(c,k){
   c.textAlign="center";c.textBaseline="middle";
   for(const p of RT.pois){const pl=PLACE[p.t];c.fillStyle=pl.c;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill();c.strokeStyle="#fff";c.lineWidth=1.5/k;c.stroke();
     c.fillStyle="#fff";c.font="800 "+r*1.2+"px Overpass,sans-serif";c.fillText(pl.s[0]+(p.t==="gaz"?"Z":""),p.x,p.y+r*.05)}
+  busOverlay(c,k,r);
   for(const s of RT.sights){c.fillStyle="#f4b400";c.beginPath();c.arc(s.x,s.y,r*.55,0,7);c.fill()}
   const pts=route();if(pts&&pts.length>1){c.strokeStyle="#25e07c";c.lineWidth=Math.max(3,5/k);c.lineJoin="round";c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
   for(const f of fares){c.fillStyle="#ffc400";c.beginPath();c.arc(f.x,f.y,r*.6,0,7);c.fill()}
@@ -4462,10 +4466,130 @@ function rtMapSheet(){
   side.append(el("p","B benzin · GZ gaz · D do‘kon · S servis · N nonvoyxona · sariq nuqta: diqqatga sazovor joy"));redraw();
 }
 function rtSolid(x,y){
-  if(inBld(x,y))return true;
+  if(inBld(x,y)||busSolid(x,y))return true;
   for(const p of RT.pois){if(Math.abs(p.x-x)>13||Math.abs(p.y-y)>13)continue;const dx=x-p.x,dy=y-p.y,c=Math.cos(p.ang),s=Math.sin(p.ang),lx=dx*c+dy*s,lz=-dx*s+dy*c;
     for(const[a,b,c2,d]of rtObs(p))if(lx>a&&lx<c2&&lz>b&&lz<d)return true}
   return false;
+}
+
+/* ===== 15: Shahar avtobuslari (M7): yo‘nalish, bekat, harakat ===== */
+const BUS={speed:8.5,dwell:9,gap:200,per:3,len:11,fare:1500,
+  lines:[{no:"7",col:"#1f6fd0",ang:0},{no:"12",col:"#d0561f",ang:2.2},{no:"25",col:"#1f9d63",ang:4.2}],
+  ready:false,L:[]};
+function busPath(s0,g0){
+  const N=RT.nx.length,dist=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),heap=[[0,s0]];dist[s0]=0;
+  const gx=RT.nx[g0],gy=RT.ny[g0],h=n=>Math.hypot(RT.nx[n]-gx,RT.ny[n]-gy)*.8;
+  const push=it=>{heap.push(it);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){let l=i*2+1,r=l+1,m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+  let it=0;
+  while(heap.length&&it++<90000){const[,n]=pop();if(n===g0)break;
+    for(const q of RT.adj[n]){if(!TRFC[q.e.c]||q.e.len<6)continue;const nd=dist[n]+q.e.len*(1.6-PRIO[q.e.c]*.2);if(nd<dist[q.to]){dist[q.to]=nd;from[q.to]=n;push([nd+h(q.to),q.to])}}}
+  if(from[g0]<0)return null;
+  const path=[];for(let n=g0;n>=0;n=from[n]){path.unshift(n);if(n===s0)break}
+  return path[0]===s0?path:null;
+}
+function busInit(){
+  if(BUS.ready)return;BUS.ready=true;
+  const st=REAL.start,sg=RT.sig.filter(s=>RT.comp[s.n]===RT.main);if(sg.length<8)return;
+  const s0=sg.reduce((a,b)=>Math.hypot(b.x-st[0],b.y-st[1])<Math.hypot(a.x-st[0],a.y-st[1])?b:a);
+  for(const def of BUS.lines){
+    const cands=sg.map(s=>({s,d:Math.hypot(s.x-s0.x,s.y-s0.y),a:Math.atan2(s.y-s0.y,s.x-s0.x)})).filter(c=>c.d>550&&c.d<1500)
+      .map(c=>({...c,k:Math.abs(Math.atan2(Math.sin(c.a-def.ang),Math.cos(c.a-def.ang)))})).sort((a,b)=>a.k-b.k).slice(0,8);
+    for(const c of cands){
+      const f=busPath(s0.n,c.s.n),r=f&&busPath(c.s.n,s0.n);if(!f||!r)continue;
+      const nodes=f.concat(r.slice(1)),seg=[];let bad=false;
+      for(let i=0;i<nodes.length-1;i++){const q=RT.adj[nodes[i]].find(q=>q.to===nodes[i+1]);if(!q){bad=true;break}seg.push({e:q.e,dir:q.f})}
+      if(bad||seg.length<10)continue;
+      const L={no:def.no,col:def.col,seg,stops:[],buses:[],nodes};busStops(L);
+      if(L.stops.length<5)continue;
+      busMesh(L);busSpawn(L);BUS.L.push(L);break;
+    }
+  }
+}
+function busStops(L){
+  let acc=BUS.gap*.8;
+  for(let i=0;i<L.seg.length;i++){
+    const{e,dir}=L.seg[i];acc+=e.len;if(acc<BUS.gap||e.len<40)continue;
+    const A=dir>0?e.a:e.b,B=dir>0?e.b:e.a,ax=RT.nx[A],ay=RT.ny[A],dx=(RT.nx[B]-ax)/e.len,dy=(RT.ny[B]-ay)/e.len;
+    for(const f of[.55,.4,.7]){
+      const x=ax+dx*e.len*f-dy*(e.w/2+3),y=ay+dy*e.len*f+dx*(e.w/2+3);
+      if(inBld(x,y)||RT.pois.some(p=>Math.hypot(p.x-x,p.y-y)<12))continue;
+      L.stops.push({i,s:e.len*f,x,y,a:Math.atan2(dy,dx),name:(e.name||"Ko‘cha")+" bekati",L});acc=0;break}
+  }
+  L.stops.forEach((s,k)=>s.k=k);
+}
+function busSpawn(L){
+  for(let k=0;k<BUS.per;k++){
+    const i=Math.floor(k*L.seg.length/BUS.per),sg=L.seg[i],e=sg.e,A=sg.dir>0?e.a:e.b,B=sg.dir>0?e.b:e.a;
+    let ns=L.stops.findIndex(s=>s.i>=i);if(ns<0)ns=0;
+    const b={L,i,s:Math.min(e.len*.3,10),v:0,dwell:0,doors:0,e,dir:sg.dir,a:Math.atan2(RT.ny[B]-RT.ny[A],RT.nx[B]-RT.nx[A]),x:0,y:0,ns,pax:0};
+    rtPlace(b,1);L.buses.push(b);
+  }
+}
+function busMesh(L){
+  const t=[],glass=rgb("#1b2b40"),dark=rgb("#15181d");
+  cube(t,-5.5,.4,-1.25,5.5,2.15,1.25,rgb(L.col));cube(t,-5.5,2.15,-1.25,5.5,3.05,1.25,rgb("#eef1f4"));
+  cube(t,-5.2,1.3,1.25,5.2,2.5,1.28,glass);cube(t,-5.2,1.3,-1.28,5.2,2.5,-1.25,glass);
+  cube(t,5.5,1.2,-1.1,5.56,2.7,1.1,glass);cube(t,-5.56,1.5,-1,-5.5,2.6,1,glass);
+  cube(t,2.1,.5,1.25,3.5,2.45,1.3,rgb("#2a3340"));
+  for(const z of[-.95,.95])cube(t,5.5,.7,z-.3,5.6,1.05,z+.3,rgb("#fff3c4",2.4));
+  for(const z of[-.95,.95])cube(t,-5.6,.7,z-.3,-5.5,1.0,z+.3,rgb("#ff3b30",2.4));
+  for(const x of[3.4,-3.2])for(const z of[-1.3,1.05])cube(t,x-.55,0,z,x+.55,1.05,z+.25,dark);
+  cube(t,-5.5,0,-1.25,5.5,.4,1.25,rgb("#3a4048"));
+  L.mesh=t;L.door=[];cube(L.door,2.1,.5,1.3,3.5,2.45,1.34,rgb("#9fe8a4",2.4));
+}
+function busStopsMesh(o){
+  const seen=new Set();
+  for(const L of BUS.L)for(const s of L.stops){const key=Math.round(s.x/6)+","+Math.round(s.y/6);if(seen.has(key))continue;seen.add(key);
+    const t=[];poly(t,[[-2.2,.012,-1.2],[2.2,.012,-1.2],[2.2,.012,1.3],[-2.2,.012,1.3]],rgb("#8b9097"));
+    for(const x of[-1.5,1.5])cube(t,x-.06,0,.45,x+.06,2.5,.55,rgb("#59616d"));
+    cube(t,-1.7,2.5,-.2,1.7,2.65,.75,rgb("#3c4a5c"));cube(t,-1.5,.5,.55,1.5,2.4,.6,rgb("#9cc3d8"));cube(t,-1.3,.42,.1,1.3,.55,.42,rgb("#6d5148"));
+    sign(t,2.4,.2,L.no,L.col);
+    rtXf(t,s.x,s.y,s.a,o)}
+}
+function busStep(dt){
+  if(!BUS.L.length)return;
+  const me=pt(car,1.3,0);
+  for(const L of BUS.L)for(const b of L.buses){
+    if(b.dwell>0){b.v=0;b.dwell-=dt;b.doors=b.dwell>1.2?1:0;continue}
+    b.doors=0;
+    const sg=L.seg[b.i],e=sg.e;b.e=e;b.dir=sg.dir;
+    const dx=Math.cos(b.a),dy=Math.sin(b.a);let want=BUS.speed;
+    const toN=b.dir>0?e.b:e.a,sig=RT.sigAt.get(toN);
+    if(sig){const A=b.dir>0?e.a:e.b,axis=Math.abs(RT.nx[toN]-RT.nx[A])>Math.abs(RT.ny[toN]-RT.ny[A])?1:0,gap=e.len-b.s-5.5-9;
+      if(lamp(axis)!=="green"&&gap>-.5&&gap<18)want=Math.min(want,Math.max(0,gap*.8))}
+    const chk=q=>{const ax=(q.x-b.x)*dx+(q.y-b.y)*dy,side=Math.abs((q.x-b.x)*dy-(q.y-b.y)*dx);if(ax>0&&ax<22&&side<2.8)want=Math.min(want,Math.max(0,(ax-9.5)*.8))};
+    for(const q of traffic)chk(q);for(const L2 of BUS.L)for(const q of L2.buses)if(q!==b)chk(q);chk({x:me[0],y:me[1]});
+    if(walk)chk(walk);
+    let st=L.stops[b.ns];
+    while(st&&st.i===b.i&&st.s-b.s<-.5){b.ns=(b.ns+1)%L.stops.length;st=L.stops[b.ns]}
+    if(st&&st.i===b.i){const d=st.s-b.s;want=Math.min(want,Math.max(1.4,d*.7));
+      if(d<.9&&want<=2){b.v=0;b.dwell=BUS.dwell;b.doors=1;b.at=st;b.ns=(b.ns+1)%L.stops.length;EventBus.emit("bus-stop",b,st);continue}}
+    if(e.c==="r"||e.c==="l")want=Math.min(want,6);
+    b.v=approach(b.v,want,(want<b.v?9:2.2)*dt);b.s+=b.v*dt;
+    if(b.s>=e.len){b.s-=e.len;b.i=(b.i+1)%L.seg.length;const n=L.seg[b.i];b.e=n.e;b.dir=n.dir;if(b.s>b.e.len)b.s=0}
+    rtPlace(b,dt);
+  }
+}
+function busDraw(o){
+  for(const L of BUS.L)for(const b of L.buses){
+    if(Math.abs(b.x-car.x)>220||Math.abs(b.y-car.y)>220)continue;
+    rtXf(L.mesh,b.x,b.y,b.a,o);if(b.doors)rtXf(L.door,b.x,b.y,b.a,o)}
+}
+function busSolid(x,y){
+  for(const L of BUS.L)for(const b of L.buses){
+    const dx=x-b.x,dy=y-b.y;if(Math.abs(dx)>7||Math.abs(dy)>7)continue;
+    const c=Math.cos(b.a),s=Math.sin(b.a),lx=dx*c+dy*s,lz=-dx*s+dy*c;if(Math.abs(lx)<5.6&&Math.abs(lz)<1.3)return true}
+  return false;
+}
+function busOverlay(c,k,r){
+  for(const L of BUS.L){
+    c.strokeStyle=L.col;c.globalAlpha=.8;c.lineWidth=Math.max(2,3.2/k);c.lineJoin="round";c.beginPath();
+    L.nodes.forEach((n,i)=>i?c.lineTo(RT.nx[n],RT.ny[n]):c.moveTo(RT.nx[n],RT.ny[n]));c.stroke();c.globalAlpha=1;
+    for(const s of L.stops){c.fillStyle="#fff";c.beginPath();c.arc(s.x,s.y,r*.5,0,7);c.fill();c.strokeStyle=L.col;c.lineWidth=2/k;c.stroke()}
+    for(const b of L.buses){c.fillStyle=L.col;c.beginPath();c.arc(b.x,b.y,r*.8,0,7);c.fill();c.strokeStyle="#fff";c.lineWidth=2/k;c.stroke();
+      c.fillStyle="#fff";c.font="800 "+r*.8+"px Overpass,sans-serif";c.fillText(L.no,b.x,b.y+r*.05)}
+  }
 }
 
 function stage6Tick(dt){realTick(dt);stage9Tick(dt);chatTick(dt);clockTick(dt);weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}
