@@ -4475,7 +4475,7 @@ function rtSolid(x,y){
 }
 
 /* ===== 15: Shahar avtobuslari (M7): yo‘nalish, bekat, harakat ===== */
-const BUS={speed:8.5,dwell:9,gap:200,per:3,len:11,fare:1500,
+const BUS={cap:30,maxWait:4,spawnEvery:18,boardEvery:.7,speed:8.5,dwell:9,gap:200,per:3,len:11,fare:1500,
   lines:[{no:"7",col:"#1f6fd0",ang:0},{no:"12",col:"#d0561f",ang:2.2},{no:"25",col:"#1f9d63",ang:4.2}],
   ready:false,L:[]};
 function busPath(s0,g0){
@@ -4518,7 +4518,7 @@ function busStops(L){
       if(inBld(x,y)||RT.pois.some(p=>Math.hypot(p.x-x,p.y-y)<12))continue;
       L.stops.push({i,s:e.len*f,x,y,a:Math.atan2(dy,dx),name:(e.name||"Ko‘cha")+" bekati",L});acc=0;break}
   }
-  L.stops.forEach((s,k)=>s.k=k);
+  L.stops.forEach((s,k)=>{s.k=k;s.w=[];s.t=BUS.spawnEvery*Math.random();const n=Math.floor(Math.random()*(BUS.maxWait+1));for(let j=0;j<n;j++)busAddWaiter(s)});
 }
 function busSpawn(L){
   for(let k=0;k<BUS.per;k++){
@@ -4549,11 +4549,28 @@ function busStopsMesh(o){
     sign(t,2.4,.2,L.no,L.col);
     rtXf(t,s.x,s.y,s.a,o)}
 }
+const BUS_COLS=["#d94a3d","#3d7bd9","#2e9e5b","#c9a227","#8a5cc7","#e07b39","#5a6772"];
+function busAddWaiter(st){st.w.push({x:-1.6+Math.random()*3.2,c:Math.floor(Math.random()*BUS_COLS.length),h:1.55+Math.random()*.3})}
+function busWaiters(dt){
+  for(const L of BUS.L)for(const st of L.stops){st.t-=dt;if(st.t<=0){st.t=BUS.spawnEvery*(.6+Math.random()*.8);if(st.w.length<BUS.maxWait)busAddWaiter(st)}}
+}
+function busPeople(o,ref){
+  const sw=Math.sin(performance.now()/260)*.04;
+  for(const L of BUS.L)for(const st of L.stops){
+    if(!st.w.length||Math.abs(st.x-ref.x)>110||Math.abs(st.y-ref.y)>110)continue;
+    const t=[];
+    st.w.forEach((p,k)=>{const x=p.x,z=-1.6+(k%2)*.35+sw;
+      cube(t,x-.1,0,z-.12,x+.1,.8,z+.12,rgb("#27303f"));cube(t,x-.22,.8,z-.2,x+.22,1.4,z+.2,rgb(BUS_COLS[p.c]));cube(t,x-.14,1.42,z-.14,x+.14,p.h,z+.14,rgb("#e0b48f"));cube(t,x-.15,p.h-.08,z-.15,x+.15,p.h+.06,z+.15,rgb("#2b2220"))});
+    rtXf(t,st.x,st.y,st.a,o)}
+}
 function busStep(dt){
   if(!BUS.L.length)return;
+  busWaiters(dt);
   const me=pt(car,1.3,0);
   for(const L of BUS.L)for(const b of L.buses){
-    if(b.dwell>0){b.v=0;b.dwell-=dt;b.doors=b.dwell>1.2?1:0;continue}
+    if(b.dwell>0){b.v=0;b.dwell-=dt;b.doors=b.dwell>1.2?1:0;
+      if(b.doors&&b.at){b.bt=(b.bt||0)-dt;if(b.bt<=0&&b.at.w.length&&b.pax<BUS.cap){b.at.w.shift();b.pax++;b.bt=BUS.boardEvery}}
+      continue}
     b.doors=0;
     const sg=L.seg[b.i],e=sg.e;b.e=e;b.dir=sg.dir;
     const dx=Math.cos(b.a),dy=Math.sin(b.a);let want=BUS.speed;
@@ -4566,7 +4583,7 @@ function busStep(dt){
     let st=L.stops[b.ns];
     while(st&&st.i===b.i&&st.s-b.s<-.5){b.ns=(b.ns+1)%L.stops.length;st=L.stops[b.ns]}
     if(st&&st.i===b.i){const d=st.s-b.s;want=Math.min(want,Math.max(1.4,d*.7));
-      if(d<.9&&want<=2){b.v=0;b.dwell=BUS.dwell;b.doors=1;b.at=st;b.ns=(b.ns+1)%L.stops.length;EventBus.emit("bus-stop",b,st);continue}}
+      if(d<.9&&want<=2){b.v=0;b.dwell=BUS.dwell;b.doors=1;b.at=st;b.bt=1.2;{const off=Math.floor(Math.random()*(b.pax+1)*.6);b.pax-=off}b.ns=(b.ns+1)%L.stops.length;EventBus.emit("bus-stop",b,st);continue}}
     if(e.c==="r"||e.c==="l")want=Math.min(want,6);
     b.v=approach(b.v,want,(want<b.v?9:2.2)*dt);b.s+=b.v*dt;
     if(b.s>=e.len){b.s-=e.len;b.i=(b.i+1)%L.seg.length;const n=L.seg[b.i];b.e=n.e;b.dir=n.dir;if(b.s>b.e.len)b.s=0}
@@ -4577,6 +4594,7 @@ function busDraw(o){
   for(const L of BUS.L)for(const b of L.buses){
     const ref=walk||car;if(Math.abs(b.x-ref.x)>220||Math.abs(b.y-ref.y)>220)continue;
     rtXf(L.mesh,b.x,b.y,b.a,o);if(b.doors)rtXf(L.door,b.x,b.y,b.a,o)}
+  busPeople(o,walk||car);
 }
 function busSolid(x,y){
   for(const L of BUS.L)for(const b of L.buses){
@@ -4626,7 +4644,7 @@ function busSheet(){
   const r=BUS.ride;
   if(r){
     const nx=r.L.stops[r.b.ns];
-    box.append(el("p",r.L.no+"-yo‘nalish · keyingi bekat: "+(nx?nx.name:"—"),"note"));
+    box.append(el("p",r.L.no+"-yo‘nalish · keyingi bekat: "+(nx?nx.name:"—")+" · yo‘lovchilar: "+r.b.pax,"note"));
     const ok=r.b.dwell>1.2&&r.b.at;
     btn(box,ok?"Tushish ("+r.b.at.name+")":"Bekatni kuting…",()=>{if(busAlight())back()},ok?"":"off");
   }else{
