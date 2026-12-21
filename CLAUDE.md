@@ -280,8 +280,8 @@ Foydalanuvchi qilishi kerak bo'lgan narsa (aniq buyruqlar): ...
 Yangilangan: 2026-12-20. Ushbu repo (Avtodromm) uchun.
 
 - Dvigatel: Godot emas. Bitta `index.html` (o'z WebGL renderi) + Android WebView qobig'i. Foydalanuvchi qarori bilan (2026-12-20) Godot loyihasi to'xtatilgan, ushbu prompt qoidalari shu HTML o'yinga moslab qo'llanadi.
-- Versiya: 9.18 (EventBus va tezlik ko‘rsatkichi qo‘shildi). APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
-- Oxirgi bajarilgan ish: M0 audit; M1 dan "Economy" va "Saqlash/yuklash" qismi.
+- Versiya: 9.19 (M5: mashina bozori va savdolashish, telefonda "Bozor" ilovasi). APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
+- Oxirgi bajarilgan ish: M0 audit; M1 (Economy, Saqlash, EventBus, debug overlay); M5 (mashina bozori: holat baholash, NPC xaridor/sotuvchi, savdolashish, tarix; 15 test).
 - ISHLAYDI (sinalgan, headless Chrome, telefonda emas): ochilish, profil, bosh menyu, Shahar va taksi, avtomatda haydash (0-64 km/soat), joy mukofoti; `Economy.request` (13 ta test), eski saqlashni ko'chirish, buzilgan saqlashni `.bak` dan tiklash.
 - SINALMAGAN: telefon FPS, taksi buyurtma sikli, imtihon, garaj, biznes, poyga, piyoda rejimi.
 - Pul: faqat `Economy.request(tx)` (`ecoIn`/`ecoOut`). `wallet.money` ga to'g'ridan yozish ham Economy orqali o'tadi va 0 dan pastga tushmaydi. Jurnal: `td-ledger` (200 ta yozuv).

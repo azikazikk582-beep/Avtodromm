@@ -40,13 +40,14 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [ ] Tranzaksiya testlari
 
 ## M5 — Avtomobil bozori
-- [ ] Mashina holati va baholash modeli
-- [ ] O'yinchi mashinasini sotuvga qo'yish
-- [ ] NPC xaridor budjeti va xarakteri
-- [ ] Taklif/qarshi taklif/savdolashish dialogi
-- [ ] Ikki tomon roziligi bilan savdoni yakunlash
-- [ ] Egalik va Economy tranzaksiyasini atomik yangilash
-- [ ] Takroriy savdo va pul eksploitlariga qarshi testlar
+- [x] Mashina holati va baholash modeli
+- [x] O'yinchi mashinasini sotuvga qo'yish
+- [x] NPC xaridor budjeti va xarakteri
+- [x] Taklif/qarshi taklif/savdolashish dialogi
+- [x] Ikki tomon roziligi bilan savdoni yakunlash
+- [x] Egalik va Economy tranzaksiyasini atomik yangilash
+- [x] Takroriy savdo va pul eksploitlariga qarshi testlar
+  (2026-12-21, brauzerda sinalgan: 15 test; telefonda emas. Narxlar hozircha kod ichida `MKT` obyektida, `data/` ga ko‘chirish qolgan)
 
 ## M6 — Telefon va taksi
 - [ ] O'yin ichidagi telefon UI

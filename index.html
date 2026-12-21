@@ -3207,6 +3207,7 @@ const ICON={
   biz:["#1457c2",'<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>'],
   service:["#56606e",'<path d="M14 6a4 4 0 0 1 5-3l-3 3 2 2 3-3a4 4 0 0 1-5 5L8 19a2.100 2.100 0 0 1-3-3l9-9z"/>'],
   bank:["#0f8f9d",'<path d="M3 9l9-6 9 6zM5 11v7M10 11v7M14 11v7M19 11v7M3 21h18"/>'],
+  market:["#b3541e",'<path d="M3 13l2-6h14l2 6M3 13v5h18v-5M3 13h18M7 18v2M17 18v2M7 10h3M14 10h3"/>'],
   season:["#3f7fd8",'<path d="M12 2v20M3.500 7l17 10M3.500 17l17-10M9 4l3 3 3-3M9 20l3-3 3 3"/>']};
 function openPhone(){
   if(lift)return;
@@ -3215,7 +3216,7 @@ function openPhone(){
   const box=$("phone"),grid=$("pGrid");box.hidden=false;grid.innerHTML="";
   const d=new Date();$("pTime").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("pBal").textContent=som(wallet.money);
   const apps=[["taxi","Taksi",()=>{appKind="taxi";appSheet()}],["courier","Kuryer",()=>{appKind="courier";appSheet()}],["map","Karta",openMap],["places","Joylar",sightsSheet],
-    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["set","Sozlama",settingsSheet],["prava","Prava",pravaSheet],["park","Park",parkSheet],["vip","Safarlar",vipSheet],["serv","Servis ishi",workSheet]];
+    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["market","Bozor",()=>marketSheet()],["set","Sozlama",settingsSheet],["prava","Prava",pravaSheet],["park","Park",parkSheet],["vip","Safarlar",vipSheet],["serv","Servis ishi",workSheet]];
   for(const[k,n,fn]of apps){const b=document.createElement("button");b.type="button";
     b.innerHTML='<i style="background:'+ICON[k][0]+'"><svg viewBox="0 0 24 24">'+ICON[k][1]+'</svg></i><span>'+n+'</span>';b.onclick=()=>{box.hidden=true;fn()};grid.append(b)}
 }
@@ -3233,6 +3234,160 @@ function seasonSheet(){
 $("appBtn").onclick=openPhone;
 $("pClose").onclick=()=>$("phone").hidden=true;
 $("phone").addEventListener("pointerdown",e=>{if(e.target===$("phone"))$("phone").hidden=true});
+
+/* ===== 14: Mashina bozori va savdolashish (M5) ===== */
+const MKT={
+  base:{kobalt:400000,matiz:150000},year:{kobalt:2021,matiz:2012},demand:{kobalt:1,matiz:.9},nowYear:2026,
+  chars:[{n:"Yumshoq",ask:.92,max:1.04,pat:4,step:.025},{n:"Pishiq",ask:.82,max:.97,pat:3,step:.02},{n:"Ziqna",ask:.74,max:.92,pat:2,step:.015}],
+  names:["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],
+  buyers:3,listings:3,mark:[1.12,1.3],reserve:[.85,.97],cache:{},busy:false
+};
+const mkDay=()=>Math.floor(Date.now()/864e5);
+const mkRound=v=>Math.max(1000,Math.round(v/1000)*1000);
+function mkRng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function carCond(id){const g=gar.cars[id];if(!g)return null;
+  if(!g.cond)g.cond={body:.9,engine:.9,inside:.88,km:id==="matiz"?48000:9000,crash:0,fixes:0,year:MKT.year[id]||2018};return g.cond}
+/* taxminiy qiymat: yoshi, probeg, kuzov, dvigatel, salon, shikast tarixi va talab */
+function carValue(id,c){
+  const base=MKT.base[id]||Math.max(100000,(CARS.find(x=>x.id===id)||{price:100000}).price*3);
+  const age=Math.max(0,MKT.nowYear-c.year),ageF=Math.max(.35,1-.045*age),kmF=Math.max(.5,1-c.km/400000);
+  const condF=.5+.5*(c.body*.35+c.engine*.4+c.inside*.25),crashF=1-.06*Math.min(c.crash,4);
+  const wob=.95+(mkRng(mkDay()*31+id.length*7+id.charCodeAt(0))())*.1;
+  return mkRound(base*ageF*kmF*condF*crashF*(MKT.demand[id]||1)*wob);
+}
+const pct=v=>Math.round(v*100)+"%";
+const condText=c=>c.year+" · "+Math.round(c.km).toLocaleString("ru-RU")+" km · kuzov "+pct(c.body)+" · dvigatel "+pct(c.engine)+" · salon "+pct(c.inside)+" · shikast/ta’mir "+c.crash+"/"+c.fixes;
+function condLines(c){return[["Yili",c.year],["Probeg",Math.round(c.km).toLocaleString("ru-RU")+" km"],["Kuzov va bo‘yoq",pct(c.body)],["Dvigatel",pct(c.engine)],["Salon",pct(c.inside)],["Shikast / ta’mir",c.crash+" / "+c.fixes]]}
+function tradeLog(t,id,price,who,est){gar.trades=gar.trades||[];gar.trades.push({t,id,price,who,est,day:mkDay()});if(gar.trades.length>60)gar.trades.shift()}
+/* savdo yakuni: ikki tomon rozi bo‘lganda. Pul Economy orqali, egalik atomik; ikki marta sotish bloklanadi */
+function finishSale(id,price,who){
+  if(MKT.busy)return false;MKT.busy=true;
+  try{
+    if(!gar.cars[id]||Object.keys(gar.cars).length<2||!(price>0))return false;
+    const backup=gar.cars[id],est=carValue(id,carCond(id)),was=gar.car;
+    delete gar.cars[id];if(gar.car===id)gar.car=Object.keys(gar.cars)[0];
+    if(!ecoIn(price,"car_sale")){gar.cars[id]=backup;gar.car=was;return false}
+    tradeLog("sold",id,price,who,est);stats.sold=(stats.sold||0)+1;saveGar();saveWallet();MKT.cache={};
+    EventBus.emit("trade","sold",id,price);return true;
+  }finally{MKT.busy=false}
+}
+function finishBuy(L,price){
+  if(MKT.busy)return false;MKT.busy=true;
+  try{
+    if(L.gone||gar.cars[L.id]||!(price>0)||wallet.money<price)return false;
+    if(!ecoOut(price,"car_buy"))return false;
+    gar.cars[L.id]={paint:0,paints:[0],engine:0,cond:{...L.cond}};L.gone=true;
+    tradeLog("bought",L.id,price,L.seller,carValue(L.id,L.cond));saveGar();saveWallet();
+    EventBus.emit("trade","bought",L.id,price);return true;
+  }finally{MKT.busy=false}
+}
+function marketHead(s,sub){s.append(el("p",sub||("Hamyonda: "+som(wallet.money)),"note"))}
+function marketSheet(msg){
+  const s=sheet("Mashina bozori"),list=el("div",null,"list");s.append(list);
+  marketHead(s,msg);
+  btn(list,"Mashinamni sotish",sellPick,"buy");
+  btn(list,"Mashina sotib olish",buyList);
+  btn(list,"Savdo tarixi",tradeHistory);
+  list.append(el("p","Narxlar yoshi, probegi, kuzov, dvigatel va salon holatiga qarab hisoblanadi. Savdoda pul faqat ikki tomon rozi bo‘lganda o‘tadi.","note"));
+}
+function tradeHistory(){
+  const s=sheet("Savdo tarixi"),list=el("div",null,"list");s.append(list);
+  const T=(gar.trades||[]).slice().reverse();
+  if(!T.length)list.append(el("p","Hali savdo bo‘lmagan","note"));
+  for(const t of T){const n=(CARS.find(c=>c.id===t.id)||{n:t.id}).n,b=el("div",null,"card2");
+    b.append(el("span",(t.t==="sold"?"Sotildi: ":"Sotib olindi: ")+n+" · "+t.who),el("b",som(t.price)));list.append(b)}
+  btn(list,"Orqaga",()=>marketSheet());
+}
+/* ---- sotish ---- */
+function sellPick(){
+  const s=sheet("Mashinamni sotish"),list=el("div",null,"list");s.append(list);marketHead(s);
+  const ids=Object.keys(gar.cars);
+  if(ids.length<2)list.append(el("p","Sizda bitta mashina bor. Uni sotib bo‘lmaydi, avval yana bittasini sotib oling","note"));
+  for(const id of ids){const c=carCond(id),n=(CARS.find(x=>x.id===id)||{n:id}).n;
+    const b=btn(list,n+" · taxminan "+som(carValue(id,c)),()=>sellBuyers(id));if(ids.length<2)b.disabled=true}
+  btn(list,"Orqaga",()=>marketSheet());
+}
+function genBuyers(id){
+  const key=mkDay()+":"+id,have=MKT.cache[key];if(have)return have;
+  const r=mkRng(mkDay()*977+id.charCodeAt(0)*13+id.length),est=carValue(id,carCond(id)),out=[];
+  for(let i=0;i<MKT.buyers;i++){const ch=MKT.chars[Math.floor(r()*MKT.chars.length)],nm=MKT.names[Math.floor(r()*MKT.names.length)];
+    const budget=mkRound(est*(.85+r()*.35)),max=mkRound(Math.min(budget,est*ch.max));
+    out.push({name:nm,ch,budget,max,offer:Math.min(max,mkRound(est*ch.ask)),pat:ch.pat,left:false,said:"Ko‘rib chiqdim. "+som(Math.min(max,mkRound(est*ch.ask)))+" beraman"})}
+  return MKT.cache[key]=out;
+}
+function sellBuyers(id){
+  const s=sheet("Xaridorlar"),list=el("div",null,"list");s.append(list);marketHead(s);
+  const c=carCond(id);list.append(el("p",condText(c),"note"));
+  list.append(el("p","Taxminiy qiymat: "+som(carValue(id,c)),"note"));
+  for(const b of genBuyers(id))btn(list,b.name+" · "+b.ch.n+(b.left?" · ketdi":""),()=>sellTalk(id,b)).disabled=b.left;
+  btn(list,"Orqaga",sellPick);
+}
+function sellTalk(id,b,line){
+  if(!gar.cars[id]){marketSheet("Bu mashina endi sizda yo‘q");return}
+  const s=sheet("Savdo: "+b.name),list=el("div",null,"list"),est=carValue(id,carCond(id));s.append(list);marketHead(s);
+  list.append(el("p",b.name+": «"+(line||b.said)+"»","note"));
+  const done=p=>{if(finishSale(id,p,b.name)){const left=Object.keys(gar.cars).length;toast("Sotildi: "+som(p),3.5);[523,784,1047].forEach((f,k)=>tone(f,.2,"triangle",.16,k*.1));marketSheet("Sotildi: "+som(p)+" · mashinalar: "+left)}else sellTalk(id,b,"Savdo bajarilmadi")};
+  const leave=t=>{b.left=true;sellBuyers(id);toast(b.name+": «"+t+"»",3)};
+  btn(list,"Qabul qilaman · "+som(b.offer),()=>done(b.offer),"buy");
+  btn(list,"Yana qo‘shing",()=>{
+    if(b.pat<=0){leave("Vaqtim yo‘q, xayr");return}
+    b.pat--;
+    if(b.offer>=b.max){if(b.pat<=0)leave("Bundan yuqoriga bermayman, xayr");else sellTalk(id,b,"Bundan yuqoriga bermayman");return}
+    b.offer=Math.min(b.max,b.offer+mkRound(est*b.ch.step));sellTalk(id,b,"Mayli, "+som(b.offer)+" ga ko‘taraman");
+  });
+  for(const k of[1.15,1.05]){const p=mkRound(est*k);if(p<=b.offer)continue;
+    btn(list,"Qarshi narx · "+som(p),()=>{
+      if(p<=b.max){b.offer=p;done(p);return}
+      if(b.pat<=0){leave("Kelishmadik, xayr");return}
+      b.pat--;b.offer=Math.min(b.max,Math.max(b.offer,mkRound((b.offer+b.max)/2)));
+      sellTalk(id,b,"Oxirgi narx qancha? Eng ko‘pi bilan "+som(b.offer)+" beraman");
+    })}
+  btn(list,"Rad etaman",()=>{b.left=true;sellBuyers(id)});
+}
+/* ---- sotib olish ---- */
+function genListings(){
+  const key=mkDay()+":list",have=MKT.cache[key];if(have)return have;
+  const ids=CARS.map(c=>c.id),r=mkRng(mkDay()*131),out=[];
+  for(let i=0;i<MKT.listings;i++){const id=ids[Math.floor(r()*ids.length)],ch=MKT.chars[Math.floor(r()*MKT.chars.length)];
+    const yr=(MKT.year[id]||2018)-Math.floor(r()*4)+Math.floor(r()*2),km=Math.round((MKT.nowYear-yr)*(7000+r()*13000)),
+      c={body:.55+r()*.4,engine:.55+r()*.4,inside:.5+r()*.45,km,crash:Math.floor(r()*r()*4),fixes:Math.floor(r()*3),year:yr};
+    const v=carValue(id,c);
+    out.push({id,cond:c,seller:MKT.names[Math.floor(r()*MKT.names.length)],ch,ask:mkRound(v*(MKT.mark[0]+r()*(MKT.mark[1]-MKT.mark[0]))),
+      reserve:mkRound(v*(MKT.reserve[0]+r()*(MKT.reserve[1]-MKT.reserve[0]))),pat:ch.pat+1,gone:false,left:false,est:v})}
+  return MKT.cache[key]=out;
+}
+function buyList(){
+  const s=sheet("Sotib olish"),list=el("div",null,"list");s.append(list);marketHead(s);
+  let any=false;
+  for(const L of genListings()){const n=(CARS.find(c=>c.id===L.id)||{n:L.id}).n,owned=!!gar.cars[L.id];
+    const b=btn(list,n+" · "+L.cond.year+" · "+Math.round(L.cond.km/1000)+" ming km · "+som(L.ask)+(owned?" · sizda bor":L.gone?" · sotib olingan":L.left?" · ketdi":""),()=>buyTalk(L));
+    if(owned||L.gone||L.left)b.disabled=true;else any=true}
+  if(!any)list.append(el("p","Bugun yangi e’lon yo‘q yoki sizda hamma modellar bor. Ertaga yana qarang","note"));
+  btn(list,"Orqaga",()=>marketSheet());
+}
+function buyTalk(L,line){
+  const s=sheet("Savdo: "+L.seller),list=el("div",null,"list"),n=(CARS.find(c=>c.id===L.id)||{n:L.id}).n;s.append(list);marketHead(s);
+  list.append(el("p",n+": "+condText(L.cond),"note"));
+  list.append(el("p","Taxminiy bozor narxi: "+som(L.est),"note"));
+  list.append(el("p",L.seller+": «"+(line||("Mashina yaxshi holatda. Narxi "+som(L.ask)))+"»","note"));
+  const done=p=>{if(wallet.money<p){toast("Pul yetmaydi",3);buyTalk(L,"Pulingiz yetmaydi");return}
+    if(finishBuy(L,p)){toast("Sotib olindi: "+n,3.5);[523,784,1047].forEach((f,k)=>tone(f,.2,"triangle",.16,k*.1));marketSheet(n+" sotib olindi. Garajdan tanlang")}else buyTalk(L,"Savdo bajarilmadi")};
+  const leave=t=>{L.left=true;buyList();toast(L.seller+": «"+t+"»",3)};
+  btn(list,"Sotib olaman · "+som(L.ask),()=>done(L.ask),"buy");
+  btn(list,"Oxirgi narx qancha?",()=>{
+    if(L.pat<=0){leave("Bundan pastga bermayman, xayr");return}
+    L.pat--;if(L.ask<=L.reserve){if(L.pat<=0)leave("Bundan pastga bermayman");else buyTalk(L,"Bundan pastga bermayman");return}
+    L.ask=Math.max(L.reserve,L.ask-mkRound(L.est*L.ch.step*2));buyTalk(L,"Oxirgi narx "+som(L.ask));
+  });
+  for(const k of[.95,.9,.85]){const p=mkRound(L.ask*k);
+    btn(list,"Taklif · "+som(p),()=>{
+      if(p>=L.reserve){L.ask=p;done(p);return}
+      if(L.pat<=0){leave("Kelishmadik, xayr");return}
+      L.pat--;L.ask=Math.max(L.reserve,mkRound((L.ask+p)/2));buyTalk(L,"Yana qo‘shing. Oxirgi narx "+som(L.ask));
+    })}
+  btn(list,"Ketaman",()=>buyList());
+}
+const MK={MKT,carValue,carCond,finishSale,finishBuy,genBuyers,genListings,marketSheet,sellPick,sellBuyers,sellTalk,buyList,buyTalk,tradeHistory};
 
 /* ---- streets ---- */
 Object.assign(ROAD_NS,{"-12":"Forobiy ko‘chasi","-7":"Sagban ko‘chasi","-3":"Labzak ko‘chasi","2":"Mirobod ko‘chasi","3":"Parkent ko‘chasi","5":"Mirzo Ulug‘bek shoh ko‘chasi"});
@@ -3507,7 +3662,7 @@ function flatTick(dt){
 let prevLog=tlog.length;
 function statsTick(dt){
   if(!LEVELS[lv].town)return;
-  stats.km+=Math.abs(u)*dt/1000;
+  stats.km+=Math.abs(u)*dt/1000;{const cc=gar.cars[gar.car];if(cc&&cc.cond)cc.cond.km+=Math.abs(u)*dt/1000}
   if(tlog.length>prevLog){for(const m of tlog.slice(prevLog))if(/qizil|piyoda|qarama|tezlik|chiziq|belgi|urildi/i.test(m)){stats.viol++;daily.viol=(daily.viol||0)+1}prevLog=tlog.length}
   else if(tlog.length<prevLog)prevLog=tlog.length;
   if(!stats._t||(stats._t-=dt)<=0){stats._t=3;saveStats();achTick()}
