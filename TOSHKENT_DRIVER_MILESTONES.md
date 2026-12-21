@@ -11,11 +11,11 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [x] Birinchi vertikal bo'lak rejasini tasdiqlatish
 
 ## M1 — Asosiy o'yin skeleti
-- [ ] Autoload'lar: EventBus, GameClock, SaveSystem, Economy, Settings (SaveSystem va Economy tayyor; qolgani yo'q)
+- [ ] Autoload'lar: EventBus, GameClock, SaveSystem, Economy, Settings (SaveSystem va Economy tayyor; EventBus tayyor; GameClock va Settings alohida modul emas)
 - [ ] O'yinchi personaji va mobil boshqaruv
 - [ ] Kamera va asosiy HUD
 - [x] Saqlash/yuklash (versiya, zaxira nusxa; 2026-12-20, brauzerda sinalgan)
-- [ ] Debug overlay
+- [x] Debug overlay (FPS, chizish, uchburchak, xotira, transport; Sozlamalar > Tezlik ko‘rsatkichi; 2026-12-21, brauzerda sinalgan)
 
 ## M2 — Birinchi kichik shahar hududi
 - [ ] Bitta kichik, optimallashtirilgan shahar hududi

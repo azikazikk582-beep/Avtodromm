@@ -362,6 +362,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 const $=id=>document.getElementById(id);
 /* ====== core/save: SaveSystem – versiya, zaxira nusxa, buzilgan saqlashni tiklash ====== */
 const SAVE_VERSION=1;
+/* EventBus: tizimlar bir-birining ichki o‘zgaruvchilariga tegmasdan voqea orqali gaplashadi */
+const EventBus=(()=>{const h=new Map();return{
+  on(e,f){(h.get(e)||h.set(e,[]).get(e)).push(f);return()=>EventBus.off(e,f)},
+  off(e,f){const a=h.get(e);if(a)h.set(e,a.filter(x=>x!==f))},
+  emit(e,...a){for(const f of h.get(e)||[]){try{f(...a)}catch(x){console.error("EventBus",e,x)}}}}})();
+const DBG={dc:0,tri:0,ldc:0,ltri:0};
+let dbgEl=null;
 const Store={
   restored:[],failed:0,
   raw(k){try{return localStorage.getItem(k)}catch(e){return null}},
@@ -1155,7 +1162,7 @@ function paint(mesh,m,shine=0){
   gl.uniform1f(loc.shine,shine);
   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);
   gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(loc.c,4,gl.FLOAT,false,40,24);
-  gl.uniformMatrix4fv(loc.m,false,m);gl.drawArrays(gl.TRIANGLES,0,mesh.n);
+  gl.uniformMatrix4fv(loc.m,false,m);gl.drawArrays(gl.TRIANGLES,0,mesh.n);DBG.dc++;DBG.tri+=mesh.n/3;
 }
 function carMatrix(c){
   const fx=Math.cos(c.a),fy=Math.sin(c.a),h0=hgt(c.y),h1=hgt(c.y+fy*WB),pitch=Math.atan2(h1-h0,WB);
@@ -3547,6 +3554,7 @@ function settingsSheet(){
   const row=(name,opts,cur,fn)=>{const b=el("div",null,"card2");list.append(b);b.append(el("b",name));const r=el("div",null,"pair");b.append(r);opts.forEach((o,i)=>btn(r,o+(cur===i?" ✓":""),()=>{fn(i);saveSet();settingsSheet()}))};
   row("Politsiya",["O‘chiq","Oddiy (85 km/s)","Qattiq (65 km/s)"],setg.cop,i=>setg.cop=i);
   row("Kun va tun",["Qo‘lda","Avtomatik"],setg.clock?1:0,i=>setg.clock=i);
+  row("Tezlik ko‘rsatkichi (FPS)",["Yo‘q","Bor"],setg.dbg?1:0,i=>{setg.dbg=i;dbgUpdate();EventBus.emit("setting","dbg",i)});
   row("Navigator ovozi",["Yo‘q","Bor"],setg.navv===0?0:1,i=>setg.navv=i);
   row("Kobalt: batafsil model",["Yengil (tez)","To‘liq (Soddalashtirmaslik)"],setg.full?1:0,i=>{setg.full=i;meshes.player=null;if(gl)initMeshes()});
   row("Ob-havo",["Qo‘lda","Avtomatik"],setg.weather?1:0,i=>setg.weather=i);
@@ -4317,7 +4325,18 @@ function stage5Tick(dt){evtick_(dt);stage6Tick(dt)}
 const evtick_=dt=>{evTick();dailyTick(dt);copTick(dt);raceTick(dt)};
 home();splash();
 let last=performance.now(),acc=0;
-function qLabel(){const b=$("qBtn");if(b)b.textContent="Grafika: "+QN[qMode]+" · "+Math.round(fps)+" FPS"}
+function qLabel(){const b=$("qBtn");if(b)b.textContent="Grafika: "+QN[qMode]+" · "+Math.round(fps)+" FPS";dbgUpdate()}
+/* Tezlik ko‘rsatkichi (debug overlay): FPS, chizish chaqiruvlari, uchburchaklar, xotira, transport */
+function dbgUpdate(){
+  let on=0;try{on=setg.dbg}catch(e){}
+  if(!on){if(dbgEl)dbgEl.hidden=true;return}
+  if(!dbgEl){dbgEl=document.createElement("div");dbgEl.id="dbg";
+    dbgEl.style.cssText="position:absolute;z-index:50;left:6px;bottom:6px;padding:5px 8px;border-radius:8px;background:#000a;color:#9fe8a4;font:11px/1.35 monospace;pointer-events:none;white-space:pre";
+    $("app").append(dbgEl)}
+  dbgEl.hidden=false;
+  let mem="";try{if(performance.memory)mem="\nXotira "+Math.round(performance.memory.usedJSHeapSize/1048576)+" MB"}catch(e){}
+  let tr=0;try{tr=traffic.length}catch(e){}
+  dbgEl.textContent="FPS "+Math.round(fps)+" · "+QN[qMode]+"\nChizish "+DBG.ldc+" · Uchburchak "+Math.round(DBG.ltri/1000)+"k"+mem+"\nTransport "+tr+" · Soat "+(typeof gmin==="number"?Math.floor(gmin/60)+":"+String(Math.floor(gmin%60)).padStart(2,"0"):"-")}
 function meter(ms){
   fpsN++;fpsT+=ms;
   if(fpsT<1500)return;
@@ -4332,7 +4351,7 @@ let shown=0;
   now=now||last;
   if(now-shown<14&&now!==last)return; /* 90/120 Hz screens: 60 frames are enough */
   const ms=Math.min(250,now-shown);shown=now;
-  const dt=Math.min(.1,(now-last)/1000);acc+=dt;last=now;frameN++;
+  const dt=Math.min(.1,(now-last)/1000);acc+=dt;last=now;frameN++;DBG.ldc=DBG.dc;DBG.ltri=DBG.tri;DBG.dc=0;DBG.tri=0;
   while(acc>=1/60){step(1/60);acc-=1/60}
   if(frameN%2===0){hud();extraTick(dt*2)}
   if(frameN%6===0)townHud();
