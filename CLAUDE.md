@@ -280,30 +280,11 @@ Foydalanuvchi qilishi kerak bo'lgan narsa (aniq buyruqlar): ...
 Yangilangan: 2026-12-20. Ushbu repo (Avtodromm) uchun.
 
 - Dvigatel: Godot emas. Bitta `index.html` (o'z WebGL renderi) + Android WebView qobig'i. Foydalanuvchi qarori bilan (2026-12-20) Godot loyihasi to'xtatilgan, ushbu prompt qoidalari shu HTML o'yinga moslab qo'llanadi.
-- Versiya: 9.23 (shaharga 320 ta bino: yo‘l bo‘yida uylar, ko‘p qavatli va do‘konlar; M7: NPC yo‘lovchilar bekatda kutadi va avtobusga chiqadi; avtobusga chiqish, chipta, telefonda "Avtobus"). APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
+- Versiya: 9.24 (sayqal: avtobus belgisi, uy tomlari va do‘kon peshtaxtalari, narx/tariflar data/game.json ga ko‘chirildi; shaharga 320 bino; M7 avtobuslar; M5 bozor). APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
 - Oxirgi bajarilgan ish: M0 audit; M1 (Economy, Saqlash, EventBus, debug overlay); M5 (mashina bozori: holat baholash, NPC xaridor/sotuvchi, savdolashish, tarix; 15 test).
 - ISHLAYDI (sinalgan, headless Chrome, telefonda emas): ochilish, profil, bosh menyu, Shahar va taksi, avtomatda haydash (0-64 km/soat), joy mukofoti; `Economy.request` (13 ta test), eski saqlashni ko'chirish, buzilgan saqlashni `.bak` dan tiklash.
 - SINALMAGAN: telefon FPS, taksi buyurtma sikli, imtihon, garaj, biznes, poyga, piyoda rejimi.
 - Pul: faqat `Economy.request(tx)` (`ecoIn`/`ecoOut`). `wallet.money` ga to'g'ridan yozish ham Economy orqali o'tadi va 0 dan pastga tushmaydi. Jurnal: `td-ledger` (200 ta yozuv).
 - Saqlash: `Store.read/write`, `td-save-version` = 1, har kalit uchun `.bak` nusxa.
-- Ma'lum kamchiliklar: hammasi bitta faylda (4 400 qator); narxlar kod ichida, `data/` yo'q; EventBus, GameClock, Settings alohida modul emas; debug overlay yo'q; model va xarita manbalari fayli yo'q; tunda shahar bo'sh ko'rinadi; shrift internetdan olinadi.
-- Ochiq savol: "Kirish" tugmasi birinchi bosishda javob bermagan holat (sinovda bir marta), telefonda tekshirilmagan.
-
----
-
-# CLAUDE CODE SESSIYA PROMPTI
-
-Har yangi vazifada quyidagilarga amal qil:
-
-1. Avval ushbu `CLAUDE.md`ni o'qi.
-2. Loyiha fayllariga kirish mavjudligini tekshir.
-3. `project.godot`, Godot versiyasi, `git status`, `git log -5` va tegishli fayllarni ko'r.
-4. Foydalanuvchi so'ramagan funksiyalarni o'zgartirma.
-5. Ishni boshlashdan oldin qisqa reja va o'zgaradigan fayllarni ayt.
-6. Bitta kichik vazifani bajar.
-7. Mavjud testlarni va yangi testlarni ishga tushir.
-8. Imkon bo'lsa Godot editor/import va Android build bilan tekshir.
-9. Natijani hisobot formatida yoz.
-10. `CLAUDE.md`dagi Joriy holat va milestone hujjatini yangila.
-
-**Birinchi sessiya uchun:** hech qanday kodni o'zgartirma. To'liq audit qil, mavjud tizimlar va xatolarni aniqlagin, keyin birinchi milestone rejasini taqdim et va foydalanuvchi tasdig'ini kut.
+- Ma'lum kamchiliklar: hammasi bitta faylda (~5 000 qator); narxlar: bozor, avtobus va binolar `data/game.json` da (o'yinga `tools/inline_data.py` joylaydi), taksi/yoqilg'i/do'kon narxlari hali kodda; GameClock va Settings alohida modul emas; debug overlay bor (Sozlamalar → FPS); model va xarita manbalari fayli yo'q; tunda binolar oynasi yonmaydi; shrift internetdan olinadi; telefonda hech narsa sinalmagan.
+- Testlar: `tests/headless/` (Economy, bozor, avtobus, yo'lovchilar; kompyuterda o'tadi).

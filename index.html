@@ -367,6 +367,8 @@ const EventBus=(()=>{const h=new Map();return{
   on(e,f){(h.get(e)||h.set(e,[]).get(e)).push(f);return()=>EventBus.off(e,f)},
   off(e,f){const a=h.get(e);if(a)h.set(e,a.filter(x=>x!==f))},
   emit(e,...a){for(const f of h.get(e)||[]){try{f(...a)}catch(x){console.error("EventBus",e,x)}}}}})();
+/* narx, tarif va balanslar: data/game.json dan (tools/inline_data.py shu yerga joylaydi) */
+const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":400000,"matiz":150000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":1500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}}}/*END*/;
 const DBG={dc:0,tri:0,ldc:0,ltri:0};
 let dbgEl=null;
 const Store={
@@ -3239,12 +3241,7 @@ $("pClose").onclick=()=>$("phone").hidden=true;
 $("phone").addEventListener("pointerdown",e=>{if(e.target===$("phone"))$("phone").hidden=true});
 
 /* ===== 14: Mashina bozori va savdolashish (M5) ===== */
-const MKT={
-  base:{kobalt:400000,matiz:150000},year:{kobalt:2021,matiz:2012},demand:{kobalt:1,matiz:.9},nowYear:2026,
-  chars:[{n:"Yumshoq",ask:.92,max:1.04,pat:4,step:.025},{n:"Pishiq",ask:.82,max:.97,pat:3,step:.02},{n:"Ziqna",ask:.74,max:.92,pat:2,step:.015}],
-  names:["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],
-  buyers:3,listings:3,mark:[1.12,1.3],reserve:[.85,.97],cache:{},busy:false
-};
+const MKT=Object.assign({cache:{},busy:false},GAME_DATA.market);
 const mkDay=()=>Math.floor(Date.now()/864e5);
 const mkRound=v=>Math.max(1000,Math.round(v/1000)*1000);
 function mkRng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -3948,12 +3945,7 @@ const RL={cls:{p:[14,"#454952",-.025],P:[7,"#454952",-.03],s:[11,"#4a4e56",-.04]
   cells:new Map(),named:[],streets:[],paths:null,last:"",seen:{},t:0,ready:false};
 
 /* ---- infill buildings: fills empty road frontage with houses, blocks and shops (seeded, deterministic) ---- */
-const INFILL={on:true,max:520,seed:20261223,
-  kinds:{
-    big:[["apartments",.55,30,48,12,14,15,28],["commercial",.2,18,30,12,16,8,15],["yes",.25,14,24,12,14,9,16]],
-    mid:[["apartments",.3,24,40,12,13,12,26],["yes",.45,12,20,10,14,6,10],["commercial",.25,10,18,9,12,5,8]],
-    small:[["house",.85,10,15,11,16,4,6.5],["yes",.15,8,12,9,12,5,8]]},
-  cls:{p:"big",P:"mid",s:"big",S:"mid",t:"mid",r:"mid",l:"mid",b:"mid",v:"small"}};
+const INFILL=Object.assign({count:0},GAME_DATA.infill);
 function infillBuildings(){
   if(!INFILL.on)return;
   let sd=INFILL.seed;const rnd=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
@@ -3997,7 +3989,7 @@ function infillBuildings(){
         for(let dxx=-1;dxx<=1&&ok;dxx++)for(let dyy=-1;dyy<=1&&ok;dyy++){const a=pg.get(key(mx+dxx*cell,my+dyy*cell));if(a)for(const q of a)if(Math.hypot(q[0]-mx,q[1]-my)<(q[2]+rr)*.8+2){ok=false;break}}}
       if(ok){const h=kd[6]+rnd()*(kd[7]-kd[6]),ph=Math.round(h*(kd[0]==="house"?1:1));
         const poly=[];for(const q of P)poly.push(Math.round(q[0]*10),Math.round(q[1]*10));
-        REAL.bld.push([Math.round(h*10),poly,"",kd[0]]);placed.push(1);
+        REAL.bld.push([Math.round(h*10),poly,"",kd[0],1]);placed.push(1);
         let a=pg.get(key(mx,my));if(!a)pg.set(key(mx,my),a=[]);a.push([mx,my,Math.hypot(w,d)/2]);
         pos+=w+gap}else pos+=sg.grp==="small"?6:10;
     }
@@ -4075,11 +4067,14 @@ function realMesh(o){
         const glass=kind==="hotel"||kind==="commercial"||kind==="office"||kind==="retail",u0=l*.08,u1=l*.92,wc=rgb(glass?"#6a8fb0":"#35506a"),fc=rgb("#f0ede4"),
           q=(a,b,y0,y1,c)=>poly(o,[[A[0]+dx*a+nx*.05,y0,A[1]+dy*a+ny*.05],[A[0]+dx*b+nx*.05,y0,A[1]+dy*b+ny*.05],[A[0]+dx*b+nx*.05,y1,A[1]+dy*b+ny*.05],[A[0]+dx*a+nx*.05,y1,A[1]+dy*a+ny*.05]],c,[cx,y0,cy]);
         if(bi%3!==1)q(u0,u1,.3,2.7,rgb("#26323e"));
+        if(b[4]&&kind==="commercial"&&i===0&&l>=8){const sc=["#d23b3b","#2b6fd1","#1f9d57","#e0a21b","#8b4fc9","#e0722b"][bi%6];q(u0,u1,2.8,3.7,rgb(sc,2.2));q(u0+.4,u1-.4,3.7,4.0,rgb("#f0ede4"))}
         const nw=Math.floor((l-1.4)/5.6),f0=bi%3!==1?1:0;
         for(let f=f0;f<fl;f++){const y0=f*3.2+1.1;if(y0+1.5>h)break;
           if(glass){q(u0,u1,y0,y0+1.7,wc)}
           else for(let w=0;w<nw;w++){const c0=(l-(nw-1)*5.6)/2+w*5.6;q(c0-1.2,c0+1.2,y0,y0+1.7,wc)}}}}
-    for(const t of earcut(P))poly(o,t.map(q=>[q[0],h,q[1]]),roof);
+    if(b[4]&&kind==="house"&&n===4){const rc=rgb(["#a5543f","#8c4a3a","#6f7d86"][bi%3]);
+      P.forEach((A,i)=>{const B=P[(i+1)%4];poly(o,[[A[0],h,A[1]],[B[0],h,B[1]],[cx,h+1.9,cy]],rc,[cx,h-1,cy])})}
+    else for(const t of earcut(P))poly(o,t.map(q=>[q[0],h,q[1]]),roof);
     if(n<=12&&h>7){const bx=cx+(bi%5-2)*1.2,by=cy+(bi%3-1)*1.2;cube(o,bx-1.2,h,by-1,bx+1.2,h+1.3,by+1,rgb('#8f8b84'))}
   });
   /* trees along the main avenues */
@@ -4533,9 +4528,7 @@ function rtSolid(x,y){
 }
 
 /* ===== 15: Shahar avtobuslari (M7): yo‘nalish, bekat, harakat ===== */
-const BUS={cap:30,maxWait:4,spawnEvery:18,boardEvery:.7,speed:8.5,dwell:9,gap:200,per:3,len:11,fare:1500,
-  lines:[{no:"7",col:"#1f6fd0",ang:0},{no:"12",col:"#d0561f",ang:2.2},{no:"25",col:"#1f9d63",ang:4.2}],
-  ready:false,L:[]};
+const BUS=Object.assign({ready:false,L:[]},GAME_DATA.bus);
 function busPath(s0,g0){
   const N=RT.nx.length,dist=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),heap=[[0,s0]];dist[s0]=0;
   const gx=RT.nx[g0],gy=RT.ny[g0],h=n=>Math.hypot(RT.nx[n]-gx,RT.ny[n]-gy)*.8;
@@ -4598,13 +4591,21 @@ function busMesh(L){
   cube(t,-5.5,0,-1.25,5.5,.4,1.25,rgb("#3a4048"));
   L.mesh=t;L.door=[];cube(L.door,2.1,.5,1.3,3.5,2.45,1.34,rgb("#9fe8a4",2.4));
 }
+function busSign(t,cx,cz,text,color){
+  const s=.24,w=text.length*4*s,hy=3.1,top=hy+5*s+.5,white=rgb("#ffffff",3);
+  cube(t,cx-.07,0,cz-.07,cx+.07,hy,cz+.07,rgb("#7c8591"));
+  cube(t,cx-.07,hy,cz-w/2-.25,cx+.07,top,cz+w/2+.25,rgb(color,2.6));
+  for(const f of[-1,1])[...text].forEach((ch,k)=>{const g=GLYPH[ch];if(!g)return;for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r*3+c]==="1"){
+    const u=-w/2+(k*4+c)*s,pz=cz-f*u-f*s*.5,y=top-.25-r*s,px=cx+f*.08;
+    poly(t,[[px,y,pz-s/2],[px,y,pz+s/2],[px,y-s,pz+s/2],[px,y-s,pz-s/2]],white,[cx,y,cz])}});
+}
 function busStopsMesh(o){
   const seen=new Set();
   for(const L of BUS.L)for(const s of L.stops){const key=Math.round(s.x/6)+","+Math.round(s.y/6);if(seen.has(key))continue;seen.add(key);
     const t=[];poly(t,[[-2.2,.012,-1.2],[2.2,.012,-1.2],[2.2,.012,1.3],[-2.2,.012,1.3]],rgb("#8b9097"));
     for(const x of[-1.5,1.5])cube(t,x-.06,0,.45,x+.06,2.5,.55,rgb("#59616d"));
     cube(t,-1.7,2.5,-.2,1.7,2.65,.75,rgb("#3c4a5c"));cube(t,-1.5,.5,.55,1.5,2.4,.6,rgb("#9cc3d8"));cube(t,-1.3,.42,.1,1.3,.55,.42,rgb("#6d5148"));
-    sign(t,2.4,.2,L.no,L.col);
+    busSign(t,2.6,.2,L.no,L.col);
     rtXf(t,s.x,s.y,s.a,o)}
 }
 const BUS_COLS=["#d94a3d","#3d7bd9","#2e9e5b","#c9a227","#8a5cc7","#e07b39","#5a6772"];

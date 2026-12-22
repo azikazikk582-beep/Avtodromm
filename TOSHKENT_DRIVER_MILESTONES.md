@@ -115,3 +115,9 @@ Har bir milestone uchun:
 
 ## 9.23 — shahar binolari
 - [x] Yo'l bo'yidagi bo'sh joylarga 320 ta bino (uy, ko'p qavatli, do'kon), `infillBuildings()` — doimiy (seed), yo'lga va mavjud binolarga tegmaydi, to'qnashuv `inBld` orqali ishlaydi. Headless sinalgan (37 ming uchburchak, 43 chizish chaqiruvi), telefonda emas. Sozlamalar kodda `INFILL`.
+
+## 9.24 — sayqal
+- [x] Avtobus belgisi yo'lga qarab, raqam o'qiladi
+- [x] Uy tomlari (4 qiyali), do'kon peshtaxtalari
+- [x] `data/game.json`: bozor, avtobus, binolar sozlamalari (`tools/inline_data.py`)
+- [x] `tests/headless/` (Economy 9, bozor 15, avtobus) — o'tdi; telefonda sinalmagan

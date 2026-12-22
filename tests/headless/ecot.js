@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:800,height:420}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(9000);
+const r=await p.evaluate(()=>{const out=[],ok=(n,c)=>out.push((c?'OK  ':'FAIL ')+n);
+ const E=window.T.eco(),w=window.T.w(),m0=w.money;
+ window.T.ecoIn(1000);ok('ecoIn +1000',w.money===m0+1000);
+ const bad=window.T.ecoOut(w.money+1);ok('ortiqcha sarf bloklanadi',!bad&&w.money===m0+1000);
+ window.T.ecoOut(500);ok('ecoOut -500',w.money===m0+500);
+ window.T.ecoIn(-50);ok('manfiy kirim bloklanadi',w.money===m0+500);
+ window.T.ecoOut(0);ok('0 sarf pulni o‘zgartirmaydi',w.money===m0+500);
+ const id="t-"+Math.random(),t={id,type:"income",amount:300,reason:"test"};const m1=w.money;
+ const r1=E.request(t),r2=E.request(t);
+ ok('tx.id: birinchisi bajariladi',r1.ok&&w.money===m1+300);ok('tx.id: ikkinchisi rad (dup), pul o‘zgarmaydi',!r2.ok&&r2.why==="dup"&&w.money===m1+300);
+ w.money=-999;ok('wallet.money 0 dan pastga tushmaydi',w.money>=0);
+ const L=JSON.parse(localStorage.getItem('td-ledger')||'[]');ok('jurnal yozilgan ('+L.length+')',L.length>0&&L.length<=200);
+ return out});
+console.log(r.join('\n'));console.log('page errors:',JSON.stringify(errs));await b.close()})();
