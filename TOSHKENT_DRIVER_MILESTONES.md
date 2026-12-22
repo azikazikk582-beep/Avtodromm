@@ -112,3 +112,6 @@ Har bir milestone uchun:
 - Ishlayotgan funksiyalarni saqla.
 - Test natijalarini aniq yoz.
 - Tugallanmagan ishni tayyor deb ko'rsatma.
+
+## 9.23 — shahar binolari
+- [x] Yo'l bo'yidagi bo'sh joylarga 320 ta bino (uy, ko'p qavatli, do'kon), `infillBuildings()` — doimiy (seed), yo'lga va mavjud binolarga tegmaydi, to'qnashuv `inBld` orqali ishlaydi. Headless sinalgan (37 ming uchburchak, 43 chizish chaqiruvi), telefonda emas. Sozlamalar kodda `INFILL`.

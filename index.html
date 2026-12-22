@@ -3946,8 +3946,66 @@ const REAL={"w":19432,"h":20274,"start":[998.6,968.8,-2.547],"roads":[["p",[1103
 })();
 const RL={cls:{p:[14,"#454952",-.025],P:[7,"#454952",-.03],s:[11,"#4a4e56",-.04],S:[6,"#4a4e56",-.045],t:[9,"#4d5159",-.055],r:[7,"#50545b",-.07],l:[6,"#5a5d63",-.072],b:[7,"#6a4a4a",-.065],v:[4.2,"#5d6066",-.085],f:[1.8,"#aaa395",-.1],d:[4,"#b7b09f",-.11]},
   cells:new Map(),named:[],streets:[],paths:null,last:"",seen:{},t:0,ready:false};
+
+/* ---- infill buildings: fills empty road frontage with houses, blocks and shops (seeded, deterministic) ---- */
+const INFILL={on:true,max:520,seed:20261223,
+  kinds:{
+    big:[["apartments",.55,30,48,12,14,15,28],["commercial",.2,18,30,12,16,8,15],["yes",.25,14,24,12,14,9,16]],
+    mid:[["apartments",.3,24,40,12,13,12,26],["yes",.45,12,20,10,14,6,10],["commercial",.25,10,18,9,12,5,8]],
+    small:[["house",.85,10,15,11,16,4,6.5],["yes",.15,8,12,9,12,5,8]]},
+  cls:{p:"big",P:"mid",s:"big",S:"mid",t:"mid",r:"mid",l:"mid",b:"mid",v:"small"}};
+function infillBuildings(){
+  if(!INFILL.on)return;
+  let sd=INFILL.seed;const rnd=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
+  const cell=30,key=(x,y)=>Math.floor(x/cell)+","+Math.floor(y/cell);
+  const rg=new Map(),bg=new Map(),put=(m,x,y,v)=>{const k=key(x,y);let a=m.get(k);if(!a)m.set(k,a=[]);a.push(v)};
+  /* road segments (all drivable + residential), with half widths */
+  for(const r of REAL.roads){const c=r[0];if(!INFILL.cls[c]&&c!=="f"&&c!=="d")continue;const w=RL.cls[c][0]/2,a=r[1];
+    for(let i=0;i<a.length-2;i+=2){const sg=[a[i]*.1,a[i+1]*.1,a[i+2]*.1,a[i+3]*.1,w],n=Math.ceil(Math.hypot(sg[2]-sg[0],sg[3]-sg[1])/15)+1,ks=new Set();
+      for(let k=0;k<=n;k++){const x=sg[0]+(sg[2]-sg[0])*k/n,y=sg[1]+(sg[3]-sg[1])*k/n;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const kk=key(x+dx*cell,y+dy*cell);if(ks.has(kk))continue;ks.add(kk);let q=rg.get(kk);if(!q)rg.set(kk,q=[]);q.push(sg)}}}}
+  const segD=(px,py,s)=>{const dx=s[2]-s[0],dy=s[3]-s[1],l2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((px-s[0])*dx+(py-s[1])*dy)/l2));return Math.hypot(px-s[0]-dx*t,py-s[1]-dy*t)};
+  const nearRoad=(px,py,m)=>{const a=rg.get(key(px,py));if(!a)return false;for(const s of a)if(segD(px,py,s)<s[4]+m)return true;return false};
+  /* existing buildings */
+  const inPoly=(x,y,p)=>{let c=false;const n=p.length/2;for(let i=0,j=n-1;i<n;j=i++){const xi=p[i*2]*.1,yi=p[i*2+1]*.1,xj=p[j*2]*.1,yj=p[j*2+1]*.1;if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+  for(const b of REAL.bld){const p=b[1];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]*.1);x1=Math.max(x1,p[i]*.1);y0=Math.min(y0,p[i+1]*.1);y1=Math.max(y1,p[i+1]*.1)}
+    const o={p,x0:x0-4,y0:y0-4,x1:x1+4,y1:y1+4};for(let i=Math.floor(o.x0/cell);i<=Math.floor(o.x1/cell);i++)for(let j=Math.floor(o.y0/cell);j<=Math.floor(o.y1/cell);j++){const k=i+","+j;let a=bg.get(k);if(!a)bg.set(k,a=[]);a.push(o)}}
+  const hitOld=(x,y)=>{const a=bg.get(key(x,y));if(!a)return false;for(const o of a)if(x>=o.x0&&x<=o.x1&&y>=o.y0&&y<=o.y1)return true;return false};
+  const pedZ=REAL.ped,inPed=(x,y)=>pedZ.some(p=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]*.1);x1=Math.max(x1,p[i]*.1);y0=Math.min(y0,p[i+1]*.1);y1=Math.max(y1,p[i+1]*.1)}return x>x0-6&&x<x1+6&&y>y0-6&&y<y1+6});
+  const placed=[],pg=new Map(),st=REAL.start;let tries=0;
+  const cand=[];
+  for(const r of REAL.roads){const c=r[0],grp=INFILL.cls[c];if(!grp)continue;const a=r[1],hw=RL.cls[c][0]/2;
+    for(let i=0;i<a.length-2;i+=2){const x0=a[i]*.1,y0=a[i+1]*.1,x1=a[i+2]*.1,y1=a[i+3]*.1,l=Math.hypot(x1-x0,y1-y0);if(l<8)continue;
+      const dx=(x1-x0)/l,dy=(y1-y0)/l;
+      for(const side of[-1,1])cand.push({x0,y0,dx,dy,l,side,hw,grp,c})}}
+  /* shuffle so the cap is spread over the whole city */
+  for(let i=cand.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+  for(const sg of cand){
+    if(placed.length>=INFILL.max)break;
+    const kinds=INFILL.kinds[sg.grp];let t=rnd(),kd=kinds[kinds.length-1];for(const k of kinds){if(t<k[1]){kd=k;break}t-=k[1]}
+    let pos=2+rnd()*8;
+    while(pos<sg.l-2&&placed.length<INFILL.max){
+      const w=kd[2]+rnd()*(kd[3]-kd[2]),d=kd[4]+rnd()*(kd[5]-kd[4]),gap=sg.grp==="small"?3+rnd()*5:5+rnd()*12;
+      if(pos+w>sg.l+4){break}
+      tries++;
+      const back=sg.hw+(sg.grp==="small"?5:6.5)+d/2,mx=sg.x0+sg.dx*(pos+w/2)-sg.dy*back*sg.side,my=sg.y0+sg.dy*(pos+w/2)+sg.dx*back*sg.side;
+      const ux=sg.dx,uy=sg.dy,vx=-sg.dy*sg.side,vy=sg.dx*sg.side,P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[mx+ux*a*w/2+vx*b*d/2,my+uy*a*w/2+vy*b*d/2]);
+      let ok=Math.hypot(mx-st[0],my-st[1])>40&&!inPed(mx,my);
+      if(ok){const S=[[0,0],[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[1,0],[0,1],[-1,0],[0,-.5],[0,.5],[-.5,0],[.5,0]];
+        for(const[a,b]of S){const px=mx+ux*a*w/2+vx*b*d/2,py=my+uy*a*w/2+vy*b*d/2;
+          if(nearRoad(px,py,2.2)||hitOld(px,py)){ok=false;break}}}
+      if(ok){const rr=Math.hypot(w,d)/2,ax=pg.get(key(mx,my));
+        for(let dxx=-1;dxx<=1&&ok;dxx++)for(let dyy=-1;dyy<=1&&ok;dyy++){const a=pg.get(key(mx+dxx*cell,my+dyy*cell));if(a)for(const q of a)if(Math.hypot(q[0]-mx,q[1]-my)<(q[2]+rr)*.8+2){ok=false;break}}}
+      if(ok){const h=kd[6]+rnd()*(kd[7]-kd[6]),ph=Math.round(h*(kd[0]==="house"?1:1));
+        const poly=[];for(const q of P)poly.push(Math.round(q[0]*10),Math.round(q[1]*10));
+        REAL.bld.push([Math.round(h*10),poly,"",kd[0]]);placed.push(1);
+        let a=pg.get(key(mx,my));if(!a)pg.set(key(mx,my),a=[]);a.push([mx,my,Math.hypot(w,d)/2]);
+        pos+=w+gap}else pos+=sg.grp==="small"?6:10;
+    }
+  }
+  INFILL.count=placed.length;
+}
 function realInit(){
-  if(RL.ready)return;RL.ready=true;
+  if(RL.ready)return;RL.ready=true;infillBuildings();
   const cell=30,add=(ax,ay,bx,by)=>{const sg=[ax,ay,bx,by],n=Math.ceil(Math.hypot(bx-ax,by-ay)/(cell/2))+1,ks=new Set();
     for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n,k=Math.floor(x/cell)+","+Math.floor(y/cell);if(ks.has(k))continue;ks.add(k);let a=RL.cells.get(k);if(!a)RL.cells.set(k,a=[]);a.push(sg)}};
   RL.add=add;for(const b of REAL.bld){const p=b[1],n=p.length/2;let cx=0,cy=0;
@@ -4005,7 +4063,7 @@ function realMesh(o){
         poly(o,[[x0+dx*t+px,-.012,y0+dy*t+py],[x0+dx*(t+2.6)+px,-.012,y0+dy*(t+2.6)+py],[x0+dx*(t+2.6)-px,-.012,y0+dy*(t+2.6)-py],[x0+dx*t-px,-.012,y0+dy*t-py]],rgb("#e9ecef"))}}}
   /* buildings */
   const tones=["#d9cbb2","#cdbfa5","#c9b79c","#d8d2c4","#bfb4a2","#e0d6c0","#b9a58a","#c8c2b6"],
-    grand={theatre:"#e3d2a8",museum:"#dccba0",government:"#d5c9ad",townhall:"#d5c9ad",university:"#d9c9a9",library:"#d9c9a9",hotel:"#b6c4d1",commercial:"#aebccb",retail:"#b9c4cf",office:"#aab9c9",bank:"#c3cdd6",school:"#dfc79a",arts_centre:"#dccba0"};
+    grand={house:"#e6d8bd",theatre:"#e3d2a8",museum:"#dccba0",government:"#d5c9ad",townhall:"#d5c9ad",university:"#d9c9a9",library:"#d9c9a9",hotel:"#b6c4d1",commercial:"#aebccb",retail:"#b9c4cf",office:"#aab9c9",bank:"#c3cdd6",school:"#dfc79a",arts_centre:"#dccba0"};
   REAL.bld.forEach((b,bi)=>{
     const p=b[1],n=p.length/2,kind=b[3];let h=b[0]*.1;if(!h)h=(kind==="apartments"?15:kind==="yes"?9:11)+((bi*37)%9)*1.5;h=Math.max(5,h);
     const col=rgb(grand[kind]||tones[(bi*7)%tones.length]),roof=rgb("#7d6f66");
