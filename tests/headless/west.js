@@ -1,0 +1,50 @@
+// 9.33: g'arbiy hudud — yo'l grafi ulanishi, binolar, sektorlab yuklash, chegara, xarita oynasi
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:800,height:420}});const errs=[];p.on('pageerror',e=>errs.push(e.stack.split('\n').slice(0,3).join('|')));
+await p.addInitScript(()=>{try{if(!sessionStorage.getItem('i')){sessionStorage.setItem('i','1');localStorage.setItem('td-clock','600')}}catch(e){}});
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(9000);await p.fill('input[maxlength]','Azik');await p.click('text=Kirish');await p.waitForTimeout(2500);await p.click('text=boshlash');await p.waitForTimeout(1500);
+const t0=Date.now();await p.click('text=Shahar va taksi');await p.waitForFunction(()=>window.T&&window.T.ev('RT.ready&&WS.ready'),null,{timeout:60000});const load=Date.now()-t0;await p.waitForTimeout(4000);
+const ev=c=>p.evaluate(c=>window.T.ev(c),c);let fails=0;const ok=(n,c)=>{if(!c)fails++;console.log((c?'OK   ':'FAIL ')+n)};
+const J=async c=>JSON.parse(await ev('JSON.stringify('+c+')'));
+const st=await J('{r:WEST.roads.length,b:WEST.bld.length,e:WS.edges,E:RT.E.length,sec:WS.roads.size,sig:RT.sig.length,bus:BUS.L.length,x0:WEST.x0,y1:WEST.y1}');
+console.log('     '+JSON.stringify(st)+' · shahar yuklanishi '+load+' ms');
+ok('g‘arb ma’lumoti: yo‘l bo‘laklari va binolar yuklangan',st.r>5000&&st.b>7000&&st.e>5000);
+const cn=await J(`(()=>{let w=0,m=0,far=0;for(let i=0;i<RT.nx.length;i++)if(RT.nx[i]<-5){w++;if(RT.comp[i]===RT.main){m++;if(RT.nx[i]<-3000)far++}}
+  const st=REAL.start,ne=nearEdge(st[0],st[1],60,e=>1);return{w,m,far,east:ne?RT.comp[ne.e.a]===RT.main:false}})()`);
+console.log('     g‘arbiy tugunlar: '+cn.w+', asosiy grafda: '+cn.m+' ('+Math.round(cn.m/cn.w*100)+'%), 3 km dan uzoqdagilari: '+cn.far);
+ok('g‘arbiy yo‘llar sharqiy graf bilan bitta bog‘langan qism',cn.east&&cn.m/cn.w>.85&&cn.far>50);
+ok('svetoforlar va avtobus yo‘nalishlari faqat eski hududda (g‘arbda yo‘q)',await ev('RT.sig.every(s=>s.x>0)&&RT.pois.every(q=>q.x>0)'));
+// g'arbdagi katta ko'cha ustiga mashinani qo'yamiz
+const rd=await J(`(()=>{const r=WEST.roads.filter(r=>r[0]==="p"&&r[1][0]<-15000&&r[1].length>=4)[0],a=r[1];return{x:(a[0]+a[2])*.05,y:(a[1]+a[3])*.05,a:Math.atan2(a[3]-a[1],a[2]-a[0]),n:r[2]}})()`);
+await ev(`car.x=${rd.x};car.y=${rd.y};car.a=${rd.a};car.v=0;u=0;0`);await p.waitForTimeout(3000);
+ok('g‘arbdagi ko‘cha ('+rd.n+', x='+Math.round(rd.x)+'): xarita chegarasi emas, urilish yo‘q',await ev('realCrash(car)')===null);
+const m1=await J('{n:WS.mesh.size,built:WS.built,tri:[...WS.mesh.values()].filter(Boolean).reduce((a,m)=>a+m.parts.reduce((s,q)=>s+q.n,0),0)/3}');
+console.log('     sektorlar: '+m1.n+', qurilgan: '+m1.built+', uchburchaklar (yuklangan): '+Math.round(m1.tri));
+ok('kamera atrofida sektorlar qurildi (xotirada 25 tadan ko‘p emas)',m1.n>=1&&m1.n<=25&&m1.tri>500);
+await p.screenshot({path:'/home/claude/avt_m8/run/west1.png'});
+ok('ko‘cha nomi g‘arbda ham aniqlanadi',await ev(`RL.streets.some(s=>s[1]<-1000)`));
+// bino qattiq
+const bd=await J(`(()=>{const b=WEST.bld.find(b=>b[1].length===8),p=b[1];return{x:(p[0]+p[2]+p[4]+p[6])/40,y:(p[1]+p[3]+p[5]+p[7])/40,ex:(p[0]+p[2])/20,ey:(p[1]+p[3])/20}})()`);
+ok('g‘arbdagi bino ichi qattiq (piyoda va mashina uchun)',await ev(`inBld(${bd.x},${bd.y})`)===true&&await ev(`(()=>{const c=Object.assign({},car,{x:${bd.ex},y:${bd.ey}});return realCrash(c)})()`)==='Binoga urildingiz');
+ok('chegara: g‘arbiy hudud tashqarisi “Xarita chegarasi”',await ev(`realCrash(Object.assign({},car,{x:WEST.x0-20,y:2000}))`)==='Xarita chegarasi'&&await ev(`realCrash(Object.assign({},car,{x:-500,y:300}))`)==='Xarita chegarasi');
+// ko'p joyga ko'chib, xotira chegarasini tekshiramiz
+const pts=await J(`WEST.roads.filter((r,i)=>r[0]==="p"||r[0]==="s").filter((r,i)=>i%25===0).slice(0,14).map(r=>[(r[1][0]+r[1][2])*.05,(r[1][1]+r[1][3])*.05])`);
+let mx=0;for(const q of pts){await ev(`car.x=${q[0]};car.y=${q[1]};car.v=0;u=0;0`);await p.waitForTimeout(1400);mx=Math.max(mx,await ev('WS.mesh.size'))}
+const m2=await J('{n:WS.mesh.size,built:WS.built,freed:WS.freed}');console.log('     '+pts.length+' ta joydan keyin: sektorlar '+m2.n+', eng ko‘pi '+mx+', qurilgan '+m2.built+', bo‘shatilgan '+m2.freed);
+ok('xotira chegarasi: bir vaqtda 34 tadan ko‘p sektor turmaydi, uzoqdagilari bo‘shatiladi',mx<=34&&m2.freed>0);
+// kadr vaqti: g'arb va sharq
+const ft=async()=>p.evaluate(()=>new Promise(r=>{let n=0,t0=performance.now();const f=()=>{if(++n>=40)r((performance.now()-t0)/40);else requestAnimationFrame(f)};requestAnimationFrame(f)}));
+await p.waitForTimeout(1500);const fw=await ft();await ev('car.x=REAL.start[0];car.y=REAL.start[1];car.a=REAL.start[2];car.v=0;u=0;0');await p.waitForTimeout(2500);const fe=await ft();
+console.log('     kadr vaqti (dasturiy renderer): g‘arb '+fw.toFixed(1)+' ms, sharq (boshlanish nuqtasi) '+fe.toFixed(1)+' ms');
+ok('g‘arbda kadr vaqti sharqdagidan 1,5 baravardan ortiq emas',fw<fe*1.5+5);
+// xarita oynasi
+await ev('rtMapSheet();0');await p.waitForTimeout(500);await p.locator('#sheet button:has-text("Butun xarita")').click();await p.waitForTimeout(500);
+await p.screenshot({path:'/home/claude/avt_m8/run/west_map.png'});
+ok('xarita oynasi ochiladi (butun xarita)',await p.locator('#sheet canvas').count()===1);await p.locator('#sheet >> text=Yopish').first().click();await p.waitForTimeout(400);
+// piyoda g'arbda
+await ev('if(state!=="play")resume();0');await p.waitForTimeout(300);await ev(`car.x=${rd.x};car.y=${rd.y};car.a=${rd.a};car.v=0;u=0;getOut();0`);await p.waitForTimeout(2600);
+ok('g‘arbda mashinadan tushib yurish mumkin',await ev('!!walk&&walk.phase==="walk"&&!rtSolid(walk.x,walk.y)'));
+await ev('endWalk();car.x=REAL.start[0];car.y=REAL.start[1];car.a=REAL.start[2];0');
+ok('sahifa xatolari yo‘q',errs.length===0);if(errs.length)console.log(JSON.stringify(errs));
+console.log(fails?('XATO: '+fails):'HAMMASI O‘TDI');await b.close()})();
