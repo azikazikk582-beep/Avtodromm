@@ -5,6 +5,9 @@ const p=await b.newPage({viewport:{width:800,height:420}});const errs=[];p.on('p
 await p.addInitScript(()=>{try{if(!sessionStorage.getItem('i')){sessionStorage.setItem('i','1');localStorage.setItem('td-clock','720')}}catch(e){}});
 const boot=async()=>{await p.waitForTimeout(9000);if(await p.locator('button:has-text("Kirish")').first().isVisible().catch(()=>false)){await p.fill('input[maxlength]','Azik');await p.click('text=Kirish');await p.waitForTimeout(2500)}await p.click('text=boshlash');await p.waitForTimeout(1500);await p.click('text=Shahar va taksi');await p.waitForTimeout(4000)};
 await p.goto('file://'+process.argv[2]);await boot();
+// sinov o'z stavkalari bilan ishlaydi (data/game.json dagi real stavkalarga bog'liq bo'lmasligi uchun)
+const TESTBANK={depRate:.005,depMax:50000000,loanRate:.012,pledgeRate:.012,term:10,pledgeTerm:10,loanBase:2000000,loanPerStar:100000,loanMax:30000000,pledgeMax:30000000,lateFee:.05,blockAfter:3,minOp:10000,ltv:.6,ltvHome:.75,steps:[100000,1000000],loanSteps:[1000000,5000000],repayStep:500000};
+const setBank=()=>p.evaluate(c=>window.T.ev('Object.assign(BANK,'+c+');0'),JSON.stringify(TESTBANK));await setBank();
 const T=(f,a)=>p.evaluate(f,a);let fails=0;const ok=(n,c)=>{if(!c)fails++;console.log((c?'OK   ':'FAIL ')+n)};
 const S=()=>T(()=>{const B=window.T.bank(),a=B.acct;return{m:window.T.w().money,dep:a.dep,loan:a.loan,inst:a.inst,left:a.left,miss:a.miss,day:a.day,lim:B.bankLimit(),blk:B.bankBlocked()}});
 const C=(fn,a)=>T(([fn,a])=>window.T.bank()[fn](a),[fn,a]);
@@ -101,6 +104,20 @@ ok('oxirgi mashina olib qo‘yilmaydi',await ev('bankSeize()')===false&&await ev
 await ev('gar.cars.kobalt={};gar.car="kobalt";wallet.money=90000000;bankRepay(99000000);0');
 ok('to‘liq to‘langanda garov bo‘shaydi',await ev('acct.pledge===null&&acct.loan===0'));
 await ev('delete gar.cars.matiz;saveGar();acct.dep=2000000;saveBank();wallet.money=10000000;saveWallet();0')}
+// 9.30: uy garovi va ijara
+{await ev('biz.homes=["h1"];biz.rent=[];wallet.money=1000000;acct.dep=0;0');
+const hp=await ev('HOMES[0].price'),mx=await ev('bankPledgeMax("h1")');
+ok('uy garovi chegarasi = uy narxining 75% i (pledgeMax bilan cheklangan)',mx===Math.min(TESTBANK.pledgeMax,Math.floor(hp*0.75/10000)*10000)&&mx>0);
+ok('sotib olinmagan uy garovga olinmaydi',await ev('bankPledgeMax("h2")')===0);
+ok('uy garovi bilan kredit beriladi',await ev(`bankLoan(${mx},"h1")`)==='ok'&&await ev('acct.pledge')==='h1');
+await ev('wallet.money=100;bankDay();bankDay();bankDay();0');
+const z=JSON.parse(await ev('JSON.stringify({h:biz.homes.includes("h1"),loan:acct.loan,pl:acct.pledge,m:wallet.money})'));
+ok('3 marta o‘tkazilsa uy bankka o‘tadi, qarz yopiladi, ortgani qaytadi',z.h===false&&z.pl===null&&z.loan===0&&z.m>100);
+await ev('biz.homes=[];biz.rent=["h1"];wallet.money=1000000;0');const rent=await ev('HOMES[0].rent');
+ok('ijaradagi uy “mening uylarim”da',await ev('myHomes().length')===1);
+await ev('bankDay();0');ok('kun almashganda ijara yechiladi',await ev('wallet.money')===1000000-rent&&await ev('biz.rent.length')===1);
+await ev('wallet.money=10;bankDay();0');ok('ijaraga pul yetmasa uy bo‘shatiladi, naqd tegilmaydi',await ev('biz.rent.length')===0&&await ev('wallet.money')===10&&await ev('myHomes().length')===0);
+await ev('biz.homes=[];biz.rent=[];saveBiz();wallet.money=10000000;acct.dep=2000000;saveBank();saveWallet();0')}
 await ev('walk.x=1200;walk.y=1000;0');await p.waitForTimeout(900);
 ok('binodan uzoqda tugma yo‘q',await p.locator('#acts >> text=Bankka kirish').count()===0)}
 await ev('bankSheet(true);0');await p.waitForTimeout(300);await p.screenshot({path:'bank1.png'});
@@ -108,7 +125,7 @@ const keep=await S();
 ok('Bank oynasi: omonat va kredit bo‘limlari ko‘rinadi',await p.locator('#sheet span:text-is("Omonatda")').count()===1&&await p.locator('#sheet button:has-text("Eng ko‘pi")').count()===1);
 const m1=(await S()).m;await p.locator('#sheet button').filter({hasText:'+ 100'}).first().click();await p.waitForTimeout(400);
 ok('oynadagi “+ 100 000” tugmasi ishlaydi',(s=await S()).m===m1-100000&&s.dep===keep.dep+100000);
-await p.reload();await boot();s=await S();
+await p.reload();await boot();await setBank();s=await S();
 ok('qayta ochilganda omonat va naqd joyida',s.dep===keep.dep+100000&&s.m===m1-100000&&s.loan===0);
 ok('sahifa xatolari yo‘q',errs.length===0);if(errs.length)console.log(JSON.stringify(errs));
 console.log(fails?('XATO: '+fails):'HAMMASI O‘TDI');await b.close()})();

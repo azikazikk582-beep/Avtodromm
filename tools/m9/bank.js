@@ -3,7 +3,8 @@
    Kun almashganda (soat 00:00) bankDay(): omonatga foiz, kredit bo'yicha kunlik to'lov.
    9.28: bank binosi (NBU minorasi, kredit faqat shu yerda), soat o'chiq bo'lsa ham kun hisobi (bankTick),
    o'yin yopiq turgan sutkalar uchun omonat foizi (bankOffline), to'lovga naqd yetmasa omonatdan undirish.
-   9.29: mashina garovi (bankPledgeMax, bankSeize), bank ichki zali (bankEnter/bankLeave/bankPaint), minora uzoqdan ko'rinadi (nbuPaint). ---- */
+   9.29: mashina garovi (bankPledgeMax, bankSeize), bank ichki zali (bankEnter/bankLeave/bankPaint), minora uzoqdan ko'rinadi (nbuPaint).
+   9.30: real stavkalar (yillik foiz / 365, bir o'yin kuni = bir kun), garovli kredit alohida stavka va muddat bilan, uy garovi ("h1"...). ---- */
 const BANK=GAME_DATA.bank;
 const acct=Object.assign({dep:0,loan:0,inst:0,left:0,miss:0,day:0,t:0,seen:0,pledge:null,hist:[]},Store.read("td-bank",'{}'));
 {const f=v=>Number.isFinite(+v)?Math.max(0,Math.round(+v)):0;for(const k of["dep","loan","inst","left","miss","day","seen"])acct[k]=f(acct[k]);acct.t=Number.isFinite(+acct.t)?Math.min(1440,Math.max(0,+acct.t)):0;if(!Array.isArray(acct.hist))acct.hist=[];if(typeof acct.pledge!=="string"||!acct.loan)acct.pledge=null}
@@ -24,16 +25,21 @@ function bankWd(a){
   bankLog("wd",a);saveBank();saveWallet();EventBus.emit("bank",acct);return"ok";
 }
 /* garov: haydalmayotgan o'z mashinasi, bozor qiymatining BANK.ltv qismi (10 mingga yaxlitlanadi) */
+const pledgeHome=id=>HOMES.find(h=>h.id===id&&biz.homes.includes(id));
+const pledgeName=id=>{const h=HOMES.find(h=>h.id===id);return h?h.n:(CARS.find(c=>c.id===id)||{n:id}).n};
 function bankPledgeMax(id){
-  if(!id||!gar.cars[id]||id===gar.car||Object.keys(gar.cars).length<2)return 0;
-  return Math.min(BANK.loanMax,Math.floor(carValue(id,carCond(id))*BANK.ltv/10000)*10000);
+  if(!id)return 0;
+  const h=pledgeHome(id);if(h)return Math.min(BANK.pledgeMax,Math.floor(h.price*BANK.ltvHome/10000)*10000);
+  if(!gar.cars[id]||id===gar.car||Object.keys(gar.cars).length<2)return 0;
+  return Math.min(BANK.pledgeMax,Math.floor(carValue(id,carCond(id))*BANK.ltv/10000)*10000);
 }
+const bankRate=()=>acct.pledge?BANK.pledgeRate:BANK.loanRate;
 function bankLoan(a,pledge){
   a=bankAmt(a);if(a<BANK.minOp)return"min";if(acct.loan>0)return"active";if(bankBlocked())return"blocked";
   if(pledge){if(a>bankPledgeMax(pledge))return"limit"}else if(a>bankLimit())return"limit";
   if(!ecoIn(a,pledge?"Garovli kredit olindi":"Kredit olindi"))return"err";
   acct.pledge=pledge||null;
-  acct.loan=a;acct.inst=Math.ceil(a/BANK.term);acct.left=BANK.term;acct.miss=0;bankLog("loan",a);saveBank();saveWallet();EventBus.emit("bank",acct);return"ok";
+  {const term=pledge?BANK.pledgeTerm:BANK.term;acct.loan=a;acct.inst=Math.ceil(a/term);acct.left=term;acct.miss=0}bankLog("loan",a);saveBank();saveWallet();EventBus.emit("bank",acct);return"ok";
 }
 function bankRepay(a){
   a=Math.min(bankAmt(a),acct.loan);if(a<=0)return"min";
@@ -46,11 +52,18 @@ const bankClear=()=>{acct.loan=0;acct.inst=0;acct.left=0;acct.miss=0;acct.pledge
    Oxirgi mashina olinmaydi (o'yinchi mashinasiz qolmasin) */
 function bankSeize(){
   const id=acct.pledge;if(!id||acct.loan<=0)return false;
-  if(!gar.cars[id]){acct.pledge=null;return false}
-  if(Object.keys(gar.cars).length<2)return false;
-  const v=carValue(id,carCond(id)),nm=(CARS.find(c=>c.id===id)||{n:id}).n,rest=acct.loan-v,cur=gar.car===id;
-  delete gar.cars[id];if(cur)gar.car=Object.keys(gar.cars)[0];
-  saveGar();if(cur){try{repaint()}catch(e){}}
+  const home=HOMES.find(h=>h.id===id);let v;const nm=pledgeName(id);
+  if(home){
+    if(!biz.homes.includes(id)){acct.pledge=null;return false}
+    v=home.price;biz.homes=biz.homes.filter(x=>x!==id);saveBiz();
+  }else{
+    if(!gar.cars[id]){acct.pledge=null;return false}
+    if(Object.keys(gar.cars).length<2)return false;
+    v=carValue(id,carCond(id));const cur=gar.car===id;
+    delete gar.cars[id];if(cur)gar.car=Object.keys(gar.cars)[0];
+    saveGar();if(cur){try{repaint()}catch(e){}}
+  }
+  const rest=acct.loan-v;
   bankLog("seize",v);
   if(rest>0){acct.loan=rest;acct.pledge=null;acct.inst=Math.ceil(rest/Math.max(1,acct.left||1));toast("Garov bankka o‘tdi: "+nm+". Qolgan qarz "+som(rest),6)}
   else{bankClear();if(rest<0)ecoIn(-rest,"Garov sotuvidan ortgan pul");toast("Garov bankka o‘tdi: "+nm+". Qarz yopildi"+(rest<0?", ortgani qaytarildi: "+som(-rest):""),6)}
@@ -61,7 +74,7 @@ function bankDay(){
   acct.day++;
   if(acct.dep>0){const i=Math.round(acct.dep*BANK.depRate);if(i>0){acct.dep=Math.min(BANK.depMax,acct.dep+i);bankLog("int",i)}}
   if(acct.loan>0){
-    const intr=Math.round(acct.loan*BANK.loanRate),part=Math.min(acct.loan,acct.inst||acct.loan),pay=part+intr;
+    const intr=Math.round(acct.loan*bankRate()),part=Math.min(acct.loan,acct.inst||acct.loan),pay=part+intr;
     if(ecoOut(pay,"Kredit: kunlik to‘lov")){
       acct.loan-=part;acct.left=Math.max(0,acct.left-1);bankLog("pay",pay);
       if(acct.loan<=0){bankClear();toast("Kredit to‘liq yopildi",4)}
@@ -106,38 +119,38 @@ function bankSheet(at){
   const row=(n,v)=>{const b=el("div",null,"card2");b.append(el("span",n),el("b",String(v)));list.append(b)};
   const msg={min:"Eng kam summa "+som(BANK.minOp),max:"Omonat chegarasi "+som(BANK.depMax),funds:"Pul yetarli emas",active:"Avval joriy kreditni yoping",blocked:"To‘lov kechikkani uchun yangi kredit berilmaydi",limit:"Kredit chegarasidan oshadi",err:"Amal bajarilmadi"};
   const run=fn=>{const r=fn();if(r==="ok"){tone(880,.1,"triangle",.14)}else toast(msg[r]||msg.err,3);bankSheet(at)};
-  const pct=v=>(v*100).toFixed(1).replace(".0","")+"%";
+  const pct=v=>(v*100).toFixed(1).replace(".0","")+"%",yr=v=>(v*365*100).toFixed(1).replace(".0","").replace(".",",")+"%";
   row("Haydovchi",(me_.name||"—")+" · "+LEVELNAMES[levelNo()][1]+" · ★ "+me_.stars);
   row("Naqd pul",som(wallet.money));
-  list.append(el("p","Omonat · kuniga "+pct(BANK.depRate)+" foiz","note"));
+  list.append(el("p","Omonat · yiliga "+yr(BANK.depRate)+" (har kuni hisoblanadi)","note"));
   row("Omonatda",som(acct.dep));
   {const r=el("div",null,"pair");list.append(r);
-    for(const a of[100000,1000000])btn(r,"+ "+som(a),()=>run(()=>bankDep(a)),wallet.money>=a?"":"off");
+    for(const a of BANK.steps)btn(r,"+ "+som(a),()=>run(()=>bankDep(a)),wallet.money>=a?"":"off");
     btn(r,"Hammasini qo‘yish",()=>run(()=>bankDep(Math.min(wallet.money,BANK.depMax-acct.dep))),wallet.money>=BANK.minOp?"":"off");
     const r2=el("div",null,"pair");list.append(r2);
-    for(const a of[100000,1000000])btn(r2,"− "+som(a),()=>run(()=>bankWd(a)),acct.dep>=a?"":"off");
+    for(const a of BANK.steps)btn(r2,"− "+som(a),()=>run(()=>bankWd(a)),acct.dep>=a?"":"off");
     btn(r2,"Hammasini yechish",()=>run(()=>bankWd(acct.dep)),acct.dep>0?"":"off")}
-  list.append(el("p","Kredit · kuniga "+pct(BANK.loanRate)+" foiz · "+BANK.term+" kunga · chegara "+som(bankLimit()),"note"));
+  list.append(el("p","Mikroqarz · yiliga "+yr(BANK.loanRate)+" · "+BANK.term+" kunga · chegara "+som(bankLimit()),"note"));
   if(acct.loan>0){
-    row("Qarz",som(acct.loan));row("Kunlik to‘lov",som(Math.min(acct.loan,acct.inst)+Math.round(acct.loan*BANK.loanRate))+" · "+acct.left+" kun qoldi");
-    if(acct.pledge)row("Garov",((CARS.find(c=>c.id===acct.pledge)||{n:acct.pledge}).n)+" · to‘lov "+BANK.blockAfter+" marta o‘tkazilsa bankka o‘tadi");
+    row("Qarz",som(acct.loan));row("Kunlik to‘lov",som(Math.min(acct.loan,acct.inst)+Math.round(acct.loan*bankRate()))+" · "+acct.left+" kun qoldi · yiliga "+yr(bankRate()));
+    if(acct.pledge)row("Garov",pledgeName(acct.pledge)+" · to‘lov "+BANK.blockAfter+" marta o‘tkazilsa bankka o‘tadi");
     if(acct.miss)row("O‘tkazib yuborilgan to‘lovlar",acct.miss+(bankBlocked()?" · yangi kredit yopiq":""));
     const r=el("div",null,"pair");list.append(r);
-    btn(r,"To‘lash "+som(Math.min(500000,acct.loan)),()=>run(()=>bankRepay(500000)),wallet.money>=Math.min(500000,acct.loan)?"":"off");
+    btn(r,"To‘lash "+som(Math.min(BANK.repayStep,acct.loan)),()=>run(()=>bankRepay(BANK.repayStep)),wallet.money>=Math.min(BANK.repayStep,acct.loan)?"":"off");
     btn(r,"To‘liq yopish",()=>run(()=>bankRepay(acct.loan)),wallet.money>=acct.loan?"":"off");
   }else if(!at){
     list.append(el("p","Kredit faqat bank binosida rasmiylashtiriladi. Kartadagi “NBU” belgisiga boring, mashinadan tushing va “Bankka kirish”ni bosing.","note"));
     {const q=LEVELS[lv].real&&nbuAt();if(q)btn(list,"Bankka yo‘l ko‘rsatish",()=>{nav={x:q.x,y:q.y,n:"NBU",bank:1};$("sheet").hidden=true;start();toast("Yo‘l ko‘rsatilmoqda: bank (NBU)",3)})}
   }else{
     const r=el("div",null,"pair"),lim=bankLimit();list.append(r);
-    for(const a of[1000000,5000000])if(a<lim)btn(r,som(a)+" olish",()=>run(()=>bankLoan(a)),bankBlocked()?"off":"");
+    for(const a of BANK.loanSteps)if(a<lim)btn(r,som(a)+" olish",()=>run(()=>bankLoan(a)),bankBlocked()?"off":"");
     btn(r,"Eng ko‘pi: "+som(lim),()=>run(()=>bankLoan(lim)),bankBlocked()?"off":"");
-    const cars=Object.keys(gar.cars).filter(id=>bankPledgeMax(id)>=BANK.minOp);
-    list.append(el("p","Garovli kredit · mashina qiymatining "+pct(BANK.ltv)+" igacha"+(cars.length?"":" · garovga qo‘yish uchun haydalmayotgan ikkinchi mashina kerak"),"note"));
-    for(const id of cars){const m=bankPledgeMax(id),nm=(CARS.find(c=>c.id===id)||{n:id}).n;
+    const cars=Object.keys(gar.cars).concat(biz.homes).filter(id=>bankPledgeMax(id)>=BANK.minOp);
+    list.append(el("p","Garovli kredit · yiliga "+yr(BANK.pledgeRate)+" · "+BANK.pledgeTerm+" kunga · mashina qiymatining "+pct(BANK.ltv)+" i, uy narxining "+pct(BANK.ltvHome)+" igacha"+(cars.length?"":" · garovga haydalmayotgan ikkinchi mashina yoki o‘z uyingiz kerak"),"note"));
+    for(const id of cars){const m=bankPledgeMax(id),nm=pledgeName(id);
       btn(list,"Garov: "+nm+" → "+som(m),()=>run(()=>bankLoan(m,id)),bankBlocked()?"off":"")}
   }
-  list.append(el("p","Foiz va kredit to‘lovi har o‘yin kuni (soat 00:00 da; soat o‘chiq bo‘lsa har 72 daqiqa o‘yinda) hisoblanadi. To‘lovga naqd yetmasa, omonatdan olinadi. Garovli kreditda to‘lov "+BANK.blockAfter+" marta o‘tkazilsa mashina bankka o‘tadi. O‘yin yopiq turgan har sutka uchun 1 kunlik omonat foizi qo‘shiladi (ko‘pi bilan "+BANK.offMax+" kun). Hozir "+clkTxt()+" · "+(acct.day+1)+"-kun.","note"));
+  list.append(el("p","Foiz va kredit to‘lovi har o‘yin kuni (soat 00:00 da; soat o‘chiq bo‘lsa har 72 daqiqa o‘yinda) hisoblanadi. To‘lovga naqd yetmasa, omonatdan olinadi. Garovli kreditda to‘lov "+BANK.blockAfter+" marta o‘tkazilsa garov bankka o‘tadi. O‘yin yopiq turgan har sutka uchun 1 kunlik omonat foizi qo‘shiladi (ko‘pi bilan "+BANK.offMax+" kun). Hozir "+clkTxt()+" · "+(acct.day+1)+"-kun.","note"));
   if(acct.hist.length){const nm={dep:"Omonatga",wd:"Omonatdan",loan:"Kredit olindi",pay:"Kredit to‘lovi",int:"Omonat foizi",off:"Omonat foizi (o‘yin yopiq)",dpay:"Kredit to‘lovi (omonatdan)",seize:"Garov bankka o‘tdi",miss:"To‘lanmadi: foiz va jarima"};
     for(const h of acct.hist.slice(0,6))row((h.d+1)+"-kun · "+(nm[h.t]||h.t),som(h.a))}
   row("Bajarilgan buyurtmalar",wallet.done);row("Uy va do‘konlar",biz.homes.length+" uy · "+Object.keys(biz.shops).length+" do‘kon");
