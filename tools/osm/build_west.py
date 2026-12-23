@@ -14,7 +14,7 @@ NARROW={'l':20,'v':18}       # dm: mahalla ko'chasi va xizmat yo'li haqiqatda to
 Y0,Y1,XW=8870,39280,-39050      # dm: g'arbiy to'rtburchak
 BX,BY=6000,20270                # dm: ulash bo'lagi (0<x<BX, Y0<y<BY)
 SEC=1500                        # dm: sektor
-def build(root):
+def build(root,keep_foot=False):
     c=open(os.path.join(root,'index.html'),encoding='utf-8').read()
     a=c.index('const REAL=')+11;b=c.index('\n',a);R=json.loads(c[a:b].rstrip(';'))
     O=json.load(open(os.path.join(root,'tools','osm','west_osm.json'),encoding='utf-8'))
@@ -73,6 +73,7 @@ def build(root):
     # binolar
     CELL=300;rg={}
     for r in roads:
+        if keep_foot and r[0] in'fd':continue     # piyoda yo'lagi haydalmaydi: ustidagi yoki yonidagi bino qoladi
         hw=NARROW.get(r[0]) or WID[r[0]]*5+(3 if r[0] not in'fd' else -4);a_=r[1]
         for i in range(0,len(a_)-2,2):
             s=(a_[i],a_[i+1],a_[i+2],a_[i+3],hw,r[0])

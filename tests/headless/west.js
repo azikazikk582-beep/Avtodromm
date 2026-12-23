@@ -18,6 +18,14 @@ const lf=await J('{sig:WS.sig,pois:WS.pois,doors:WS.doors,lamps:WS.lamps,esig:RT
 console.log('     g‘arbda: svetofor '+lf.sig+', joylar '+lf.pois+' ('+lf.types+' tur), eshiklar '+lf.doors+', chiroqlar '+lf.lamps+' (ball bo‘yicha '+lf.hist+') · eski hududda svetofor '+lf.esig+', joylar '+lf.epoi);
 ok('g‘arbda svetofor, 6 turdagi joylar, eshiklar va chiroqlar bor',lf.sig>=10&&lf.pois>=30&&lf.types===6&&lf.doors>=500&&lf.lamps>=100&&lf.bad===0);
 ok('eski hudud o‘zgarmagan: 25 svetofor, 31 joy',lf.esig===25&&lf.epoi===31);
+{const q=await J('{bus:WS.bus,L:BUS.L.map(l=>[l.no,l.stops.length,l.buses.length,!!l.west,Math.round(Math.min(...l.stops.map(s=>s.x))),Math.round(Math.max(...l.stops.map(s=>s.x)))]),h:HOMES.filter(h=>h.west).map(h=>[h.id,Math.round(h.x),Math.round(h.y),h.price,h.rent]),s:SHOPS.filter(s=>s.west).map(s=>[s.id,!!s.poi,Math.round(s.x),s.price])}');
+console.log('     avtobus: '+JSON.stringify(q.L)+' · uylar: '+JSON.stringify(q.h)+' · do‘konlar: '+JSON.stringify(q.s));
+ok('g‘arbda avtobus yo‘nalishi bor, eski yo‘nalishlar o‘zgarmagan',q.bus>=1&&q.L.filter(l=>!l[3]).length===2&&q.L.filter(l=>l[3]).every(l=>l[1]>=5&&l[2]>=1&&l[5]<0));
+ok('g‘arbda 2 ta uy va 2 ta do‘kon sotuvda, joyi g‘arbda',q.h.length===2&&q.h.every(h=>h[1]<0&&h[1]>-3905&&h[3]>0&&h[4]>0)&&q.s.length===2&&q.s.every(x=>x[1]&&x[2]<0));
+await ev('biz.homes=[];biz.rent=[];biz.let=[];wallet.money=800000000;bizSheet();0');await p.waitForTimeout(400);
+ok('mulk oynasida Chilonzor uyi va do‘koni ko‘rinadi',await p.locator('#sheet >> text=1 xonali kvartira (Chilonzor)').count()>=1&&await p.locator('#sheet >> text=Dorixona (Chilonzor)').count()>=1);
+await p.locator('#sheet >> text=Yopish').first().click();await p.waitForTimeout(300);await ev('wallet.money=500000;saveWallet();if(state!=="play")resume();0');
+ok('kafe ro‘yxatida g‘arbdagi joylar bor',await ev('CAFE.list.filter(q=>q[1]<0).length')>=150)}
 ok('g‘arbdagi joylar yo‘l va bino ustida emas',await ev('RT.pois.filter(q=>q.west).every(q=>!inBld(q.x,q.y))'));
 // g'arbdagi katta ko'cha ustiga mashinani qo'yamiz
 const rd=await J(`(()=>{const r=WEST.roads.filter(r=>r[0]==="p"&&r[1][0]<-15000&&r[1].length>=4)[0],a=r[1];return{x:(a[0]+a[2])*.05,y:(a[1]+a[3])*.05,a:Math.atan2(a[3]-a[1],a[2]-a[0]),n:r[2]}})()`);

@@ -33,7 +33,7 @@ const fine=await ev('Math.min(wallet.money,PR.bhm*(tlog.slice(-6).some(m=>/qizil
 ok('qizil chiroqdan keyin jarima 880 000',fine===880000);
 // uy ijarasi oynasi
 await ev('biz.homes=[];biz.rent=[];wallet.money=1000000;bizSheet();0');await p.waitForTimeout(400);
-ok('Biznes oynasida “Ijaraga olish” va “Sotib olish” bor',await p.locator('#sheet button:has-text("Ijaraga olish")').count()===3&&await p.locator('#sheet button:has-text("Sotib olish · 990")').count()===1);
+ok('Biznes oynasida “Ijaraga olish” va “Sotib olish” bor',await p.locator('#sheet button:has-text("Ijaraga olish")').count()===await ev('HOMES.length')&&await p.locator('#sheet button:has-text("Sotib olish · 990")').count()===1);
 await p.locator('#sheet button:has-text("Ijaraga olish")').first().click();await p.waitForTimeout(400);
 ok('ijaraga olish: birinchi kun haqi yechiladi, uy ro‘yxatga tushadi',await ev('wallet.money')===1000000-260000&&await ev('biz.rent.includes("h1")'));
 ok('“Ijarani to‘xtatish” tugmasi chiqadi',await p.locator('#sheet button:has-text("Ijarani to‘xtatish")').count()===1);
