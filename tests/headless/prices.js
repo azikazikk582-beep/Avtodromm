@@ -3,7 +3,8 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:800,height:420}});const errs=[];p.on('pageerror',e=>errs.push(e.stack.split('\n').slice(0,3).join('|')));
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(9000);await p.fill('input[maxlength]','Azik');await p.click('text=Kirish');await p.waitForTimeout(2500);await p.click('text=boshlash');await p.waitForTimeout(1500);await p.click('text=Shahar va taksi');await p.waitForTimeout(5000);
-const ev=c=>p.evaluate(c=>window.T.ev(c),c);let fails=0;const ok=(n,c)=>{if(!c)fails++;console.log((c?'OK   ':'FAIL ')+n)};
+const ev=c=>p.evaluate(c=>window.T.ev(c),c);let fails=0;await ev('setg.pace=0;setg.needs=0;0');   // real tezlikda tekshiriladi
+const ok=(n,c)=>{if(!c)fails++;console.log((c?'OK   ':'FAIL ')+n)};
 ok('yangi o‘yinchi 500 000 so‘m bilan boshlaydi',await ev('wallet.money')===500000);
 ok('benzin 14 100, metan 5 700 so‘m',await ev('PRICE.benzin')===14100&&await ev('PRICE.gaz')===5700);
 ok('metro va avtobus 2 500 so‘m',await ev('MET.fare')===2500&&await ev('BUS.fare')===2500);
@@ -16,8 +17,10 @@ ok('Kobalt (2021) bozor qiymati 90–140 mln oralig‘ida: '+kv,kv>=90e6&&kv<=14
 const mv=await ev('(()=>{const had=!!gar.cars.matiz;if(!had)gar.cars.matiz={};const v=carValue("matiz",carCond("matiz"));if(!had)delete gar.cars.matiz;return v})()');
 ok('Matiz (2012) bozor qiymati 24–40 mln oralig‘ida: '+mv,mv>=24e6&&mv<=40e6);
 ok('garajda Matiz 31 mln (ikkilamchi bozor medianasi), Kobalt bepul boshlang‘ich',await ev('CARS.find(c=>c.id==="matiz").price')===31e6&&await ev('CARS.find(c=>c.id==="kobalt").price')===0);
-ok('kvartira 990 mln (60 m² × 16,5 mln), ijarasi kuniga 160 000',await ev('HOMES[0].price')===990e6&&await ev('HOMES[0].rent')===160000);
-ok('bank: mikroqarz yiliga 27,5%, garovli 22%, omonat 20% atrofida',Math.abs(await ev('BANK.loanRate*365')-.275)<.002&&Math.abs(await ev('BANK.pledgeRate*365')-.22)<.002&&Math.abs(await ev('BANK.depRate*365')-.2)<.002);
+ok('kvartira 990 mln (60 m² × 16,5 mln), ijarasi kuniga 260 000 (oyiga ~7,8 mln)',await ev('HOMES[0].price')===990e6&&await ev('HOMES[0].rent')===260000);
+ok('bank: mikroqarz yiliga 27,5%, garovli 22%, omonat 18,4%',Math.abs(await ev('BANK.loanRate*365')-.275)<.002&&Math.abs(await ev('BANK.pledgeRate*365')-.22)<.002&&Math.abs(await ev('BANK.depRate*365')-.184)<.002);
+ok('mikroqarz chegarasi 96 mln (o‘rtacha oylik 12 mln × 8), zaryad 2 500 so‘m/kVt·soat',await ev('BANK.loanMax')===96e6&&await ev('PRICE.zaryad')===2500);
+ok('daromad tezligi: Real ×1 = 41 000, ×3 = 123 000; sozlanmagan bo‘lsa ×3',await ev('fareFor(1000)')===41000&&await ev('(()=>{setg.pace=1;const a=fareFor(1000);setg.pace=null;const b=paceK();setg.pace=0;return a===123000&&b===3})()'));
 // yoqilg'i sotib olish: 10 litr = 141 000
 await ev('wallet.money=1000000;wallet.benzin=5;0');
 const fuelOk=await ev('(()=>{const m0=wallet.money;const l=10;wallet.benzin+=l;const r=ecoOut(l*PRICE.benzin,"fuel");return r&&m0-wallet.money===141000})()');
@@ -32,7 +35,7 @@ ok('qizil chiroqdan keyin jarima 880 000',fine===880000);
 await ev('biz.homes=[];biz.rent=[];wallet.money=1000000;bizSheet();0');await p.waitForTimeout(400);
 ok('Biznes oynasida “Ijaraga olish” va “Sotib olish” bor',await p.locator('#sheet button:has-text("Ijaraga olish")').count()===3&&await p.locator('#sheet button:has-text("Sotib olish · 990")').count()===1);
 await p.locator('#sheet button:has-text("Ijaraga olish")').first().click();await p.waitForTimeout(400);
-ok('ijaraga olish: birinchi kun haqi yechiladi, uy ro‘yxatga tushadi',await ev('wallet.money')===1000000-160000&&await ev('biz.rent.includes("h1")'));
+ok('ijaraga olish: birinchi kun haqi yechiladi, uy ro‘yxatga tushadi',await ev('wallet.money')===1000000-260000&&await ev('biz.rent.includes("h1")'));
 ok('“Ijarani to‘xtatish” tugmasi chiqadi',await p.locator('#sheet button:has-text("Ijarani to‘xtatish")').count()===1);
 await p.locator('#sheet button:has-text("Ijarani to‘xtatish")').click();await p.waitForTimeout(300);ok('ijara to‘xtatiladi',await ev('biz.rent.length')===0);
 await ev('garageMenu&&0');
