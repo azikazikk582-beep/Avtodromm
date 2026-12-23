@@ -68,12 +68,12 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 
 ## M8 — Metro
 - [x] Birinchi metro bekatlari (6 bekat, kirish pavilyoni, xaritada)
-- [ ] Platforma va tunnel (STUB: platforma menyu ko'rinishida, 3D tunnel yo'q)
-- [x] Poyezd jadvali (har 2 daq, ikki yo'nalish; poyezd 3D ko'rinmaydi — QISMAN)
-- [x] Chipta (Economy, 1 700; turniket yo'q — QISMAN)
-- [x] Poyezdga chiqish/tushish
-- [ ] Yo'lovchi NPC'lar (STUB: faqat platformadagi son)
-- [ ] Testlar
+- [x] Platforma va tunnel (9.26: yerosti vestibyul, platforma, ikki tunnel, 3D; bitta umumiy zal dizayni)
+- [x] Poyezd jadvali (har 2 daq, ikki yo'nalish; 3 vagonli poyezd keladi, to'xtaydi, eshik ochadi, ketadi)
+- [x] Chipta (Economy, 1 700; turniket chiptasiz o'tkazmaydi)
+- [x] Poyezdga chiqish/tushish (vagon ichidan tunnel ko'rinishi, manzil platformasiga tushish)
+- [x] Yo'lovchi NPC'lar (platformada kutadi, chiqadi, tushadi; to'qnashuvsiz)
+- [x] Testlar (tests/headless/mt.js, 28 tekshiruv, kompyuterda o'tdi 2026-12-23; telefonda sinalmagan)
 
 ## M9 — Hayot, xizmatlar va ko'chmas mulk
 - [ ] Ehtiyojlar

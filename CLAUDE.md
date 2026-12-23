@@ -277,15 +277,17 @@ Foydalanuvchi qilishi kerak bo'lgan narsa (aniq buyruqlar): ...
 
 ## 9. Joriy holat
 
-Yangilangan: 2026-12-20. Ushbu repo (Avtodromm) uchun.
+Yangilangan: 2026-12-23. Ushbu repo (Avtodromm) uchun.
 
 - Dvigatel: Godot emas. Bitta `index.html` (o'z WebGL renderi) + Android WebView qobig'i. Foydalanuvchi qarori bilan (2026-12-20) Godot loyihasi to'xtatilgan, ushbu prompt qoidalari shu HTML o'yinga moslab qo'llanadi.
-- Versiya: 9.25 (M8: metro 1 liniya, 6 bekat, chipta Economy orqali, jadval, poyezdga chiqish/tushish, telefonda "Metro"; M7 avtobuslar; M5 bozor). APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
+- Versiya: 9.26 (M8: metro 1 liniya, 6 bekat; yerosti vestibyul, turniket, platforma, tunnel, ko'rinadigan poyezd, yo'lovchilar; M7 avtobuslar; M5 bozor). APK: `.github/workflows/apk.yml`, main'ga push bo'lganda yig'iladi.
 - Oxirgi bajarilgan ish: M0 audit; M1 (Economy, Saqlash, EventBus, debug overlay); M5 (mashina bozori: holat baholash, NPC xaridor/sotuvchi, savdolashish, tarix; 15 test).
 - ISHLAYDI (sinalgan, headless Chrome, telefonda emas): ochilish, profil, bosh menyu, Shahar va taksi, avtomatda haydash (0-64 km/soat), joy mukofoti; `Economy.request` (13 ta test), eski saqlashni ko'chirish, buzilgan saqlashni `.bak` dan tiklash.
 - SINALMAGAN: telefon FPS, taksi buyurtma sikli, imtihon, garaj, biznes, poyga, piyoda rejimi.
 - Pul: faqat `Economy.request(tx)` (`ecoIn`/`ecoOut`). `wallet.money` ga to'g'ridan yozish ham Economy orqali o'tadi va 0 dan pastga tushmaydi. Jurnal: `td-ledger` (200 ta yozuv).
 - Saqlash: `Store.read/write`, `td-save-version` = 1, har kalit uchun `.bak` nusxa.
 - Ma'lum kamchiliklar: hammasi bitta faylda (~5 000 qator); narxlar: bozor, avtobus va binolar `data/game.json` da (o'yinga `tools/inline_data.py` joylaydi), taksi/yoqilg'i/do'kon narxlari hali kodda; GameClock va Settings alohida modul emas; debug overlay bor (Sozlamalar → FPS); model va xarita manbalari fayli yo'q; tunda binolar oynasi yonmaydi; shrift internetdan olinadi; telefonda hech narsa sinalmagan.
-- Testlar: `tests/headless/` (Economy, bozor, avtobus, yo'lovchilar, metro; kompyuterda o'tadi).
-- Metro: QISMAN. Kirish pavilyonlari ko'chada, chipta, jadval, poyezdga chiqish va tushish ishlaydi (headless sinalgan). Yerosti tunnel/platforma 3D va poyezd ko'rinishi, turniket, NPC yo'lovchilar (faqat son) yo'q.
+- Testlar: `tests/headless/` (Economy 9, bozor 15, avtobus, yo'lovchilar, metro 28; kompyuterda o'tadi, 2026-12-23).
+- Metro (9.26): ISHLAYDI (headless sinalgan, 28 tekshiruv; telefonda emas). Ko'chadagi pavilyonda "Metroga tushish" → yerosti vestibyul (kassa, 3 ta turniket) → chipta turniket oldida Economy orqali (1 700, pul yetmasa o'tkazmaydi, ikki marta yechilmaydi) → platforma (ustunlar, o'rindiqlar, bekat nomi) → jadval bo'yicha keladigan 3 vagonli poyezd, eshiklar ochiladi → "Poyezdga chiqish" → vagon ichidan tunnel ko'rinishi → manzil bekati platformasi → zina orqali "Ko'chaga chiqish". Yo'lovchi NPC'lar platformada kutadi, poyezdga chiqadi va tushib chiqishga yuradi.
+- Metro kodi: `tools/m8/metro_inside.js`, `metro_sheet.js` (o'yinga `tools/m8/m8_patch.py` joylagan). Ichki zal xaritadan tashqarida (`MI.ox`, `MI.oy` = -600) quriladi, o'yinchi u yerga ko'chiriladi; `METIN` = bekat ichida. Sozlamalar `data/game.json` → `metro` (fare, headway, dwell, paxMin, paxMax, paxEvery).
+- Metro kamchiliklari: bitta umumiy zal dizayni (bekatlar faqat nomi bilan farq qiladi); eskalator yo'q (zina); NPC'lar o'yinchi va bir-biri bilan to'qnashmaydi; poyezd ovozi yo'q; yer ostida telefondagi Taksi/Avtobus ilovalari ko'cha holatini ko'rsatadi; o'yin yopilsa bekat ichidagi holat saqlanmaydi (chipta yo'qoladi).
