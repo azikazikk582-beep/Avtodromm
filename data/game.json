@@ -231,6 +231,10 @@
   "blockAfter": 3,
   "minOp": 10000,
   "offMax": 7,
-  "door": 42
+  "door": 42,
+  "ltv": 0.6,
+  "farAt": 95,
+  "farMax": 1500,
+  "fogCap": 0.78
  }
 }

@@ -10,7 +10,7 @@
 | `mkt.js` | Mashina bozori (15 tekshiruv) |
 | `bt2.js` | Avtobus: chiqish, chipta (Economy), takroriy chiqish, birga yurish, tushish |
 | `bt3.js` | Bekatdagi NPC yo'lovchilar avtobusga chiqadi |
-| `bank.js` | Bank (37 tekshiruv): omonat, kredit, kunlik foiz va to'lov, jarima, omonatdan undirish, soat o'chiq rejim, yopiq kunlar foizi, bank binosi, saqlash |
+| `bank.js` | Bank (52 tekshiruv): omonat, kredit, kunlik foiz va to'lov, jarima, omonatdan undirish, soat o'chiq rejim, yopiq kunlar foizi, bank binosi va ichki zal, mashina garovi, saqlash |
 | `osm.js` | Binolar (12 tekshiruv): soni, nomli joylar, yo'l va bekatlar bilan to'qnashmaslik, uchburchaklar soni |
 | `mt.js` | Metro (28 tekshiruv): kirish, turniket, chipta (Economy), poyezd, safar, yetib kelish, yo'lovchilar, chiqish |
 
