@@ -82,9 +82,9 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [x] Bank va kredit (9.30: real stavkalar, mikroqarz va garovli kredit, mashina va uy garovi, ichki zal, NBU minorasi; tests/headless/bank.js 59 tekshiruv)
 - [x] Xarita hududidagi barcha OpenStreetMap binolari (9.28: 657 ta haqiqiy bino, 188 nomli joy; tests/headless/osm.js 12 tekshiruv)
 - [ ] Xaritani kengaytirish (foydalanuvchi bergan export.geojson: g'arbiy hudud, 6 919 bino, 3 212 yo'l)
-- [ ] Do'kon va restoran (QISMAN, 9.31: do'kon va nonvoyxonada ovqatlanish, yetkazib berish bor; restoran binosiga piyoda kirish va xarid savati yo'q)
+- [x] Do'kon va restoran (9.32: 112 ta OpenStreetMap kafe va restoraniga piyoda kirish, ichki zal, menyu; do'kon va nonvoyxonada ovqatlanish, yetkazib berish; tests/headless/cafe.js 19 tekshiruv; xarid savati yo'q)
 - [x] Politsiya/YPX va tez yordam (9.31: ta'qib va BHM bo'yicha jarima oldindan bor; tez yordam ehtiyojlar tugaganda yoki 103 chaqiruvi bilan, bepul, 4 soat; avariyada tez yordam yo'q)
-- [ ] Avtoservis va yoqilg'i shoxobchasi (QISMAN: ikkalasi ham oldingi versiyalardan bor, narxlari real; alohida headless test yo'q)
+- [x] Avtoservis va yoqilg'i shoxobchasi (9.32: tests/headless/svc.js 21 tekshiruv; elektr zaryad sinalmagan, o'yinda elektromobil yo'q)
 
 ## M10 — Ob-havo, fasllar va faoliyatlar
 - [ ] Yomg'ir/qor/tuman

@@ -1,4 +1,4 @@
-# Narxlar manbasi (9.31, 2026-yil dekabr)
+# Narxlar manbasi (9.32, 2026-yil dekabr)
 
 Barcha narxlar `data/game.json` → `prices`, `market`, `bus`, `metro`, `bank` da. O'zgartirish: faylni tahrirlang, so'ng `python3 tools/inline_data.py`.
 
@@ -29,17 +29,36 @@ Vaqt o'lchovi: o'yin soati haqiqiydan 20 marta tez (1 o'yin kuni = 72 daqiqa). S
 | Shinalar to'plami R14 | 1,4–2,8 mln so'm → 2,1 mln | autoexpo.uz, 2026-09 |
 | Osh, 1 porsiya (Toshkent shahri) | 30 200 so'm → 30 000 | uz24.uz (Statistika agentligi, mart) |
 | Kafeda o'rtacha chek | 50 000–60 000 so'm → 60 000 | 2gis.uz, kafe kartochkalari |
+| Ustada yuvish (sedan) | 60 000–78 000 so'm → 60 000 (faqat kuzov 40 000–50 000) | afisha.uz, 2024-01-26 (AVTOritet, Karcher narxlari); bildrlist.com "dan 53 333" |
+| Moy almashtirish | moy 4 l 5W-30: 340 000–700 000 (Uzum Market, 2026-12) + ish 150 000 dan → 650 000 | uzum.uz do'konlari (Stanley, Micking, Castrol, ACDelco); auto.ustabor.uz, OLX e'loni 150 000 |
+| Disklar to'plami R15 (Cobalt) | 1,93–2,90 mln so'm → 2,3 mln | OLX.uz e'lonlari, 2026-11 va 2026-12 (Largo, Midnight, Lux) |
+| Old oynalarni qoraytirish ruxsatnomasi | 8 BHM = 3 520 000 so'm (yillik; orqa oynalar bepul) | kursiv.media, 2026-04-15; daryo.uz; spot.uz, 2025-08-07 |
+| Bagaj spoyleri | 484 000–1 210 000 so'm → 1,2 mln | prom.uz e'lonlari (boshqa modellar uchun; Cobalt uchun e'lon topilmadi) |
+| Sport tormozlari | teshikli disk 605 000 × 2 + old kolodka 149 000–300 000 → 1,4 mln | OLX.uz (disk), uzum.uz Heinner (kolodka); to'plam narxi qismlardan yig'ilgan |
+| Pasaytirilgan prujinalar | 2 399 160 so'm → 2,4 mln | OLX.uz, bitta e'lon (H&R, Spark uchun) |
+| Kiyim | ko'ylak 99 000–139 000 → 120 000; kepka 34 000–45 000 → 40 000; ko'zoynak 40 000–67 500 → 60 000; soat 48 000–195 000 → 150 000 | uzum.uz do'konlari, 2026-12 |
+| Mehmonxona, 1 kishilik xona | 250 000–350 000 so'm → 300 000 | OLX.uz e'lonlari, 2026-06 va 2026-07 |
+| Nonvoyxona (tayyor kichik biznes) | 59,5–66,6 mln so'm → 65 mln | OLX.uz "tayyor biznes" e'lonlari (kafe, do'kon), 2026-07 va 2026-09; aynan nonvoyxona e'loni topilmadi |
+| Dorixona (tayyor biznes) | 109,8; 141,0; 142,8 mln so'm → 140 mln | OLX.uz e'lonlari, 2026-09 – 2026-12 |
+| Villa | 10 sotix × 916,9 mln = 9,17 mlrd | spot.uz, 2026-07-04 (hovli bozoridagi 1 sotix narxi) |
+| Villa ijarasi | 1 300 $ ≈ 15,7 mln so'm/oy → kuniga 520 000 | spot.uz, 2026-11-09 (Mirobod, 4+ xonali, eng yuqori mediana) |
+| Uy ovqati | 1 kg palov masallig'i Toshkentda 133 782 so'm; 8 porsiya deb olinsa ≈ 17 000 | daryo.uz, 2026-12-08 (Statistika qo'mitasi); porsiya soni taxmin |
+| Non (500 g) | 7 900 so'm; non va choy 10 000 | daryo.uz, 2026-05-30 |
+| Restoranda 3 xil taom | ikki kishiga o'rtacha 400 000 → bir kishiga 200 000; arzon restoranda tushlik 70 000 | daryo.uz, 2026-05-30 |
+| Tez yordam (103) | chaqiruv bepul; shoshilinch yordam davlat xizmati | gov.uz (advice, "Shoshilinch tibbiy yordam ko'rsatish davlat xizmati"); advice.uz bo'limi "Shoshilinch tibbiy yordam (bepul)"; qonunning 30-moddasi matnini o'qib bo'lmadi |
 
-## Tekshirilmagan (taxminiy, manba topilmadi)
+## Tekshirilmagan (taxminiy, e'lon yoki manba topilmadi)
 
 - Garov ulushi (75%) va kredit muddatlari (365 va 1 095 kun).
 - Yoqilg'i sarfi: benzin 7,5 l/100 km, metan 8,5 m³/100 km, elektr 15 kVt·soat/100 km.
-- Bo'yoq, tuning (shinadan tashqari), servis: moy 350 ming, yuvish 50 ming, ta'mir 1% uchun 60 ming, teshik 40 ming.
-- Villa narxi (9 mlrd) va ijarasi (kuniga 600 ming), do'konlar (150 mln, 400 mln, 1,5 mlrd), taksi parki, kiyim.
+- To'liq bo'yash (2–7,5 mln): Toshkent bo'yicha aniq narxli e'lon topilmadi (ustabor.uz da faqat "50 000–100 000 so'mdan", jilolash 750 000 so'mdan).
+- Tuning: glushitel (2,75 mln), neon (3,5 mln), dvigatel (7,5 mln).
+- Servis: ta'mir 1% uchun 60 000, teshilgan shina 40 000 (vulkanizatsiya e'lonlarida narx yozilmagan).
+- Supermarket (1,5 mlrd), taksi parki.
 - Taksi koeffitsiyentlari: kuryer 1,3; VIP 2,5; shaharda 1 km ga 2 daqiqa.
-- Uy ovqati (15 000), non va choy (10 000), mehmonxona (250 000), yetkazib berish ustamasi (30%).
+- Yetkazib berish ustamasi (30%).
 - Uyni ijaraga berishda egasiga 90%, sotishda narxning 95% i.
-- Tez yordam bepul deb olingan (shoshilinch yordam davlat hisobidan), manba bilan tekshirilmagan.
+- E'lon narxlari so'rov narxi, kelishilgan narx emas. Bir-ikki e'longa tayangan bandlar jadvalda aytilgan.
 
 ## Daromad tezligi
 
