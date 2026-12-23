@@ -17,7 +17,7 @@ await ev('needs.food=.99;0');ok('qorin to‘q bo‘lsa pul olinmaydi',await ev('
 await ev('needs.food=.2;wallet.money=1000;0');ok('pul yetmasa ovqat berilmaydi',await ev('needEat("Osh",30000,.6)')===false&&near(await ev('needs.food'),.2)&&await ev('wallet.money')===1000);
 await ev('wallet.money=1000000;needs.rest=.3;needs.food=.9;gmin=600;0');
 ok('uxlash: kuch 100%, 8 soat o‘tadi, ovqat −25%',await ev('needSleep(0,"Uyda dam olish")')===true&&near(await ev('needs.rest'),1)&&near(await ev('needs.food'),.65)&&Math.abs(await ev('gmin')-1080)<2&&await ev('wallet.money')===1000000);
-await ev('needs.rest=.3;0');ok('mehmonxona: 250 000 yechiladi',await ev('needSleep(NEED.hotel,"Mehmonxona")')===true&&await ev('wallet.money')===750000);
+await ev('needs.rest=.3;0');ok('mehmonxona: narxi ma’lumotdan yechiladi',await ev('needSleep(NEED.hotel,"Mehmonxona")')===true&&await ev('wallet.money')===1000000-await ev('NEED.hotel'));
 {await ev('gmin=1300;needs.rest=.3;0');const d0=await ev('acct.day');await ev('needSleep(0,"Uyda")');ok('yarim tundan o‘tib uxlansa bank kuni almashadi',await ev('acct.day')===d0+1)}
 // tez yordam
 await ev('wallet.money=500000;needs.food=.0001;needs.rest=.9;gmin=600;0');const a0=await ev('needs.amb||0');await ev('needTick(30);0');await p.waitForTimeout(500);
