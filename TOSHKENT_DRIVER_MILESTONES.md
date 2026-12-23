@@ -77,13 +77,14 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 
 ## M9 — Hayot, xizmatlar va ko'chmas mulk
 - [ ] Ehtiyojlar
-- [ ] Uy/yer sotib olish va ijaraga berish
-- [x] Bank va kredit (9.29: omonat, kredit, kunlik foiz va to'lov, jarima, omonatdan undirish, yopiq kunlar foizi, soat o'chiq rejim; NBU minorasi (uzoqdan ko'rinadi), ichki zal va kassa, mashina garovi va undirish; tests/headless/bank.js 52 tekshiruv, kompyuterda o'tdi; uy garovi yo'q)
+- [ ] Uy/yer sotib olish va ijaraga berish (QISMAN, 9.30: uy sotib olish, ijaraga OLISH va garovga qo'yish bor; ijaraga BERISH, yer va uyni sotish yo'q)
+- [x] Real narxlar (9.30: data/game.json → prices, manbalar docs/PRICES.md; tests/headless/prices.js 20 tekshiruv)
+- [x] Bank va kredit (9.30: real stavkalar, mikroqarz va garovli kredit, mashina va uy garovi, ichki zal, NBU minorasi; tests/headless/bank.js 59 tekshiruv)
 - [x] Xarita hududidagi barcha OpenStreetMap binolari (9.28: 657 ta haqiqiy bino, 188 nomli joy; tests/headless/osm.js 12 tekshiruv)
 - [ ] Xaritani kengaytirish (foydalanuvchi bergan export.geojson: g'arbiy hudud, 6 919 bino, 3 212 yo'l)
 - [ ] Do'kon/restoran
-- [ ] Politsiya/YPX va tez yordam
-- [ ] Avtoservis va yoqilg'i shoxobchasi
+- [ ] Politsiya/YPX va tez yordam (QISMAN: politsiya ta'qibi va BHM bo'yicha jarima bor; tez yordam yo'q)
+- [ ] Avtoservis va yoqilg'i shoxobchasi (QISMAN: ikkalasi ham oldingi versiyalardan bor, narxlari real; alohida headless test yo'q)
 
 ## M10 — Ob-havo, fasllar va faoliyatlar
 - [ ] Yomg'ir/qor/tuman
