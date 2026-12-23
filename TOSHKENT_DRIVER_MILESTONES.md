@@ -90,8 +90,8 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [x] Avtoservis va yoqilg'i shoxobchasi (9.32: tests/headless/svc.js 21 tekshiruv; elektr zaryad sinalmagan, o'yinda elektromobil yo'q)
 
 ## M10 — Ob-havo, fasllar va faoliyatlar
-- [ ] Yomg'ir/qor/tuman
-- [ ] To'rt fasl
+- [x] Yomg'ir/qor/tuman (9.37: faslga bog'liq avtomatik ob-havo, qor yog'ishi, harorat, sirpanchiqlik; tests/headless/wx.js 20 tekshiruv; momaqaldiroq, ko'lmak va shamol yo'q)
+- [x] To'rt fasl (oldingi versiyalardan: tanlash yoki oy bo'yicha avto, zarralar, qishda sirpanchiq; 9.37 da sinaldi; daraxt va yer rangi faslga qarab o'zgarmaydi)
 - [ ] Sport zali va futbol
 - [ ] Uy hayvonlari
 - [ ] NPC dialoglari
