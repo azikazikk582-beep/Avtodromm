@@ -14,7 +14,7 @@ NARROW={'l':20,'v':18}       # dm: mahalla ko'chasi va xizmat yo'li haqiqatda to
 Y0,Y1,XW=8870,39280,-39050      # dm: g'arbiy to'rtburchak
 BX,BY=6000,20270                # dm: ulash bo'lagi (0<x<BX, Y0<y<BY)
 SEC=1500                        # dm: sektor
-def build(root,keep_foot=False):
+def build(root,keep_foot=False,shift=False):
     c=open(os.path.join(root,'index.html'),encoding='utf-8').read()
     a=c.index('const REAL=')+11;b=c.index('\n',a);R=json.loads(c[a:b].rstrip(';'))
     O=json.load(open(os.path.join(root,'tools','osm','west_osm.json'),encoding='utf-8'))
@@ -92,6 +92,41 @@ def build(root,keep_foot=False):
                         if segseg(A,B,s[:2],s[2:4]):return s[5]
                         if min(pseg(A[0],A[1],*s[:4]),pseg(s[0],s[1],*A,*B),pseg(s[2],s[3],*A,*B))<s[4]:return s[5]+'~'
         return False
+    def cpt(px,py,ax,ay,bx,by):
+        dx=bx-ax;dy=by-ay;l2=dx*dx+dy*dy or 1;t=max(0,min(1,((px-ax)*dx+(py-ay)*dy)/l2));return ax+dx*t,ay+dy*t
+    def worst(p):
+        # yo'lga eng ko'p kirib qolgan joy: (kerakli surish, yo'l nuqtasi, bino nuqtasi)
+        n=len(p)//2;xs=p[0::2];ys=p[1::2];seen=set();best=None
+        for gx in range(min(xs)//CELL-1,max(xs)//CELL+2):
+            for gy in range(min(ys)//CELL-1,max(ys)//CELL+2):
+                for s in rg.get((gx,gy),()):
+                    if s in seen:continue
+                    seen.add(s)
+                    for i in range(n):
+                        A=(p[i*2],p[i*2+1]);B=(p[((i+1)%n)*2],p[((i+1)%n)*2+1])
+                        for (bp,rp) in ((A,cpt(A[0],A[1],*s[:4])),(cpt(s[0],s[1],*A,*B),(s[0],s[1])),(cpt(s[2],s[3],*A,*B),(s[2],s[3]))):
+                            d=math.hypot(bp[0]-rp[0],bp[1]-rp[1]);need=s[4]-d
+                            if need>0 and (best is None or need>best[0]):best=(need,rp,bp,d)
+        return best
+    kept={}
+    def reg(p):
+        xs=p[0::2];ys=p[1::2]
+        for gx in range(min(xs)//CELL,max(xs)//CELL+1):
+            for gy in range(min(ys)//CELL,max(ys)//CELL+1):kept.setdefault((gx,gy),[]).append(p)
+    def clash(p):
+        n=len(p)//2;xs=p[0::2];ys=p[1::2];seen=set()
+        for gx in range(min(xs)//CELL,max(xs)//CELL+1):
+            for gy in range(min(ys)//CELL,max(ys)//CELL+1):
+                for q in kept.get((gx,gy),()):
+                    if id(q) in seen:continue
+                    seen.add(id(q));m=len(q)//2
+                    if any(inpoly(p[i*2],p[i*2+1],q) for i in range(n)) or any(inpoly(q[i*2],q[i*2+1],p) for i in range(m)):return True
+                    for i in range(n):
+                        A=(p[i*2],p[i*2+1]);B=(p[((i+1)%n)*2],p[((i+1)%n)*2+1])
+                        for j in range(m):
+                            if segseg(A,B,(q[j*2],q[j*2+1]),(q[((j+1)%m)*2],q[((j+1)%m)*2+1])):return True
+        return False
+    late=[];st['moved']=0;st['through']=0;st['stuck']=0
     bld=[]
     for t,g in O['buildings']:
         pts=[T(g[i],g[i+1]) for i in range(0,len(g),2)]
@@ -102,12 +137,36 @@ def build(root,keep_foot=False):
         pts=simplify(pts);p=[v for q in pts for v in q]
         if len(pts)<3 or area(p)<1800:st['small']+=1;continue
         w=onroad(p)
-        if w:st['road']+=1;st['why'][w]=st['why'].get(w,0)+1;continue
+        if w:
+            if shift:late.append((t,p,w));continue
+            st['road']+=1;st['why'][w]=st['why'].get(w,0)+1;continue
         kind=kind_of(t);name=(t.get('name') or '').strip()
         h=num(t.get('height'))
         if not h and t.get('building:levels'):h=num(t['building:levels'])*3.2
         if not h and kind in LOW:h=LOW[kind]
         bld.append([round(min(h,120)*10),p,name[:60],kind,2])
+        if shift:reg(p)
+    # yo'lga yaqin binolar: yo'ldan uzoqlashtirib ko'riladi (ko'pi bilan 3,5 m); yo'l ichidan o'tsa yoki qo'shniga tegsa tashlanadi
+    for t,p,w in late:
+        q=list(p);tot=0;ok=False
+        if w.endswith('~'):
+            for _ in range(4):
+                b=worst(q)
+                if not b:ok=True;break
+                need,rp,bp,d=b
+                if d<1:break
+                mv=need+2;tot+=mv
+                if tot>35:break
+                ux=(bp[0]-rp[0])/d;uy=(bp[1]-rp[1])/d
+                q=[round(v+(ux if i%2==0 else uy)*mv) for i,v in enumerate(q)]
+            if ok and (onroad(q) or clash(q)):ok=False
+        if not ok:
+            st['road']+=1;st['through' if not w.endswith('~') else 'stuck']+=1;continue
+        kind=kind_of(t);name=(t.get('name') or '').strip()
+        h=num(t.get('height'))
+        if not h and t.get('building:levels'):h=num(t['building:levels'])*3.2
+        if not h and kind in LOW:h=LOW[kind]
+        bld.append([round(min(h,120)*10),q,name[:60],kind,2]);reg(q);st['moved']+=1
     st['bld']=len(bld)
     return {'x0':XW/10,'y0':Y0/10,'x1':0,'y1':Y1/10,'sec':SEC/10,'roads':roads,'bld':bld},st
 if __name__=='__main__':

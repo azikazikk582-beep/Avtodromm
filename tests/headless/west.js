@@ -9,7 +9,7 @@ const ev=c=>p.evaluate(c=>window.T.ev(c),c);let fails=0;const ok=(n,c)=>{if(!c)f
 const J=async c=>JSON.parse(await ev('JSON.stringify('+c+')'));
 const st=await J('{r:WEST.roads.length,b:WEST.bld.length,e:WS.edges,E:RT.E.length,sec:WS.roads.size,sig:RT.sig.length,bus:BUS.L.length,x0:WEST.x0,y1:WEST.y1}');
 console.log('     '+JSON.stringify(st)+' · shahar yuklanishi '+load+' ms');
-ok('g‘arb ma’lumoti: yo‘l bo‘laklari va binolar yuklangan',st.r>5000&&st.b>7000&&st.e>5000);
+ok('g‘arb ma’lumoti: yo‘l bo‘laklari va binolar yuklangan',st.r>5000&&st.b>8400&&st.e>5000);
 const cn=await J(`(()=>{let w=0,m=0,far=0;for(let i=0;i<RT.nx.length;i++)if(RT.nx[i]<-5){w++;if(RT.comp[i]===RT.main){m++;if(RT.nx[i]<-3000)far++}}
   const st=REAL.start,ne=nearEdge(st[0],st[1],60,e=>1);return{w,m,far,east:ne?RT.comp[ne.e.a]===RT.main:false}})()`);
 console.log('     g‘arbiy tugunlar: '+cn.w+', asosiy grafda: '+cn.m+' ('+Math.round(cn.m/cn.w*100)+'%), 3 km dan uzoqdagilari: '+cn.far);
@@ -25,6 +25,12 @@ ok('g‘arbda 2 ta uy va 2 ta do‘kon sotuvda, joyi g‘arbda',q.h.length===2&&
 await ev('biz.homes=[];biz.rent=[];biz.let=[];wallet.money=800000000;bizSheet();0');await p.waitForTimeout(400);
 ok('mulk oynasida Chilonzor uyi va do‘koni ko‘rinadi',await p.locator('#sheet >> text=1 xonali kvartira (Chilonzor)').count()>=1&&await p.locator('#sheet >> text=Dorixona (Chilonzor)').count()>=1);
 await p.locator('#sheet >> text=Yopish').first().click();await p.waitForTimeout(300);await ev('wallet.money=500000;saveWallet();if(state!=="play")resume();0');
+{const m=await J('{n:WS.met,cut:WS.cafeCut,st:MET.st.map(s=>[s.n,Math.round(s.x),Math.round(s.d),!!s.west])}');console.log('     metro: '+JSON.stringify(m.st)+' · chiqarilgan kafe: '+m.cut);
+ok('metro g‘arbga davom etgan: kamida 4 yangi bekat, masofa o‘sib boradi',m.n>=4&&m.st.filter(s=>s[3]).every(s=>s[1]<0)&&m.st.every((s,i)=>!i||s[2]>m.st[i-1][2]));
+ok('g‘arbdagi metro bekati yo‘l va bino ustida emas',await ev('MET.st.filter(s=>s.west).every(s=>!inBld(s.x,s.y))'));
+{const k=await ev('MET.st.findIndex(s=>s.west)');await ev(`(()=>{const s=MET.st[${k}];car.x=s.x+6;car.y=s.y;car.v=0;u=0;if(state!=="play")resume();getOut();return 0})()`);await p.waitForTimeout(2600);
+await ev(`(()=>{const s=MET.st[${k}];walk.x=s.x+3;walk.y=s.y;return 0})()`);await p.waitForTimeout(900);
+ok('g‘arbdagi bekat yonida “Metroga tushish” chiqadi',await p.locator('#acts button:has-text("Metroga tushish")').count()===1);await ev('endWalk();0')}}
 ok('kafe ro‘yxatida g‘arbdagi joylar bor',await ev('CAFE.list.filter(q=>q[1]<0).length')>=150)}
 ok('g‘arbdagi joylar yo‘l va bino ustida emas',await ev('RT.pois.filter(q=>q.west).every(q=>!inBld(q.x,q.y))'));
 // g'arbdagi katta ko'cha ustiga mashinani qo'yamiz
