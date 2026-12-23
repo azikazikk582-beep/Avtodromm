@@ -229,6 +229,8 @@
   "loanMax": 30000000,
   "lateFee": 0.05,
   "blockAfter": 3,
-  "minOp": 10000
+  "minOp": 10000,
+  "offMax": 7,
+  "door": 42
  }
 }

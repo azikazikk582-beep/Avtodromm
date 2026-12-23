@@ -1,0 +1,10 @@
+# Aktivlar manbasi
+
+O'yin faqat shaxsiy foydalanish uchun. Ommaga chiqarilsa, quyidagi bandlar qayta ko'rib chiqilishi kerak.
+
+| Aktiv | Manba | Litsenziya | Izoh |
+|---|---|---|---|
+| Yo'llar, bino izlari, joy nomlari | OpenStreetMap contributors, Overpass API orqali (2026-12-23) | ODbL 1.0 | `tools/osm/toshkent_osm.json`; o'yinda "OpenStreetMap" deb ko'rsatilgan. Ommaga chiqarilsa atributsiya ekranda bo'lishi shart |
+| NBU minorasi 3D modeli | Foydalanuvchi bergan arxiv `nbu-uzbekistan-tashkent.zip` (`NBU_COMPLEX+ALL+BUILDING_W.glb`, Blender glTF eksporti; ichida Google Earth yer bo'lagi bor) | Arxivda muallif va litsenziya ko'rsatilmagan | Faqat asosiy minora olingan, tekstura o'rniga rang, 1 221 uchburchak (o‘yinda tasmalar bilan ko‘proq) (`tools/m9/nbu_convert.py`). Fasaddagi oyna tasmalari qo'shimcha chizilgan. Ommaga chiqarishdan oldin muallif va litsenziya aniqlanishi yoki model almashtirilishi kerak |
+| "NBU", "O'zbekiston Milliy banki" nomi | Haqiqiy tashkilot nomi | Tovar belgisi | Shaxsiy o'yinda joy nomi sifatida. Ommaga chiqarilsa olib tashlanadi yoki o'zgartiriladi |
+| Kobalt, Matiz modellari, ochilish rasmi, boshqa brend nomlari | Oldingi versiyalardan | Aniqlanmagan | Faqat shaxsiy foydalanish; ommaga chiqarishdan oldin ko'rib chiqiladi |

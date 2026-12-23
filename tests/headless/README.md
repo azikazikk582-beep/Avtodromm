@@ -1,7 +1,7 @@
-# Headless sinovlar
+# Headless sinovlar (Chromium + Playwright)
 
-Ishlatish: `python3 tests/headless/mkc.py index.html t1.html` so'ng `NODE_PATH=$(npm root -g) node tests/headless/<fayl>.js $PWD/t1.html`.
-Kerak: Node.js va Playwright (Chromium).
+1. `python3 mkc.py <o'yin.html> t1.html` — o'yin nusxasiga `window.T` sinov ilgaklarini qo'shadi (asl fayl o'zgarmaydi).
+2. `NODE_PATH=$(npm root -g) node <test>.js $PWD/t1.html`
 
 | Fayl | Nimani sinaydi |
 |---|---|
@@ -10,7 +10,8 @@ Kerak: Node.js va Playwright (Chromium).
 | `mkt.js` | Mashina bozori (15 tekshiruv) |
 | `bt2.js` | Avtobus: chiqish, chipta (Economy), takroriy chiqish, birga yurish, tushish |
 | `bt3.js` | Bekatdagi NPC yo'lovchilar avtobusga chiqadi |
-| `bank.js` | Bank (26 tekshiruv): omonat, kredit, kunlik foiz va to'lov, jarima, bloklash, saqlash |
+| `bank.js` | Bank (37 tekshiruv): omonat, kredit, kunlik foiz va to'lov, jarima, omonatdan undirish, soat o'chiq rejim, yopiq kunlar foizi, bank binosi, saqlash |
+| `osm.js` | Binolar (12 tekshiruv): soni, nomli joylar, yo'l va bekatlar bilan to'qnashmaslik, uchburchaklar soni |
 | `mt.js` | Metro (28 tekshiruv): kirish, turniket, chipta (Economy), poyezd, safar, yetib kelish, yo'lovchilar, chiqish |
 
 Eslatma: bu sinovlar kompyuterda (dasturiy renderer). Telefonda (A04s) FPS va boshqaruv sinalmagan.
