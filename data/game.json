@@ -218,5 +218,17 @@
   "paxMin": 3,
   "paxMax": 9,
   "paxEvery": 8
+ },
+ "bank": {
+  "depRate": 0.005,
+  "depMax": 50000000,
+  "loanRate": 0.012,
+  "term": 10,
+  "loanBase": 2000000,
+  "loanPerStar": 100000,
+  "loanMax": 30000000,
+  "lateFee": 0.05,
+  "blockAfter": 3,
+  "minOp": 10000
  }
 }
