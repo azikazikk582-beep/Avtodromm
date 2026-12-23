@@ -78,7 +78,7 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 ## M9 — Hayot, xizmatlar va ko'chmas mulk
 - [ ] Ehtiyojlar
 - [ ] Uy/yer sotib olish va ijaraga berish
-- [x] Bank va kredit (9.28: omonat, kredit, kunlik foiz va to'lov, jarima, omonatdan undirish, yopiq kunlar foizi, soat o'chiq rejim; bank binosi — NBU minorasi, kredit faqat binoda; tests/headless/bank.js 37 tekshiruv, kompyuterda o'tdi; garov yo'q)
+- [x] Bank va kredit (9.29: omonat, kredit, kunlik foiz va to'lov, jarima, omonatdan undirish, yopiq kunlar foizi, soat o'chiq rejim; NBU minorasi (uzoqdan ko'rinadi), ichki zal va kassa, mashina garovi va undirish; tests/headless/bank.js 52 tekshiruv, kompyuterda o'tdi; uy garovi yo'q)
 - [x] Xarita hududidagi barcha OpenStreetMap binolari (9.28: 657 ta haqiqiy bino, 188 nomli joy; tests/headless/osm.js 12 tekshiruv)
 - [ ] Xaritani kengaytirish (foydalanuvchi bergan export.geojson: g'arbiy hudud, 6 919 bino, 3 212 yo'l)
 - [ ] Do'kon/restoran

@@ -66,11 +66,44 @@ ok('bino yonida piyoda: “Bankka kirish” tugmasi chiqadi',await p.locator('#a
 await T(()=>window.T.bank().bankSheet());await p.waitForTimeout(300);
 ok('telefonda kredit berilmaydi, binoga yo‘llaydi',await p.locator('#sheet button:has-text("Eng ko‘pi")').count()===0&&await p.locator('#sheet >> text=bank binosida').count()===1);
 await p.locator('#sheet >> text=Yopish').click();await p.waitForTimeout(300);
-await p.locator('#acts >> text=Bankka kirish').click();await p.waitForTimeout(400);
-ok('“Bankka kirish” bank oynasini ochadi',await p.locator('#sheet >> text=O‘zbekiston Milliy banki').count()>=1);
+ok('telefonda “Bankka yo‘l ko‘rsatish” tugmasi bor',await p.locator('#sheet button:has-text("Bankka yo‘l ko‘rsatish")').count()===1);
+await p.locator('#sheet >> text=Yopish').click().catch(()=>{});await p.waitForTimeout(300);
+// 9.29: ichki zal
+await p.locator('#acts >> text=Bankka kirish').click();await p.waitForTimeout(900);
+ok('“Bankka kirish” zalga olib kiradi',await ev('BKIN===true&&walk.x<-500'));
+ok('zalda: kassa orti va devor yopiq, o‘rta ochiq',await ev('solid(BK.ox,BK.oy-5)&&solid(BK.ox+13,BK.oy)&&!solid(BK.ox,BK.oy)'));
+ok('zal o‘rtasida amal yo‘q',JSON.parse(await ev('JSON.stringify(bankActs())')).length===0);
+await ev('walk.x=BK.ox+1;walk.y=BK.oy-3;0');await p.waitForTimeout(900);
+ok('kassa oldida “Kassaga murojaat” chiqadi',await p.locator('#acts >> text=Kassaga murojaat').count()===1);
+await p.locator('#acts >> text=Kassaga murojaat').click();await p.waitForTimeout(400);
+ok('kassada bank oynasi ochiladi, kredit tugmasi bor',await p.locator('#sheet >> text=O‘zbekiston Milliy banki').count()>=1&&await p.locator('#sheet button:has-text("Eng ko‘pi")').count()===1);
+await p.locator('#sheet >> text=Yopish').click();await p.waitForTimeout(300);
+await ev('walk.x=BK.ox+10;walk.y=BK.oy;0');await p.waitForTimeout(900);
+await p.locator('#acts >> text=Ko‘chaga chiqish').click();await p.waitForTimeout(600);
+ok('chiqishda piyoda bino yoniga qaytadi',await ev('BKIN===false&&Math.hypot(walk.x-1100,walk.y-862)<1'));
+// 9.29: mashina garovi
+{await ev('gar.cars.matiz=gar.cars.matiz||{};gar.car="kobalt";acct.dep=0;wallet.money=1000000;0');
+const v=await ev('carValue("matiz",carCond("matiz"))'),mx=await ev('bankPledgeMax("matiz")');
+ok('garov chegarasi = mashina qiymatining 60% i (10 mingga yaxlitlangan)',mx===Math.floor(v*0.6/10000)*10000&&mx>0);
+ok('haydalayotgan mashina garovga olinmaydi',await ev('bankPledgeMax("kobalt")')===0);
+ok('garov chegarasidan ortiq berilmaydi',await ev(`bankLoan(${mx+10000},"matiz")`)==='limit');
+ok('garovli kredit beriladi, garov yoziladi',await ev(`bankLoan(${mx},"matiz")`)==='ok'&&await ev('acct.pledge')==='matiz'&&await ev('wallet.money')===1000000+mx);
+ok('garovdagi mashina sotilmaydi',await ev('finishSale("matiz",500000,"t")')===false&&await ev('!!gar.cars.matiz'));
+await ev('wallet.money=100;0');await ev('bankDay();bankDay();0');
+ok('2 marta o‘tkazilganda mashina hali joyida',await ev('!!gar.cars.matiz&&acct.miss===2'));
+const L=await ev('(()=>{const i=Math.round(acct.loan*BANK.loanRate),pay=Math.min(acct.loan,acct.inst)+i;return acct.loan+i+Math.round(pay*BANK.lateFee)})()');
+await ev('bankDay();0');const z=JSON.parse(await ev('JSON.stringify({car:!!gar.cars.matiz,loan:acct.loan,pl:acct.pledge,m:wallet.money,miss:acct.miss,cur:gar.car})'));
+ok('3-marta: mashina bankka o‘tadi, qiymati qarzdan chegiriladi',z.car===false&&z.pl===null&&z.cur==='kobalt'&&(L>v?(z.loan===L-v&&z.m===100):(z.loan===0&&z.m===100+(v-L)&&z.miss===0)));
+console.log('   garov: qiymat',v,'qarz',L,'→ qoldi',z.loan,'naqd',z.m);
+await ev('wallet.money=90000000;bankRepay(99000000);gar.cars.matiz={};wallet.money=1000000;0');
+await ev(`bankLoan(${await ev('bankPledgeMax("matiz")')},"matiz");delete gar.cars.kobalt;gar.car="matiz";0`);
+ok('oxirgi mashina olib qo‘yilmaydi',await ev('bankSeize()')===false&&await ev('!!gar.cars.matiz'));
+await ev('gar.cars.kobalt={};gar.car="kobalt";wallet.money=90000000;bankRepay(99000000);0');
+ok('to‘liq to‘langanda garov bo‘shaydi',await ev('acct.pledge===null&&acct.loan===0'));
+await ev('delete gar.cars.matiz;saveGar();acct.dep=2000000;saveBank();wallet.money=10000000;saveWallet();0')}
 await ev('walk.x=1200;walk.y=1000;0');await p.waitForTimeout(900);
 ok('binodan uzoqda tugma yo‘q',await p.locator('#acts >> text=Bankka kirish').count()===0)}
-await p.screenshot({path:'bank1.png'});
+await ev('bankSheet(true);0');await p.waitForTimeout(300);await p.screenshot({path:'bank1.png'});
 const keep=await S();
 ok('Bank oynasi: omonat va kredit bo‘limlari ko‘rinadi',await p.locator('#sheet span:text-is("Omonatda")').count()===1&&await p.locator('#sheet button:has-text("Eng ko‘pi")').count()===1);
 const m1=(await S()).m;await p.locator('#sheet button').filter({hasText:'+ 100'}).first().click();await p.waitForTimeout(400);
