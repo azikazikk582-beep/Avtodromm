@@ -80,7 +80,7 @@ jobs:
                   minSdk 24
                   targetSdk 35
                   versionCode ${{ github.run_number }}
-                  versionName '9.24'
+                  versionName '9.25'
               }
           }
           EOF

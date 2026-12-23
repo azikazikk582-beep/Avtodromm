@@ -56,7 +56,7 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [ ] NPC taksining yo'l bo'ylab kelishi
 - [ ] O'yinchini olib borish
 - [ ] Safar to'lovi va bekor qilish
-- [ ] Testlar
+- [x] Testlar (tests/headless/mt.js, kompyuterda o'tdi)
 
 ## M7 — Avtobuslar
 - [x] Bekatlar va yo'nalish ma'lumotlari (2 yo'nalish: 12, 25; kod ichida `BUS`, `data/` ga ko'chirilmagan)
@@ -67,12 +67,12 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [ ] Testlar
 
 ## M8 — Metro
-- [ ] Birinchi metro bekatlari
-- [ ] Platforma va tunnel
-- [ ] Poyezd jadvali va harakati
-- [ ] Chipta va turniket
-- [ ] Poyezdga chiqish/tushish
-- [ ] Yo'lovchi NPC'lar
+- [x] Birinchi metro bekatlari (6 bekat, kirish pavilyoni, xaritada)
+- [ ] Platforma va tunnel (STUB: platforma menyu ko'rinishida, 3D tunnel yo'q)
+- [x] Poyezd jadvali (har 2 daq, ikki yo'nalish; poyezd 3D ko'rinmaydi — QISMAN)
+- [x] Chipta (Economy, 1 700; turniket yo'q — QISMAN)
+- [x] Poyezdga chiqish/tushish
+- [ ] Yo'lovchi NPC'lar (STUB: faqat platformadagi son)
 - [ ] Testlar
 
 ## M9 — Hayot, xizmatlar va ko'chmas mulk

@@ -368,7 +368,7 @@ const EventBus=(()=>{const h=new Map();return{
   off(e,f){const a=h.get(e);if(a)h.set(e,a.filter(x=>x!==f))},
   emit(e,...a){for(const f of h.get(e)||[]){try{f(...a)}catch(x){console.error("EventBus",e,x)}}}}})();
 /* narx, tarif va balanslar: data/game.json dan (tools/inline_data.py shu yerga joylaydi) */
-const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":400000,"matiz":150000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":1500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}}}/*END*/;
+const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":400000,"matiz":150000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":1500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}},"metro":{"fare":1700,"speed":30,"headway":120,"dwell":20,"gap":200,"line":{"no":"M","name":"Chilonzor yo‘nalishi","col":"#c62f2f"},"names":["Chilonzor","Novza","Milliy bog‘","Xalqlar do‘stligi","Paxtakor","Mustaqillik maydoni","Amir Temur xiyoboni"]}}/*END*/;
 const DBG={dc:0,tri:0,ldc:0,ltri:0};
 let dbgEl=null;
 const Store={
@@ -3062,6 +3062,7 @@ function drawMan(o,x,y,a,P_){
 
 function walkStep(dt){
   const w=walk;w.t+=dt;let moved=0;
+  if(w.phase==="metro"){w.v=0;w.amp=0;w.run=0;return}
   if(w.phase==="bus"&&BUS.ride){const b=BUS.ride.b;w.x=b.x;w.y=b.y;w.a=b.a;w.v=0;w.amp=0;w.run=0;return}
   const before=[w.x,w.y];
   if(w.phase==="out"){
@@ -3103,7 +3104,7 @@ function walkStep(dt){
   }else foam=Math.max(0,foam-dt*.6);
 }
 function paintWalker(o){
-  if(!walk||walk.phase==="bus")return;
+  if(!walk||walk.phase==="bus"||walk.phase==="metro")return;
   const w=walk;
   const open=w.phase==="out"?Math.min(1,w.t/.4)*(w.t>1.15?Math.max(0,1-(w.t-1.15)/.3):1):w.phase==="in"?Math.min(1,w.t/.35)*(w.t>1.1?Math.max(0,1-(w.t-1.1)/.3):1):0;
   if(open>0){
@@ -3211,6 +3212,7 @@ const ICON={
   biz:["#1457c2",'<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5"/>'],
   service:["#56606e",'<path d="M14 6a4 4 0 0 1 5-3l-3 3 2 2 3-3a4 4 0 0 1-5 5L8 19a2.100 2.100 0 0 1-3-3l9-9z"/>'],
   bank:["#0f8f9d",'<path d="M3 9l9-6 9 6zM5 11v7M10 11v7M14 11v7M19 11v7M3 21h18"/>'],
+  metro:["#c62f2f",'<path d="M4 20L8 5l4 9 4-9 4 15"/>'],
   bus:["#1f6fd0",'<path d="M5 4h14v13H5zM5 11h14M8 17v3M16 17v3M8 14h.01M16 14h.01"/>'],
   market:["#b3541e",'<path d="M3 13l2-6h14l2 6M3 13v5h18v-5M3 13h18M7 18v2M17 18v2M7 10h3M14 10h3"/>'],
   season:["#3f7fd8",'<path d="M12 2v20M3.500 7l17 10M3.500 17l17-10M9 4l3 3 3-3M9 20l3-3 3 3"/>']};
@@ -3221,7 +3223,7 @@ function openPhone(){
   const box=$("phone"),grid=$("pGrid");box.hidden=false;grid.innerHTML="";
   const d=new Date();$("pTime").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("pBal").textContent=som(wallet.money);
   const apps=[["taxi","Taksi",()=>{appKind="taxi";appSheet()}],["courier","Kuryer",()=>{appKind="courier";appSheet()}],["map","Karta",openMap],["places","Joylar",sightsSheet],
-    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["bus","Avtobus",busSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["market","Bozor",()=>marketSheet()],["set","Sozlama",settingsSheet],["prava","Prava",pravaSheet],["park","Park",parkSheet],["vip","Safarlar",vipSheet],["serv","Servis ishi",workSheet]];
+    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["bus","Avtobus",busSheet],["metro","Metro",metroSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["market","Bozor",()=>marketSheet()],["set","Sozlama",settingsSheet],["prava","Prava",pravaSheet],["park","Park",parkSheet],["vip","Safarlar",vipSheet],["serv","Servis ishi",workSheet]];
   for(const[k,n,fn]of apps){const b=document.createElement("button");b.type="button";
     b.innerHTML='<i style="background:'+ICON[k][0]+'"><svg viewBox="0 0 24 24">'+ICON[k][1]+'</svg></i><span>'+n+'</span>';b.onclick=()=>{box.hidden=true;fn()};grid.append(b)}
 }
@@ -4223,7 +4225,7 @@ function rtInit(){
       ap.push({e,tx,ty,w:e.w,axis:Math.abs(tx)>Math.abs(ty)?1:0})}
     if(ap.length<2)continue;
     const s={n,x,y,ap};RT.sig.push(s);RT.sigAt.set(n,s);const k=ci+","+cj;let a=sgrid.get(k);if(!a)sgrid.set(k,a=[]);a.push(s)}
-  rtPois();rtSights();rtLamps();rtProps();busInit();
+  rtPois();rtSights();rtLamps();rtProps();busInit();metroInit();
 }
 /* ---- places: stations, shops, workshops ---- */
 const POIN={benzin:6,gaz:4,shop:8,pharm:5,bakery:5,servis:3};
@@ -4316,7 +4318,7 @@ function rtMesh(o){
   for(const[x,y,dx,dy]of RT.lamps){cube(o,x-.09,0,y-.09,x+.09,6,y+.09,rgb("#59616d"));
     cube(o,Math.min(x,x+dx*1.4)-.05,5.9,Math.min(y,y+dy*1.4)-.05,Math.max(x,x+dx*1.4)+.05,6.02,Math.max(y,y+dy*1.4)+.05,rgb("#59616d"));
     cube(o,x+dx*1.4-.28,5.72,y+dy*1.4-.28,x+dx*1.4+.28,5.92,y+dy*1.4+.28,rgb("#fff0c0",3))}
-  busStopsMesh(o);
+  busStopsMesh(o);metroStationsMesh(o);
 }
 function rtGlow(g_){
   if(sky!=="night")return;
@@ -4497,7 +4499,7 @@ function rtOverlay(c,k){
   c.textAlign="center";c.textBaseline="middle";
   for(const p of RT.pois){const pl=PLACE[p.t];c.fillStyle=pl.c;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill();c.strokeStyle="#fff";c.lineWidth=1.5/k;c.stroke();
     c.fillStyle="#fff";c.font="800 "+r*1.2+"px Overpass,sans-serif";c.fillText(pl.s[0]+(p.t==="gaz"?"Z":""),p.x,p.y+r*.05)}
-  busOverlay(c,k,r);
+  busOverlay(c,k,r);metroOverlay(c,k,r);
   for(const s of RT.sights){c.fillStyle="#f4b400";c.beginPath();c.arc(s.x,s.y,r*.55,0,7);c.fill()}
   const pts=route();if(pts&&pts.length>1){c.strokeStyle="#25e07c";c.lineWidth=Math.max(3,5/k);c.lineJoin="round";c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
   for(const f of fares){c.fillStyle="#ffc400";c.beginPath();c.arc(f.x,f.y,r*.6,0,7);c.fill()}
@@ -4720,6 +4722,122 @@ function busSheet(){
       const c=el("div",null,"card2");c.append(el("span",a.L.no+" · "+a.st.name+" · "+Math.round(a.d)+" m"),el("b",eta===null?"—":"~"+Math.max(1,Math.round(eta/BUS.speed/60))+" daq"));box.append(c)}
   }
   btn(box,"Yopish",back);
+}
+
+/* ---- M8: metro (1 liniya): kirish pavilyonlari, chipta (Economy), platforma, jadval, poyezd, tushish ---- */
+const MET=Object.assign({ready:false,st:[],ride:null,ticket:null,tick:null},GAME_DATA.metro);
+const metNow=()=>performance.now()/1000;
+function metroInit(){
+  if(MET.ready)return;MET.ready=true;
+  const st0=REAL.start,sg=RT.sig.filter(s=>RT.comp[s.n]===RT.main);if(sg.length<8)return;
+  const s0=sg.reduce((a,b)=>Math.hypot(b.x-st0[0],b.y-st0[1])<Math.hypot(a.x-st0[0],a.y-st0[1])?b:a);
+  const cands=sg.map(s=>({s,d:Math.hypot(s.x-s0.x,s.y-s0.y)})).filter(c=>c.d>600&&c.d<1500).sort((a,b)=>b.d-a.d);
+  for(const c of cands.slice(0,20)){
+    const f=busPath(s0.n,c.s.n);if(!f)continue;
+    const out=[];let acc=MET.gap*.5,prev=null;
+    for(let i=0;i<f.length-1&&out.length<MET.names.length;i++){
+      const q=RT.adj[f[i]].find(q=>q.to===f[i+1]);if(!q)continue;const e=q.e;acc+=e.len;if(acc<MET.gap||e.len<30)continue;
+      const dx=(RT.nx[f[i+1]]-RT.nx[f[i]])/e.len,dy=(RT.ny[f[i+1]]-RT.ny[f[i]])/e.len;
+      let put=false;
+      for(const fr of[.5,.35,.65]){if(put)break;for(const sd of[1,-1]){
+        const off=e.w/2+5,x=RT.nx[f[i]]+dx*e.len*fr-dy*off*sd,y=RT.ny[f[i]]+dy*e.len*fr+dx*off*sd;
+        if(inBld(x,y)||RT.pois.some(p=>Math.hypot(p.x-x,p.y-y)<10)||BUS.L.some(L=>L.stops.some(s=>Math.hypot(s.x-x,s.y-y)<10)))continue;
+        out.push({x,y,a:Math.atan2(dy,dx),sd,e});acc=0;put=true;break}}
+    }
+    if(out.length>=4){
+      out.forEach((s,k)=>{s.k=k;s.n=MET.names[k];s.d=k?(out[k-1].d+Math.hypot(s.x-out[k-1].x,s.y-out[k-1].y)):0;delete s.e});
+      MET.st=out;break}
+  }
+}
+/* poyezd jadvali: yo'nalish 1 = 0 -> oxirgi, -1 = oxirgi -> 0. Poyezdlar terminaldan har `headway` sekundda chiqadi */
+function metArr(i,dir,now){
+  const n=MET.st.length,idx=dir>0?i:n-1-i,base=(dir>0?MET.st[i].d:MET.st[n-1].d-MET.st[i].d)/MET.speed+idx*MET.dwell,off=dir>0?0:MET.headway/2;
+  const k=Math.ceil((now-off-base-MET.dwell)/MET.headway);return off+k*MET.headway+base;
+}
+const metEta=(i,dir)=>{const a=metArr(i,dir,metNow());return a-metNow()};
+function metrNear(){
+  if(!walk||walk.phase!=="walk")return null;
+  for(const s of MET.st)if(Math.hypot(s.x-walk.x,s.y-walk.y)<10)return s;return null;
+}
+function metroStationsMesh(o){
+  metroInit();
+  for(const s of MET.st){const t=[];
+    poly(t,[[-3,.012,-2.5],[3,.012,-2.5],[3,.012,2.5],[-3,.012,2.5]],rgb("#9a9fa6"));
+    for(const x of[-2.6,2.6])for(const z of[-2.1,2.1])cube(t,x-.15,0,z-.15,x+.15,3.1,z+.15,rgb("#d8d3c8"));
+    cube(t,-3.2,3.1,-2.7,3.2,3.4,2.7,rgb("#c62f2f"));cube(t,-3,3.4,-2.5,3,3.5,2.5,rgb("#e7e2d6"));
+    cube(t,-1.4,.02,-1.6,1.4,.06,1.6,rgb("#1b1f26"));
+    for(let k=0;k<5;k++)cube(t,-1.4,.06+k*.03,-1.6+k*.25,1.4,.1+k*.03,-1.4+k*.25,rgb("#3a3f48"));
+    cube(t,2.4,3.5,-.2,2.6,5.1,.2,rgb("#7c8591"));
+    busSign(t,2.8,0,"M",MET.line.col);
+    rtXf(t,s.x,s.y,s.a,o)}
+}
+function metroOverlay(c,k,r){
+  if(MET.st.length<2)return;
+  c.strokeStyle=MET.line.col;c.globalAlpha=.85;c.lineWidth=Math.max(2,3.2/k);c.setLineDash([6/k,4/k]);c.beginPath();
+  MET.st.forEach((s,i)=>i?c.lineTo(s.x,s.y):c.moveTo(s.x,s.y));c.stroke();c.setLineDash([]);c.globalAlpha=1;
+  for(const s of MET.st){c.fillStyle=MET.line.col;c.beginPath();c.arc(s.x,s.y,r*.9,0,7);c.fill();c.strokeStyle="#fff";c.lineWidth=2/k;c.stroke();
+    c.fillStyle="#fff";c.font="800 "+r*1.1+"px Overpass,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("M",s.x,s.y+r*.05)}
+}
+function metroSheet(){
+  metroInit();
+  const s=sheet("Metro · "+MET.line.name),box=el("div",null,"list");s.append(box);
+  const back=()=>{clearInterval(MET.tick);$("sheet").hidden=true;start()};
+  if(MET.st.length<2){box.append(el("p","Bu hududda metro yo‘q","note"));btn(box,"Yopish",back);return}
+  const fmt=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+  const live=fn=>{clearInterval(MET.tick);fn();MET.tick=setInterval(()=>{if($("sheet").hidden){clearInterval(MET.tick);return}fn()},500)};
+  const R=MET.ride;
+  if(R&&R.phase==="plat"){          /* platformada kutish */
+    const st=MET.st[R.i],n=MET.st.length,info=el("p","","note"),act=el("div");box.append(info,act);
+    const render=()=>{
+      act.innerHTML="";
+      for(const dir of[1,-1]){if((dir>0&&R.i===n-1)||(dir<0&&R.i===0))continue;
+        const to=MET.st[dir>0?n-1:0].n,a=metArr(R.i,dir,metNow()),eta=a-metNow(),here=eta<=0&&eta>-MET.dwell;
+        const row=el("div",null,"card2");row.append(el("span","→ "+to+(here?" · poyezd keldi":" · "+fmt(eta)+" dan keyin")));
+        if(here)btn(row,"Chiqish",()=>{metBoard(R,dir)});act.append(row)}
+      info.textContent=st.n+" bekati · platforma · chipta amal qiladi · platformada "+(3+Math.floor((metNow()/20+R.i*7)%9))+" yo‘lovchi";
+    };
+    live(render);btn(box,"Ko‘chaga chiqish (chipta qaytmaydi)",()=>{MET.ride=null;metExit(st);back()});
+    btn(box,"Yopish",back);
+  }else if(R&&R.phase==="ride"){    /* yo'lda */
+    const info=el("p","","note"),bar=el("div",null,"bar"),act=el("div");box.append(info,act);
+    const render=()=>{
+      const left=R.arrive-metNow();
+      if(left<=0){R.phase="out";clearInterval(MET.tick);tone(880,.2,"triangle",.16);toast(MET.st[R.dest].n+" bekati",3);metroSheet();return}
+      const el_=metNow()-(R.arrive-R.total),nxt=(R.tgt.find(t=>t.off>el_)||R.tgt[R.tgt.length-1]).k;
+      info.textContent="Poyezd "+MET.st[R.dir>0?MET.st.length-1:0].n+" tomon · keyingi: "+MET.st[nxt].n+" · "+MET.st[R.dest].n+"gacha "+fmt(left);
+      bar.style.cssText="height:8px;border-radius:4px;background:linear-gradient(90deg,"+MET.line.col+" "+Math.round(100*(1-left/R.total))+"%,#2a3039 0)";
+    };
+    live(render);btn(box,"Yopish (safar davom etadi)",back);
+  }else if(R&&R.phase==="out"){
+    box.append(el("p",MET.st[R.dest].n+" bekatiga yetib keldingiz","note"));
+    btn(box,"Ko‘chaga chiqish",()=>{const d=MET.st[R.dest];MET.ride=null;metExit(d);EventBus.emit("metro-alight",d);back()});
+  }else{                            /* ko'chada */
+    const near=metrNear();
+    if(near)btn(box,near.n+" · chipta olish va kirish ("+som(MET.fare)+")",()=>{
+      if(!ecoOut(MET.fare,"Metro chiptasi ("+near.n+")")){toast("Chipta uchun pul yetarli emas ("+som(MET.fare)+")",3);return}
+      stats.metro=(stats.metro||0)+1;MET.ride={phase:"plat",i:near.k};walk.phase="metro";washing=false;
+      EventBus.emit("metro-enter",near);tone(660,.1,"triangle",.12);metroSheet()});
+    else box.append(el("p",walk?"Metro kirishiga (qizil “M” pavilyon) 10 m ga yaqinlashing.":"Metroga kirish uchun mashinadan tushib (Tushish), kirishga piyoda boring.","note"));
+    const me=walk?[walk.x,walk.y]:pt(car,1.3,0);
+    MET.st.map(s=>({s,d:Math.hypot(s.x-me[0],s.y-me[1])})).sort((a,b)=>a.d-b.d).forEach(({s,d})=>{
+      const c=el("div",null,"card2");c.append(el("span",s.k+1+". "+s.n+" · "+Math.round(d)+" m"),el("b",d<10?"shu yerda":"~"+Math.max(1,Math.round(d/5/60))+" daq"));
+      c.onclick=()=>{nav={x:s.x,y:s.y,n:s.n+" metro"};back();toast("Yo‘l ko‘rsatilmoqda: "+s.n+" metro",3)};box.append(c)});
+    box.append(el("p","Bekatni bossangiz yo‘l ko‘rsatiladi. Poyezd har "+Math.round(MET.headway/60)+" daqiqada.","note"));
+    btn(box,"Yopish",back);
+  }
+}
+function metBoard(R,dir){
+  const n=MET.st.length,tgt=[];for(let k=R.i+dir;k>=0&&k<n;k+=dir)tgt.push(k);
+  const s=sheet("Qayerga boramiz?"),box=el("div",null,"list");s.append(box);
+  const t0=metArr(R.i,dir,metNow());
+  tgt.forEach(k=>{const dt=Math.abs(MET.st[k].d-MET.st[R.i].d)/MET.speed+(Math.abs(k-R.i)-1)*MET.dwell;
+    btn(box,MET.st[k].n+" · "+Math.round(dt)+" soniya",()=>{
+      MET.ride={phase:"ride",i:R.i,dir,dest:k,t0,total:dt,arrive:metNow()+dt,tgt:tgt.map(q=>({k:q,off:Math.abs(MET.st[q].d-MET.st[R.i].d)/MET.speed+(Math.abs(q-R.i)-1)*MET.dwell}))};EventBus.emit("metro-board",MET.st[R.i],MET.st[k]);tone(520,.1,"triangle",.12);metroSheet()})});
+  btn(box,"Orqaga",()=>metroSheet());
+}
+function metExit(st){
+  if(!walk)return;let x=st.x,y=st.y;const nx=-Math.sin(st.a)*st.sd,ny=Math.cos(st.a)*st.sd;x-=nx*3.8;y-=ny*3.8;if(solid(x,y)){x=st.x;y=st.y}
+  walk.x=x;walk.y=y;walk.phase="walk";walk.v=0;toast(st.n+" metro: ko‘chadasiz",3);
 }
 
 function stage6Tick(dt){realTick(dt);stage9Tick(dt);chatTick(dt);clockTick(dt);weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}

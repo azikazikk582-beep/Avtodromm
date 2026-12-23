@@ -194,5 +194,26 @@
    "b": "mid",
    "v": "small"
   }
+ },
+ "metro": {
+  "fare": 1700,
+  "speed": 30,
+  "headway": 120,
+  "dwell": 20,
+  "gap": 200,
+  "line": {
+   "no": "M",
+   "name": "Chilonzor yo‘nalishi",
+   "col": "#c62f2f"
+  },
+  "names": [
+   "Chilonzor",
+   "Novza",
+   "Milliy bog‘",
+   "Xalqlar do‘stligi",
+   "Paxtakor",
+   "Mustaqillik maydoni",
+   "Amir Temur xiyoboni"
+  ]
  }
 }
