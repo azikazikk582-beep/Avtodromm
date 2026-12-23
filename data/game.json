@@ -979,5 +979,20 @@
     1018.1
    ]
   ]
+ },
+ "west": {
+  "seed": 20261224,
+  "gap": 260,
+  "sigMin": 9,
+  "pois": {
+   "benzin": 10,
+   "gaz": 7,
+   "shop": 14,
+   "pharm": 8,
+   "bakery": 8,
+   "servis": 5
+  },
+  "doors": 1500,
+  "lamps": 350
  }
 }

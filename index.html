@@ -369,7 +369,7 @@ const EventBus=(()=>{const h=new Map();return{
   off(e,f){const a=h.get(e);if(a)h.set(e,a.filter(x=>x!==f))},
   emit(e,...a){for(const f of h.get(e)||[]){try{f(...a)}catch(x){console.error("EventBus",e,x)}}}}})();
 /* narx, tarif va balanslar: data/game.json dan (tools/inline_data.py shu yerga joylaydi) */
-const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":156100000,"matiz":100000000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":2500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}},"metro":{"fare":2500,"speed":30,"headway":120,"dwell":20,"gap":200,"line":{"no":"M","name":"Chilonzor yo‘nalishi","col":"#c62f2f"},"names":["Chilonzor","Novza","Milliy bog‘","Xalqlar do‘stligi","Paxtakor","Mustaqillik maydoni","Amir Temur xiyoboni"],"paxMin":3,"paxMax":9,"paxEvery":8},"bank":{"depRate":0.000504,"depMax":5000000000,"loanRate":0.000753,"term":365,"loanBase":10000000,"loanPerStar":1000000,"loanMax":96000000,"lateFee":0.05,"blockAfter":30,"minOp":100000,"offMax":7,"door":42,"ltv":0.75,"farAt":95,"farMax":1500,"fogCap":0.78,"pledgeRate":0.000603,"pledgeTerm":1095,"pledgeMax":3000000000,"ltvHome":0.75,"steps":[1000000,10000000],"loanSteps":[10000000,50000000],"repayStep":1000000},"prices":{"_izoh":"Real narxlar, 2026-yil dekabr. Manbalar va tekshirilmagan bandlar: docs/PRICES.md","start":500000,"bhm":440000,"fine":{"speed":1,"red":2},"fuel":{"benzin":14100,"gaz":5700,"zaryad":2500},"fuelUse":{"benzin":0.0015,"gaz":0.0017,"zaryad":0.003,"idle":0.0015},"taxi":{"min":4600,"perKm":1050,"perMin":500,"minPerKm":2,"scale":20,"courierK":1.3,"vipK":2.5},"cars":{"matiz":31000000},"paints":[0,3000000,2000000,4000000,4000000,4500000,6000000,7500000],"tuning":{"rim":2300000,"spoiler":1200000,"exh":2750000,"tint":3520000,"neon":3500000,"low":2400000,"engine":7500000,"brakes":1400000,"tyres":2100000},"homes":{"h1":990000000,"h2":3670000000,"h3":9169000000},"rent":{"h1":260000,"h2":400000,"h3":520000},"shops":{"s1":[65000000,3000],"s2":[140000000,25000],"s3":[1500000000,60000]},"park":[31000000,40000000,55000000,75000000,100000000],"look":{"shirt":120000,"cap":40000,"glasses":60000,"watch":150000},"service":{"repairPct":60000,"oil":650000,"flat":40000,"tyres":2100000,"wash":60000},"pace":[1,3,10],"paceDefault":1,"letK":0.9,"homeSellK":0.95},"needs":{"foodMin":720,"restMin":1200,"warn":0.25,"ambHours":4,"ambRestore":0.6,"sleepHours":8,"sleepFood":0.25,"meals":[["Osh (1 porsiya)",30000,0.6],["Kafeda tushlik",60000,1],["Non va choy",10000,0.3]],"homeMeal":["Uy ovqati",17000,0.7],"deliveryK":1.3,"hotel":300000},"cafe":{"door":20,"menu":[["Non va choy",10000,0.3,10],["Osh (1 porsiya)",30000,0.6,20],["Tushlik (kafe)",60000,1,30],["Restoran: 3 xil taom",200000,1,60,0.1]],"list":[["Fish and Bread",38.5,1451.0],["Опера",52.5,1406.1],["Brasserie Park",59.9,1382.3],["Shavi Coffee Roasters",129.3,1181.4],["Феруза",138.6,1157.7],["ТАМ ХАМ - ПИРОЖКИ",142.3,1470.9],["Дустлар",195.4,1486.9],["Do'stlar - sevgi va sadoqat bilan",206.2,1538.0],["New World Pizza Bakery",284.6,1219.4],["ОГНИ ТАШКЕНТА",350.6,1254.7],["Ijod Cafe",355.3,678.0],["Florya",377.0,1259.9],["Bon!",405.8,1756.6],["Multimafe",412.1,1151.4],["BBQ burger",424.7,1094.0],["Бухара",469.8,45.5],["Nayat Art Restaurant",530.7,1019.8],["Ош Макон (бывший ресторан \"Украина\")",541.6,1803.2],["Тет-а-тет",548.1,915.3],["Навват",570.9,1050.8],["Aksu",618.6,318.0],["Dolcetta",625.3,1027.0],["Uzbekona",643.3,1033.7],["Shinam (\"Эмка\", \"Дно\")",694.0,1210.7],["Sette Restaurant & Bar",718.9,509.8],["Xiva",728.1,524.2],["Yoshlik",777.0,762.1],["Credo",811.2,911.4],["Ugolok",844.5,926.7],["Basilic",854.3,1898.7],["Кристал Гарден",889.2,615.7],["Turandot",923.4,1724.6],["Gloria Jean's Coffees",960.0,418.9],["Opera",975.0,423.4],["CityGrill",1012.3,1845.3],["Плов Poytaxt",1019.4,1880.6],["Nomdor",1023.5,1875.1],["Смокин Терраса",1029.0,1862.8],["Osteri Mario",1029.9,1279.9],["Joints",1036.4,1837.7],["Asiana",1038.6,314.1],["Shvili",1052.9,1291.4],["Timekeeper",1074.0,1802.1],["Feed Up",1095.4,999.3],["[KU:] ramen izakaya bar",1122.4,605.8],["plov-somsa.uz",1165.5,1483.0],["Roni Napoletana",1169.1,1461.3],["Book Cafe",1170.3,1459.4],["PALETE",1179.0,1812.9],["EVOS",1182.2,129.4],["Hot-Dogi-Dogi",1185.1,1508.5],["Ember & Embar",1187.0,673.8],["Dot donuts",1191.1,1504.9],["Uzbechka",1196.2,1053.2],["Black Bear Kofi",1200.5,1498.4],["Granat",1202.1,1491.1],["Тепло",1206.2,1487.8],["FoodMall",1235.5,1880.8],["Abark",1236.9,1755.5],["Tarelka Bistro Orient",1264.3,85.1],["Кафе 1991",1266.7,904.4],["Oqtepa Lavash",1294.3,1692.7],["Costa Coffee",1306.7,1517.1],["KFC",1322.0,1543.9],["Canteen",1334.8,1665.6],["EVOS",1352.6,1820.4],["Otto",1391.4,714.6],["Bon!",1394.8,1741.3],["Инцир",1415.3,332.9],["BroccoliPark",1432.8,1014.7],["Раж Капур",1445.8,1129.7],["Сыроварня",1452.1,1034.7],["Goodman Steakehouse",1466.5,687.4],["Assorti",1469.2,1089.9],["Brauhaus",1485.4,711.3],["Васаби",1492.6,724.9],["Ёлки-Палки",1508.8,749.1],["B&B",1510.5,1796.6],["Saad doner",1516.3,334.3],["Abi Central",1518.3,320.5],["Paj",1527.7,339.9],["Шашлык",1557.2,282.1],["CoffeeMilk",1561.9,1963.1],["Rayhon",1564.9,866.6],["Kuzu",1587.9,1246.4],["Belle Maman",1588.5,1221.3],["СУЛТАН САРАЙ",1597.6,1161.1],["PIE REPUBLIC",1598.5,1152.0],["Maffin",1601.9,688.8],["Теппаньяки",1602.3,1123.9],["Cavern club",1603.8,1110.7],["Хот дог",1610.8,651.4],["Bonte",1648.1,1035.9],["Саодат ресторан",1684.1,1033.9],["TaSushi",1734.8,1145.7],["Studio",1749.9,1782.4],["Friends",1772.6,1274.8],["Street Burger",1786.4,1204.2],["Bibigon",1795.7,1061.3],["KFC",1808.8,1024.3],["apexpizza",1820.1,1023.5],["Safia",1825.8,530.7],["Дом #39",1834.1,1065.2],["Maliki",1842.1,1763.6],["Testo",1845.3,1653.1],["Бургер Сити",1852.1,1055.0],["Сундук",1856.0,1745.4],["Ели Пели",1860.9,1996.7],["Street 77",1870.0,681.4],["Шеф бургер",1894.6,1018.9],["Bellissimo",1901.4,1018.6],["WOK",1911.4,1018.1]]}}/*END*/;
+const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":156100000,"matiz":100000000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":2500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}},"metro":{"fare":2500,"speed":30,"headway":120,"dwell":20,"gap":200,"line":{"no":"M","name":"Chilonzor yo‘nalishi","col":"#c62f2f"},"names":["Chilonzor","Novza","Milliy bog‘","Xalqlar do‘stligi","Paxtakor","Mustaqillik maydoni","Amir Temur xiyoboni"],"paxMin":3,"paxMax":9,"paxEvery":8},"bank":{"depRate":0.000504,"depMax":5000000000,"loanRate":0.000753,"term":365,"loanBase":10000000,"loanPerStar":1000000,"loanMax":96000000,"lateFee":0.05,"blockAfter":30,"minOp":100000,"offMax":7,"door":42,"ltv":0.75,"farAt":95,"farMax":1500,"fogCap":0.78,"pledgeRate":0.000603,"pledgeTerm":1095,"pledgeMax":3000000000,"ltvHome":0.75,"steps":[1000000,10000000],"loanSteps":[10000000,50000000],"repayStep":1000000},"prices":{"_izoh":"Real narxlar, 2026-yil dekabr. Manbalar va tekshirilmagan bandlar: docs/PRICES.md","start":500000,"bhm":440000,"fine":{"speed":1,"red":2},"fuel":{"benzin":14100,"gaz":5700,"zaryad":2500},"fuelUse":{"benzin":0.0015,"gaz":0.0017,"zaryad":0.003,"idle":0.0015},"taxi":{"min":4600,"perKm":1050,"perMin":500,"minPerKm":2,"scale":20,"courierK":1.3,"vipK":2.5},"cars":{"matiz":31000000},"paints":[0,3000000,2000000,4000000,4000000,4500000,6000000,7500000],"tuning":{"rim":2300000,"spoiler":1200000,"exh":2750000,"tint":3520000,"neon":3500000,"low":2400000,"engine":7500000,"brakes":1400000,"tyres":2100000},"homes":{"h1":990000000,"h2":3670000000,"h3":9169000000},"rent":{"h1":260000,"h2":400000,"h3":520000},"shops":{"s1":[65000000,3000],"s2":[140000000,25000],"s3":[1500000000,60000]},"park":[31000000,40000000,55000000,75000000,100000000],"look":{"shirt":120000,"cap":40000,"glasses":60000,"watch":150000},"service":{"repairPct":60000,"oil":650000,"flat":40000,"tyres":2100000,"wash":60000},"pace":[1,3,10],"paceDefault":1,"letK":0.9,"homeSellK":0.95},"needs":{"foodMin":720,"restMin":1200,"warn":0.25,"ambHours":4,"ambRestore":0.6,"sleepHours":8,"sleepFood":0.25,"meals":[["Osh (1 porsiya)",30000,0.6],["Kafeda tushlik",60000,1],["Non va choy",10000,0.3]],"homeMeal":["Uy ovqati",17000,0.7],"deliveryK":1.3,"hotel":300000},"cafe":{"door":20,"menu":[["Non va choy",10000,0.3,10],["Osh (1 porsiya)",30000,0.6,20],["Tushlik (kafe)",60000,1,30],["Restoran: 3 xil taom",200000,1,60,0.1]],"list":[["Fish and Bread",38.5,1451.0],["Опера",52.5,1406.1],["Brasserie Park",59.9,1382.3],["Shavi Coffee Roasters",129.3,1181.4],["Феруза",138.6,1157.7],["ТАМ ХАМ - ПИРОЖКИ",142.3,1470.9],["Дустлар",195.4,1486.9],["Do'stlar - sevgi va sadoqat bilan",206.2,1538.0],["New World Pizza Bakery",284.6,1219.4],["ОГНИ ТАШКЕНТА",350.6,1254.7],["Ijod Cafe",355.3,678.0],["Florya",377.0,1259.9],["Bon!",405.8,1756.6],["Multimafe",412.1,1151.4],["BBQ burger",424.7,1094.0],["Бухара",469.8,45.5],["Nayat Art Restaurant",530.7,1019.8],["Ош Макон (бывший ресторан \"Украина\")",541.6,1803.2],["Тет-а-тет",548.1,915.3],["Навват",570.9,1050.8],["Aksu",618.6,318.0],["Dolcetta",625.3,1027.0],["Uzbekona",643.3,1033.7],["Shinam (\"Эмка\", \"Дно\")",694.0,1210.7],["Sette Restaurant & Bar",718.9,509.8],["Xiva",728.1,524.2],["Yoshlik",777.0,762.1],["Credo",811.2,911.4],["Ugolok",844.5,926.7],["Basilic",854.3,1898.7],["Кристал Гарден",889.2,615.7],["Turandot",923.4,1724.6],["Gloria Jean's Coffees",960.0,418.9],["Opera",975.0,423.4],["CityGrill",1012.3,1845.3],["Плов Poytaxt",1019.4,1880.6],["Nomdor",1023.5,1875.1],["Смокин Терраса",1029.0,1862.8],["Osteri Mario",1029.9,1279.9],["Joints",1036.4,1837.7],["Asiana",1038.6,314.1],["Shvili",1052.9,1291.4],["Timekeeper",1074.0,1802.1],["Feed Up",1095.4,999.3],["[KU:] ramen izakaya bar",1122.4,605.8],["plov-somsa.uz",1165.5,1483.0],["Roni Napoletana",1169.1,1461.3],["Book Cafe",1170.3,1459.4],["PALETE",1179.0,1812.9],["EVOS",1182.2,129.4],["Hot-Dogi-Dogi",1185.1,1508.5],["Ember & Embar",1187.0,673.8],["Dot donuts",1191.1,1504.9],["Uzbechka",1196.2,1053.2],["Black Bear Kofi",1200.5,1498.4],["Granat",1202.1,1491.1],["Тепло",1206.2,1487.8],["FoodMall",1235.5,1880.8],["Abark",1236.9,1755.5],["Tarelka Bistro Orient",1264.3,85.1],["Кафе 1991",1266.7,904.4],["Oqtepa Lavash",1294.3,1692.7],["Costa Coffee",1306.7,1517.1],["KFC",1322.0,1543.9],["Canteen",1334.8,1665.6],["EVOS",1352.6,1820.4],["Otto",1391.4,714.6],["Bon!",1394.8,1741.3],["Инцир",1415.3,332.9],["BroccoliPark",1432.8,1014.7],["Раж Капур",1445.8,1129.7],["Сыроварня",1452.1,1034.7],["Goodman Steakehouse",1466.5,687.4],["Assorti",1469.2,1089.9],["Brauhaus",1485.4,711.3],["Васаби",1492.6,724.9],["Ёлки-Палки",1508.8,749.1],["B&B",1510.5,1796.6],["Saad doner",1516.3,334.3],["Abi Central",1518.3,320.5],["Paj",1527.7,339.9],["Шашлык",1557.2,282.1],["CoffeeMilk",1561.9,1963.1],["Rayhon",1564.9,866.6],["Kuzu",1587.9,1246.4],["Belle Maman",1588.5,1221.3],["СУЛТАН САРАЙ",1597.6,1161.1],["PIE REPUBLIC",1598.5,1152.0],["Maffin",1601.9,688.8],["Теппаньяки",1602.3,1123.9],["Cavern club",1603.8,1110.7],["Хот дог",1610.8,651.4],["Bonte",1648.1,1035.9],["Саодат ресторан",1684.1,1033.9],["TaSushi",1734.8,1145.7],["Studio",1749.9,1782.4],["Friends",1772.6,1274.8],["Street Burger",1786.4,1204.2],["Bibigon",1795.7,1061.3],["KFC",1808.8,1024.3],["apexpizza",1820.1,1023.5],["Safia",1825.8,530.7],["Дом #39",1834.1,1065.2],["Maliki",1842.1,1763.6],["Testo",1845.3,1653.1],["Бургер Сити",1852.1,1055.0],["Сундук",1856.0,1745.4],["Ели Пели",1860.9,1996.7],["Street 77",1870.0,681.4],["Шеф бургер",1894.6,1018.9],["Bellissimo",1901.4,1018.6],["WOK",1911.4,1018.1]]},"west":{"seed":20261224,"gap":260,"sigMin":9,"pois":{"benzin":10,"gaz":7,"shop":14,"pharm":8,"bakery":8,"servis":5},"doors":1500,"lamps":350}}/*END*/;
 const PR=GAME_DATA.prices;   /* real narxlar: data/game.json -> prices */
 const DBG={dc:0,tri:0,ldc:0,ltri:0};
 let dbgEl=null;
@@ -4564,6 +4564,7 @@ function drawReal(W,H){
   g.save();g.translate(W/2,H/2);g.scale(s,s);g.translate(-car.x,-car.y);g.lineJoin="round";g.lineCap="round";
   g.fillStyle="#b7b09f";g.fill(RL.pp);
   for(const c of["d","f","v","r","l","b","t","S","s","P","p"]){const P=RL.paths[c];if(!P)continue;g.strokeStyle=RL.cls[c][1]==="#aaa395"?"#b9b2a4":RL.cls[c][1];g.lineWidth=RL.cls[c][0];g.stroke(P)}
+  westMap(g,car.x,car.y,span,cl=>[RL.cls[cl][1]==="#aaa395"?"#b9b2a4":RL.cls[cl][1],RL.cls[cl][0]]);
   g.fillStyle="#8d7f74";g.fill(RL.pb);
   if(LEVELS[lv].town){rtOverlay(g,s);for(const o of traffic)drawCar(o.x,o.y,o.a,o.col,false)}
   drawCar(car.x,car.y,car.a,paintColor(),true);
@@ -4577,6 +4578,7 @@ function realMapSheet(){
   x.fillStyle="#5b6c4b";x.fillRect(0,0,520,540);x.save();x.scale(k,k);x.translate(-WEST.x0,0);x.lineJoin="round";
   x.fillStyle="#b7b09f";x.fill(RL.pp);
   for(const cl of["f","v","r","l","b","t","S","s","P","p"]){const P=RL.paths[cl];if(!P)continue;x.strokeStyle=cl==="f"?"#c4bdaf":"#3d4047";x.lineWidth=Math.max(RL.cls[cl][0],cl==="f"?1:3);x.stroke(P)}
+  westMap(x,WEST.x0/2,WEST.y1/2,9999,cl=>cl==="d"?null:[cl==="f"?"#c4bdaf":"#3d4047",Math.max(RL.cls[cl][0],cl==="f"?1:3)]);
   x.fillStyle="#8d7f74";x.fill(RL.pb);
   {const q=nbuAt();if(q){x.fillStyle="#ffd21f";x.fillRect(q.x-26,q.y-26,52,52);x.fillStyle="#fff";x.font="700 "+(13/k)+"px sans-serif";x.fillText("NBU",q.x+32,q.y+5/k)}}
   x.fillStyle="#38b6ff";x.strokeStyle="#fff";x.lineWidth=2/k;x.beginPath();x.arc(car.x,car.y,7/k,0,7);x.fill();x.stroke();x.restore();
@@ -4667,34 +4669,79 @@ function inBld(x,y){
 }
 /* ---- M9: g'arbiy hudud (OpenStreetMap). Ma'lumot: WEST (tools/osm/build_west.py yig'adi), koordinata boshi siljimagan: x manfiy.
    Yo'llar umumiy grafga qo'shiladi (svetofor, avtobus va metro tanlanganidan keyin, shuning uchun ular o'zgarmaydi).
-   Yo'l va bino meshlari sektorlab quriladi: kamera atrofidagi 3x3 sektor (150 m) chiziladi, 5x5 dan tashqaridagilari xotiradan chiqariladi. ---- */
-const WS={size:WEST.sec,roads:new Map(),bld:new Map(),mesh:new Map(),built:0,freed:0,ready:false,edges:0};
+   Yo'l va bino meshlari sektorlab quriladi: kamera atrofidagi 3x3 sektor (150 m) chiziladi, 5x5 dan tashqaridagilari xotiradan chiqariladi.
+   9.34: g'arbda svetofor, shoxobcha va do'konlar, uy eshiklari (buyurtma manzili), ko'cha chiroqlari, daraxtlar; 2D xarita ham sektorlab chiziladi. ---- */
+const WS={size:WEST.sec,roads:new Map(),bld:new Map(),mesh:new Map(),p2:new Map(),bo:[],built:0,freed:0,ready:false,edges:0,n0:0,sig:0,pois:0,doors:0,lamps:0};
 const westIn=(x,y)=>x>=WEST.x0+2&&x<=2&&y>=WEST.y0+2&&y<=WEST.y1-2;
 function westInit(){
   if(WS.ready)return;WS.ready=true;
   const put=(m,k,v)=>{let a=m.get(k);if(!a)m.set(k,a=[]);a.push(v)},key=(x,y)=>Math.floor(x/WS.size)+","+Math.floor(y/WS.size);
   const node=(x,y)=>{const k=x+","+y;let i=RT.nid.get(k);if(i===undefined){i=RT.nx.length;RT.nid.set(k,i);RT.nx.push(x*.1);RT.ny.push(y*.1);RT.adj.push([]);RT.inc.push([])}return i};
-  for(const r of WEST.roads){const c=r[0],a=r[1],ow=r.length>3;
-    const P=RL.paths[c]=RL.paths[c]||new Path2D;P.moveTo(a[0]*.1,a[1]*.1);for(let i=2;i<a.length;i+=2)P.lineTo(a[i]*.1,a[i+1]*.1);
+  const p2=k=>{let q=WS.p2.get(k);if(!q)WS.p2.set(k,q={r:{},b:new Path2D});return q};WS.n0=RT.nx.length;
+  for(const r of WEST.roads){const c=r[0],a=r[1],ow=r.length>3,sk=key((a[0]+a[2])*.05,(a[1]+a[3])*.05),q2=p2(sk);
+    const P=q2.r[c]=q2.r[c]||new Path2D;P.moveTo(a[0]*.1,a[1]*.1);for(let i=2;i<a.length;i+=2)P.lineTo(a[i]*.1,a[i+1]*.1);
     if(r[2])for(let i=0;i<a.length-2;i+=2)RL.streets.push([r[2],a[i]*.1,a[i+1]*.1,a[i+2]*.1,a[i+3]*.1,RL.cls[c][0]]);
-    put(WS.roads,key((a[0]+a[2])*.05,(a[1]+a[3])*.05),r);
+    put(WS.roads,sk,r);
     if(!DRVC[c])continue;
     for(let i=0;i<a.length-2;i+=2){const A=node(a[i],a[i+1]),B=node(a[i+2],a[i+3]);if(A===B)continue;
       const e={a:A,b:B,len:Math.hypot(RT.nx[B]-RT.nx[A],RT.ny[B]-RT.ny[A]),c,w:RL.cls[c][0],ow,name:r[2],id:RT.E.length,west:1};RT.E.push(e);WS.edges++;
       RT.adj[A].push({to:B,e,f:1});if(!ow)RT.adj[B].push({to:A,e,f:-1});RT.inc[A].push(e);RT.inc[B].push(e);rtAddSeg(e)}}
   WEST.bld.forEach((b,bi)=>{const p=b[1],n=p.length/2;let cx=0,cy=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-    RL.pb.moveTo(p[0]*.1,p[1]*.1);
     for(let i=0;i<n;i++){const j=(i+1)%n,x=p[i*2]*.1,y=p[i*2+1]*.1;cx+=x;cy+=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
-      RL.add(x,y,p[j*2]*.1,p[j*2+1]*.1);if(i)RL.pb.lineTo(x,y)}
-    RL.pb.closePath();cx/=n;cy/=n;
+      RL.add(x,y,p[j*2]*.1,p[j*2+1]*.1)}
+    cx/=n;cy/=n;{const B=p2(key(cx,cy)).b;B.moveTo(p[0]*.1,p[1]*.1);for(let i=1;i<n;i++)B.lineTo(p[i*2]*.1,p[i*2+1]*.1);B.closePath()}
     if(b[2])RL.named.push({n:b[2],x:cx,y:cy,r:Math.sqrt(n)*5});
-    const o={p,x0,y0,x1,y1,b};for(let i=Math.floor(x0/30);i<=Math.floor(x1/30);i++)for(let j=Math.floor(y0/30);j<=Math.floor(y1/30);j++)put(RT.bc,i+","+j,o);
+    const o={p,x0,y0,x1,y1,b};WS.bo.push(o);for(let i=Math.floor(x0/30);i<=Math.floor(x1/30);i++)for(let j=Math.floor(y0/30);j<=Math.floor(y1/30);j++)put(RT.bc,i+","+j,o);
     put(WS.bld,key(cx,cy),[b,bi+5000])});
   /* bog'langan qismlarni qayta hisoblash: g'arb asosiy grafga qo'shiladi */
   const par=RT.nx.map((_,i)=>i),find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
   for(const e of RT.E)par[find(e.a)]=find(e.b);
   const cnt=new Map();RT.nx.forEach((_,i)=>{const r=find(i);RT.comp[i]=r;cnt.set(r,(cnt.get(r)||0)+1)});
   let bm=0;for(const[r,n]of cnt)if(n>bm){bm=n;RT.main=r}
+  westLife();
+}
+/* g'arbni jonlantirish: svetofor, joylar, eshiklar, chiroqlar (sozlama: data/game.json -> west) */
+function westLife(){
+  const W=GAME_DATA.west,main=e=>e.west&&RT.comp[e.a]===RT.main;
+  {const n=RT.sig.length;RT.mkSig(WS.n0,W.sigMin);WS.sig=RT.sig.length-n}
+  /* shoxobcha, do'kon, dorixona, nonvoyxona, servis */
+  const R=rng(W.seed),cands=RT.E.filter(e=>main(e)&&e.len>=24&&TRFC[e.c]&&e.c!=="l"),p0=RT.pois.length;
+  for(let i=cands.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cands[i],cands[j]]=[cands[j],cands[i]]}
+  const order=[];for(let k=0;k<20;k++)for(const t of Object.keys(W.pois))if(k<W.pois[t])order.push(t);
+  let ci=0;
+  if(cands.length)for(const t of order){
+    for(let tries=0;tries<cands.length;tries++){
+      const e=cands[ci++%cands.length],tt=.3+R()*.4,sd=R()<.5?-1:1,ax=RT.nx[e.a],ay=RT.ny[e.a],tx=(RT.nx[e.b]-ax)/e.len,ty=(RT.ny[e.b]-ay)/e.len,px=ax+tx*e.len*tt,py=ay+ty*e.len*tt,
+        off=e.w/2+7.1,cx=px-ty*sd*off,cy=py+tx*sd*off,ang=Math.atan2(ty*sd,tx*sd);
+      if(RT.pois.some(q=>q.t===t&&Math.hypot(q.x-cx,q.y-cy)<W.gap))continue;
+      if(!padFree(cx,cy,ang,RT.pois))continue;
+      RT.pois.push({t,x:cx,y:cy,ang,e,n:PLACE[t].n,id:RT.pois.length,west:1});break}
+  }
+  WS.pois=RT.pois.length-p0;
+  for(let k=p0;k<RT.pois.length;k++){const p=RT.pois[k];for(const[a,b,c,d]of rtObs(p)){const q=[toW(p,a,b),toW(p,c,b),toW(p,c,d),toW(p,a,d)];for(let i=0;i<4;i++){const u=q[i],v=q[(i+1)%4];RL.add(u[0],u[1],v[0],v[1])}}}
+  /* uy eshiklari: buyurtma va yetkazib berish manzillari */
+  const doors=[];
+  for(const o of WS.bo){const b=o.b,p=o.p,n=p.length/2;if(b[2]||n<4)continue;
+    let bi=-1,bl=6;for(let i=0;i<n;i++){const j=(i+1)%n,l=Math.hypot(p[j*2]-p[i*2],p[j*2+1]-p[i*2+1])*.1;if(l>bl){bl=l;bi=i}}if(bi<0)continue;
+    const j=(bi+1)%n,ax=p[bi*2]*.1,ay=p[bi*2+1]*.1,bx=p[j*2]*.1,by=p[j*2+1]*.1,mx=(ax+bx)/2,my=(ay+by)/2,dx=(bx-ax)/bl,dy=(by-ay)/bl;
+    for(const s of[1,-1]){const x=mx-dy*s*1.4,y=my+dx*s*1.4;if(inBld(x,y))continue;const ne=nearEdge(x,y,40,e=>DRVC[e.c]&&RT.comp[e.a]===RT.main);if(!ne||ne.d<ne.e.w/2+2)continue;
+      if(RT.pois.some(q=>Math.hypot(q.x-x,q.y-y)<14))continue;doors.push({x,y,n:"Uy"});break}}
+  {const st=Math.max(1,doors.length/W.doors);for(let i=0;i<doors.length;i+=st){RT.doors.push(doors[Math.floor(i)]);WS.doors++}}
+  /* ko'cha chiroqlari */
+  const lamps=[];let k=0;
+  for(const e of RT.E){if(!main(e)||(e.c!=="p"&&e.c!=="s"&&e.c!=="P")||e.len<12)continue;
+    const ax=RT.nx[e.a],ay=RT.ny[e.a],tx=(RT.nx[e.b]-ax)/e.len,ty=(RT.ny[e.b]-ay)/e.len,sd=(k++)%2?1:-1;
+    for(let t=e.len*.35;t<e.len;t+=42){const x=ax+tx*t-ty*sd*(e.w/2+1.1),y=ay+ty*t+tx*sd*(e.w/2+1.1);if(inBld(x,y))continue;{const ne=nearEdge(x,y,30,q=>1);if(ne&&ne.d<ne.e.w/2-.3)continue}lamps.push([x,y,ty*sd,-tx*sd])}}
+  {const st=Math.max(1,lamps.length/W.lamps);for(let i=0;i<lamps.length;i+=st){RT.lamps.push(lamps[Math.floor(i)]);WS.lamps++}}
+}
+/* 2D xarita: faqat (cx,cy) atrofidagi sektorlar chiziladi; style(sinf) -> [rang, qalinlik] yoki null */
+function westMap(c,cx,cy,rad,style){
+  if(!WS.ready)return;
+  const r=Math.ceil(rad/WS.size),ci=Math.floor(cx/WS.size),cj=Math.floor(cy/WS.size),ks=[];
+  for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const q=WS.p2.get((ci+i)+","+(cj+j));if(q)ks.push(q)}
+  if(!ks.length)return;
+  for(const cl of["d","f","v","r","l","t","S","s","P","p"]){const st=style(cl);if(!st)continue;c.strokeStyle=st[0];c.lineWidth=st[1];for(const q of ks)if(q.r[cl])c.stroke(q.r[cl])}
+  c.fillStyle="#8d7f74";for(const q of ks)c.fill(q.b);
 }
 function westBuild(k){
   const o=[],rs=WS.roads.get(k)||[],bs=WS.bld.get(k)||[];
@@ -4705,6 +4752,11 @@ function westBuild(k){
       const dx=(x1-x0)/l,dy=(y1-y0)/l;for(let t=1;t+2<l;t+=6){const px=-dy*.09,py=dx*.09;
         poly(o,[[x0+dx*t+px,-.012,y0+dy*t+py],[x0+dx*(t+2.6)+px,-.012,y0+dy*(t+2.6)+py],[x0+dx*(t+2.6)-px,-.012,y0+dy*(t+2.6)-py],[x0+dx*t-px,-.012,y0+dy*t-py]],rgb("#e9ecef"))}}}
   for(const[b,bi]of bs)RL.bldOne(o,b,bi);
+  /* katta ko'chalar bo'ylab daraxtlar (sektorga ko'pi bilan 8 ta) */
+  let ti=0;for(const r of rs)if(r[0]==="p"||r[0]==="s"){const a=r[1],half=RL.cls[r[0]][0]/2+2.4;
+    for(let i=0;i<a.length-2&&ti<8;i+=2){const x0=a[i]*.1,y0=a[i+1]*.1,x1=a[i+2]*.1,y1=a[i+3]*.1,l=Math.hypot(x1-x0,y1-y0);if(l<10)continue;
+      const dx=(x1-x0)/l,dy=(y1-y0)/l;for(let t=4;t<l-3&&ti<8;t+=26){const sd=ti%2?1:-1,tx=x0+dx*t-dy*half*sd,ty=y0+dy*t+dx*half*sd,ne=nearEdge(tx,ty,30,e=>1);
+        if((ne&&ne.d<ne.e.w/2+1.2)||inBld(tx,ty)||RT.pois.some(q=>Math.hypot(q.x-tx,q.y-ty)<14))continue;leafTree(o,tx,ty,1+((ti*7)%5)*.08,ti);ti++}}}
   WS.built++;return o.length?chunked(o,30):null;
 }
 function westFree(){for(const m of WS.mesh.values())if(m)for(const p of m.parts)gl.deleteBuffer(p.b);WS.mesh.clear()}
@@ -4734,10 +4786,10 @@ function rtInit(){
   REAL.bld.forEach(b=>{const p=b[1];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]*.1);x1=Math.max(x1,p[i]*.1);y0=Math.min(y0,p[i+1]*.1);y1=Math.max(y1,p[i+1]*.1)}
     const o={p,x0,y0,x1,y1,b};for(let i=Math.floor(x0/30);i<=Math.floor(x1/30);i++)for(let j=Math.floor(y0/30);j<=Math.floor(y1/30);j++){const k=i+","+j;let a=RT.bc.get(k);if(!a)RT.bc.set(k,a=[]);a.push(o)}});
   /* traffic lights at big junctions */
-  const cand=[];
-  RT.nx.forEach((_,n)=>{if(RT.comp[n]!==RT.main)return;const inc=RT.inc[n].filter(e=>TRFC[e.c]&&e.len>=7);if(inc.length<3)return;
-    const maj=inc.filter(e=>PRIO[e.c]>=1).length;if(maj<2)return;cand.push([inc.reduce((a,e)=>a+PRIO[e.c],0),n,inc])});
-  cand.sort((a,b)=>b[0]-a[0]);const sgrid=new Map();
+  RT.mkSig=(n0,min=0)=>{const cand=[];
+  RT.nx.forEach((_,n)=>{if(n<n0||RT.comp[n]!==RT.main)return;const inc=RT.inc[n].filter(e=>TRFC[e.c]&&e.len>=7);if(inc.length<3)return;
+    const maj=inc.filter(e=>PRIO[e.c]>=1).length;if(maj<2)return;const sc=inc.reduce((a,e)=>a+PRIO[e.c],0);if(sc>=min)cand.push([sc,n,inc])});
+  cand.sort((a,b)=>b[0]-a[0]);const sgrid=RT.sgrid=RT.sgrid||new Map();
   for(const[,n,inc]of cand){const x=RT.nx[n],y=RT.ny[n],ci=Math.floor(x/60),cj=Math.floor(y/60);let ok=true;
     for(let i=-1;i<=1&&ok;i++)for(let j=-1;j<=1&&ok;j++){const a=sgrid.get((ci+i)+","+(cj+j));if(a&&a.some(q=>Math.hypot(q.x-x,q.y-y)<36))ok=false}
     if(!ok)continue;
@@ -4751,7 +4803,7 @@ function rtInit(){
       if(ap.some(q=>q.tx*tx+q.ty*ty>.85)){continue}
       ap.push({e,tx,ty,w:e.w,axis:Math.abs(tx)>Math.abs(ty)?1:0})}
     if(ap.length<2)continue;
-    const s={n,x,y,ap};RT.sig.push(s);RT.sigAt.set(n,s);const k=ci+","+cj;let a=sgrid.get(k);if(!a)sgrid.set(k,a=[]);a.push(s)}
+    const s={n,x,y,ap};RT.sig.push(s);RT.sigAt.set(n,s);const k=ci+","+cj;let a=sgrid.get(k);if(!a)sgrid.set(k,a=[]);a.push(s)}};RT.mkSig(0);
   rtPois();rtSights();rtLamps();rtProps();busInit();metroInit();westInit();
 }
 /* ---- places: stations, shops, workshops ---- */
@@ -4760,7 +4812,7 @@ function padFree(cx,cy,ang,pad){
   const c=Math.cos(ang),s=Math.sin(ang);
   for(let lx=-10.5;lx<=10.6;lx+=3.5)for(let lz=-6;lz<=9.6;lz+=2.8){
     const x=cx+lx*c-lz*s,y=cy+lx*s+lz*c;
-    if(inBld(x,y)||x<8||y<8||x>REAL.w*.1-8||y>REAL.h*.1-8)return false;
+    if(inBld(x,y)||((x<8||y<8||x>REAL.w*.1-8||y>REAL.h*.1-8)&&!westIn(x,y)))return false;
     const ne=nearEdge(x,y,12,e=>1);if(ne&&ne.d<ne.e.w/2+.5)return false;
     for(const p of pad)if(Math.hypot(p.x-x,p.y-y)<14)return false}
   return true;
@@ -5040,6 +5092,7 @@ function rtMapSheet(){
     x.fillStyle="#5b6c4b";x.fillRect(0,0,W,H);x.save();x.translate(W/2,H/2);x.scale(k,k);x.translate(-cx,-cy);x.lineJoin="round";x.lineCap="round";
     x.fillStyle="#b7b09f";x.fill(RL.pp);
     for(const cl of["f","v","r","l","b","t","S","s","P","p"]){const P_=RL.paths[cl];if(!P_)continue;x.strokeStyle=cl==="f"?"#c4bdaf":"#3d4047";x.lineWidth=Math.max(RL.cls[cl][0],cl==="f"?1:wide?5:3);x.stroke(P_)}
+    westMap(x,cx,cy,span,cl=>cl==="d"?null:[cl==="f"?"#c4bdaf":"#3d4047",Math.max(RL.cls[cl][0],cl==="f"?1:wide?5:3)]);
     x.fillStyle="#8d7f74";x.fill(RL.pb);rtOverlay(x,k);
     x.fillStyle="#38b6ff";x.strokeStyle="#fff";x.lineWidth=2/k;x.beginPath();x.arc(car.x,car.y,Math.max(8,9/k),0,7);x.fill();x.stroke();x.restore()};
   {const b=el("button","★ Toshkent joylari");b.onclick=sightsSheet;side.append(b)}
