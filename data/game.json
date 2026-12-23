@@ -2,8 +2,8 @@
  "_info": "Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).",
  "market": {
   "base": {
-   "kobalt": 400000,
-   "matiz": 150000
+   "kobalt": 156100000,
+   "matiz": 100000000
   },
   "year": {
    "kobalt": 2021,
@@ -72,7 +72,7 @@
   "gap": 200,
   "per": 3,
   "len": 11,
-  "fare": 1500,
+  "fare": 2500,
   "lines": [
    {
     "no": "7",
@@ -196,7 +196,7 @@
   }
  },
  "metro": {
-  "fare": 1700,
+  "fare": 2500,
   "speed": 30,
   "headway": 120,
   "dwell": 20,
@@ -220,21 +220,131 @@
   "paxEvery": 8
  },
  "bank": {
-  "depRate": 0.005,
-  "depMax": 50000000,
-  "loanRate": 0.012,
-  "term": 10,
-  "loanBase": 2000000,
-  "loanPerStar": 100000,
-  "loanMax": 30000000,
+  "depRate": 0.00055,
+  "depMax": 5000000000,
+  "loanRate": 0.000753,
+  "term": 365,
+  "loanBase": 10000000,
+  "loanPerStar": 1000000,
+  "loanMax": 100000000,
   "lateFee": 0.05,
-  "blockAfter": 3,
-  "minOp": 10000,
+  "blockAfter": 30,
+  "minOp": 100000,
   "offMax": 7,
   "door": 42,
-  "ltv": 0.6,
+  "ltv": 0.75,
   "farAt": 95,
   "farMax": 1500,
-  "fogCap": 0.78
+  "fogCap": 0.78,
+  "pledgeRate": 0.000603,
+  "pledgeTerm": 1095,
+  "pledgeMax": 3000000000,
+  "ltvHome": 0.75,
+  "steps": [
+   1000000,
+   10000000
+  ],
+  "loanSteps": [
+   10000000,
+   50000000
+  ],
+  "repayStep": 1000000
+ },
+ "prices": {
+  "_izoh": "Real narxlar, 2026-yil dekabr. Manbalar va tekshirilmagan bandlar: docs/PRICES.md",
+  "start": 500000,
+  "bhm": 440000,
+  "fine": {
+   "speed": 1,
+   "red": 2
+  },
+  "fuel": {
+   "benzin": 14100,
+   "gaz": 5700,
+   "zaryad": 3500
+  },
+  "fuelUse": {
+   "benzin": 0.0015,
+   "gaz": 0.0017,
+   "zaryad": 0.003,
+   "idle": 0.0015
+  },
+  "taxi": {
+   "min": 4600,
+   "perKm": 1050,
+   "perMin": 500,
+   "minPerKm": 2,
+   "scale": 20,
+   "courierK": 1.3,
+   "vipK": 2.5
+  },
+  "cars": {
+   "matiz": 31000000
+  },
+  "paints": [
+   0,
+   3000000,
+   2000000,
+   4000000,
+   4000000,
+   4500000,
+   6000000,
+   7500000
+  ],
+  "tuning": {
+   "rim": 2000000,
+   "spoiler": 3000000,
+   "exh": 2750000,
+   "tint": 1500000,
+   "neon": 3500000,
+   "low": 2250000,
+   "engine": 7500000,
+   "brakes": 4500000,
+   "tyres": 4000000
+  },
+  "homes": {
+   "h1": 990000000,
+   "h2": 3670000000,
+   "h3": 9000000000
+  },
+  "rent": {
+   "h1": 160000,
+   "h2": 600000,
+   "h3": 1500000
+  },
+  "shops": {
+   "s1": [
+    150000000,
+    3000
+   ],
+   "s2": [
+    400000000,
+    25000
+   ],
+   "s3": [
+    1500000000,
+    60000
+   ]
+  },
+  "park": [
+   31000000,
+   40000000,
+   55000000,
+   75000000,
+   100000000
+  ],
+  "look": {
+   "shirt": 150000,
+   "cap": 80000,
+   "glasses": 120000,
+   "watch": 500000
+  },
+  "service": {
+   "repairPct": 60000,
+   "oil": 350000,
+   "flat": 40000,
+   "tyres": 2400000,
+   "wash": 50000
+  }
  }
 }
