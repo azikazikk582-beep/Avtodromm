@@ -245,6 +245,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #app.walking #stick{display:block}#app.walking #acts{display:flex}
 #app.walking .col,#app.walking #rules,#app.walking #fuelbar,#app.walking #tools,#app.walking #hint,#app.walking #mirror,#app.walking .side,#app.walking #cv,#app.walking #nav{display:none!important}
 #app.walking #outBtn{display:none}
+#app.metro #rain,#app.metro #fall,#app.metro #fogv,#app.metro #place{display:none!important}
 #app.front #sidebtns,#app.front #radio,#app.front #stick,#app.front #acts{display:none!important}
 .card2{border:1px solid var(--line);border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:5px;background:#141b25}
 .card2 b{font-size:14px}.card2 span{font-size:11px;color:var(--muted)}.card2 button{font-size:12px!important;min-height:32px!important;margin:0!important}
@@ -368,7 +369,7 @@ const EventBus=(()=>{const h=new Map();return{
   off(e,f){const a=h.get(e);if(a)h.set(e,a.filter(x=>x!==f))},
   emit(e,...a){for(const f of h.get(e)||[]){try{f(...a)}catch(x){console.error("EventBus",e,x)}}}}})();
 /* narx, tarif va balanslar: data/game.json dan (tools/inline_data.py shu yerga joylaydi) */
-const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":400000,"matiz":150000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":1500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}},"metro":{"fare":1700,"speed":30,"headway":120,"dwell":20,"gap":200,"line":{"no":"M","name":"Chilonzor yo‘nalishi","col":"#c62f2f"},"names":["Chilonzor","Novza","Milliy bog‘","Xalqlar do‘stligi","Paxtakor","Mustaqillik maydoni","Amir Temur xiyoboni"]}}/*END*/;
+const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":400000,"matiz":150000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":1500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}},"metro":{"fare":1700,"speed":30,"headway":120,"dwell":20,"gap":200,"line":{"no":"M","name":"Chilonzor yo‘nalishi","col":"#c62f2f"},"names":["Chilonzor","Novza","Milliy bog‘","Xalqlar do‘stligi","Paxtakor","Mustaqillik maydoni","Amir Temur xiyoboni"],"paxMin":3,"paxMax":9,"paxEvery":8}}/*END*/;
 const DBG={dc:0,tri:0,ldc:0,ltri:0};
 let dbgEl=null;
 const Store={
@@ -1247,6 +1248,7 @@ function render3d(dt){
   paintCopBody();
   {const x_=[];paintWalker(x_);paintRace(x_);paintFoam(x_);paintLift(x_);if(L.town){paintOwned(x_);paintJob(x_)}
     if(x_.length){gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(x_),gl.DYNAMIC_DRAW);paint({b:dyn,n:x_.length/10},I)}}
+  metroPaint(S);
   drawSky(e,t,vf,W/H);
   /* overlays: goal areas, gate arrows, guide tracks, shadow */
   const o=[];
@@ -1568,7 +1570,9 @@ let nav=null,order=null,stopT=0,visited="",townT=0,saveT=0,warnT=0,pedHit=0;
 const lamp=axis=>{const t=(townT+(axis?8:0))%16;return t<6?"green":t<8?"yellow":"red"};
 /* what is solid: everything inside a block except the forecourt of a shop or station */
 const frac=v=>v-Math.floor(v);
+var METIN=null;   /* metro bekati ichida: {k: bekat raqami} */
 function solid(x,y){
+  if(METIN&&walk)return miSolid(x,y);
   if(LEVELS[lv].real)return rtSolid(x,y);
   const i=Math.floor(x/P),j=Math.floor(y/P),lx=x-i*P,ly=y-j*P,t=kind(i,j);
   const inBox=(a,b,c,d)=>lx>a&&lx<c&&ly>b&&ly<d;
@@ -1704,7 +1708,7 @@ function townStops(dt){
 }
 
 /* ---- 3D blocks ---- */
-const GLYPH={B:"110101110101110",E:"111100110100111",N:"110101101101101",Z:"111001010100111",I:"111010010010111",G:"011100101101011",A:"010101111101101",D:"110101101101110",O:"010101101101010",K:"101101110101101",S:"011100010001110",R:"110101110101101",V:"101101101101010"};
+const GLYPH={B:"110101110101110",E:"111100110100111",N:"110101101101101",Z:"111001010100111",I:"111010010010111",G:"011100101101011",A:"010101111101101",D:"110101101101110",O:"010101101101010",K:"101101110101101",S:"011100010001110",R:"110101110101101",V:"101101101101010",C:"011100100100011",H:"101101111101101",L:"100100100100111",M:"101111111101101",P:"110101110100100",T:"111010010010010",U:"101101101101111",X:"101101010101101",Y:"101101010010010",Q:"010101101111011",J:"001001001101010",F:"111100110100100",W:"101101111111101"};
 function sign(o,cx,z,text,color){
   const s=.16,w=text.length*4*s,white=rgb("#ffffff",3);
   cube(o,cx-.1,0,z-.1,cx+.1,3.2,z+.1,rgb("#7c8591"));cube(o,cx-w/2-.2,3.2,z-.08,cx+w/2+.2,4.4,z+.08,rgb(color,2.6));
@@ -2696,7 +2700,7 @@ function getIn(){
   walk.side=d(-1)<d(1)?-1:1;walk.phase="in";walk.t=0;walk.from=[walk.x,walk.y];walk.a=car.a-walk.side*Math.PI/2;washing=false;
   if(job&&job.carry)job.carry=false;
 }
-function endWalk(){walk=null;washing=false;eye=look=null;stick={x:0,y:0};$("app").classList.remove("walking")}
+function endWalk(){METIN=null;MET.ride=null;MET.hold=null;MET.ticket=false;$("app").classList.remove("metro");walk=null;washing=false;eye=look=null;stick={x:0,y:0};$("app").classList.remove("walking")}
 function seated(){
   endWalk();tone(180,.14,"square",.14);
   if(!mech){on=true;hand=false;controls()}else toast("Dvigatelni yoqing va qo‘l tormozini tushiring",3);
@@ -2895,6 +2899,7 @@ function actions(){
     if(job&&job.phase==="drop"&&job.carry&&Math.hypot(job.drop.x-walk.x,job.drop.y-walk.y)<2.4)list.push(["give","Yukni topshirish"]);
     const h=myHomes().find(h=>Math.hypot(h.x-walk.x,h.y-walk.y)<4),s=SHOPS.find(s=>biz.shops[s.id]&&Math.hypot(s.x-walk.x,s.y-walk.y)<5);
     if(h||s)list.push(["biz",s?"Do‘konga kirish":"Uyga kirish"]);
+    for(const a of metActs())list.push(a);
   }
   const t=list.map(a=>a.join()).join("|");if(t===actText)return;actText=t;
   const box=$("acts");box.innerHTML="";
@@ -2909,6 +2914,7 @@ function act(k){
   else if(k==="wash"){washing=true;actText=""}
   else if(k==="give"){const bad=tlog.length-job.from_;jobDone(job.pay,Math.max(3,5-bad),"Yetkazildi!")}
   else if(k==="biz"){stick={x:0,y:0};bizSheet()}
+  else if(k.startsWith("m-"))metAct(k);
 }
 $("outBtn").onclick=getOut;
 {const pad=$("stick"),dot=pad.firstElementChild;let id=null;
@@ -3062,6 +3068,7 @@ function drawMan(o,x,y,a,P_){
 
 function walkStep(dt){
   const w=walk;w.t+=dt;let moved=0;
+  if(METIN)metroStep(dt);
   if(w.phase==="metro"){w.v=0;w.amp=0;w.run=0;return}
   if(w.phase==="bus"&&BUS.ride){const b=BUS.ride.b;w.x=b.x;w.y=b.y;w.a=b.a;w.v=0;w.amp=0;w.run=0;return}
   const before=[w.x,w.y];
@@ -3103,8 +3110,8 @@ function walkStep(dt){
     if(wallet.dirt<=0){washing=false;saveWallet();[784,988,1319].forEach((f,k)=>tone(f,.2,"triangle",.16,k*.1));toast("Mashina yaltirab ketdi!",3)}
   }else foam=Math.max(0,foam-dt*.6);
 }
-function paintWalker(o){
-  if(!walk||walk.phase==="bus"||walk.phase==="metro")return;
+function paintWalker(o,force){
+  if(!walk||walk.phase==="bus"||walk.phase==="metro"||(METIN&&!force))return;
   const w=walk;
   const open=w.phase==="out"?Math.min(1,w.t/.4)*(w.t>1.15?Math.max(0,1-(w.t-1.15)/.3):1):w.phase==="in"?Math.min(1,w.t/.35)*(w.t>1.1?Math.max(0,1-(w.t-1.1)/.3):1):0;
   if(open>0){
@@ -3126,6 +3133,7 @@ function paintWalker(o){
   for(const ev of["pointerup","pointercancel"])window.addEventListener(ev,()=>id=null);
 }
 function walkView(dt){
+  if(METIN&&MET.ride&&MET.ride.phase==="ride")return miRideView();
   if(walk.cam===undefined)walk.cam=car.a;
   const c_=Math.cos(walk.cam),s_=Math.sin(walk.cam);
   let d=3.4;while(d>1.4&&solid(walk.x-c_*d,walk.y-s_*d))d-=.3;
@@ -4786,38 +4794,27 @@ function metroSheet(){
   const fmt=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
   const live=fn=>{clearInterval(MET.tick);fn();MET.tick=setInterval(()=>{if($("sheet").hidden){clearInterval(MET.tick);return}fn()},500)};
   const R=MET.ride;
-  if(R&&R.phase==="plat"){          /* platformada kutish */
-    const st=MET.st[R.i],n=MET.st.length,info=el("p","","note"),act=el("div");box.append(info,act);
+  if(R&&R.phase==="ride"){          /* yo'lda */
+    const info=el("p","","note"),bar=el("div",null,"bar");box.append(info,bar);
     const render=()=>{
-      act.innerHTML="";
-      for(const dir of[1,-1]){if((dir>0&&R.i===n-1)||(dir<0&&R.i===0))continue;
-        const to=MET.st[dir>0?n-1:0].n,a=metArr(R.i,dir,metNow()),eta=a-metNow(),here=eta<=0&&eta>-MET.dwell;
-        const row=el("div",null,"card2");row.append(el("span","→ "+to+(here?" · poyezd keldi":" · "+fmt(eta)+" dan keyin")));
-        if(here)btn(row,"Chiqish",()=>{metBoard(R,dir)});act.append(row)}
-      info.textContent=st.n+" bekati · platforma · chipta amal qiladi · platformada "+(3+Math.floor((metNow()/20+R.i*7)%9))+" yo‘lovchi";
-    };
-    live(render);btn(box,"Ko‘chaga chiqish (chipta qaytmaydi)",()=>{MET.ride=null;metExit(st);back()});
-    btn(box,"Yopish",back);
-  }else if(R&&R.phase==="ride"){    /* yo'lda */
-    const info=el("p","","note"),bar=el("div",null,"bar"),act=el("div");box.append(info,act);
-    const render=()=>{
-      const left=R.arrive-metNow();
-      if(left<=0){R.phase="out";clearInterval(MET.tick);tone(880,.2,"triangle",.16);toast(MET.st[R.dest].n+" bekati",3);metroSheet();return}
-      const el_=metNow()-(R.arrive-R.total),nxt=(R.tgt.find(t=>t.off>el_)||R.tgt[R.tgt.length-1]).k;
+      const left=Math.max(0,R.arrive-metNow()),el_=R.total-left,nxt=(R.tgt.find(t=>t.off>el_)||R.tgt[R.tgt.length-1]).k;
       info.textContent="Poyezd "+MET.st[R.dir>0?MET.st.length-1:0].n+" tomon · keyingi: "+MET.st[nxt].n+" · "+MET.st[R.dest].n+"gacha "+fmt(left);
       bar.style.cssText="height:8px;border-radius:4px;background:linear-gradient(90deg,"+MET.line.col+" "+Math.round(100*(1-left/R.total))+"%,#2a3039 0)";
     };
     live(render);btn(box,"Yopish (safar davom etadi)",back);
-  }else if(R&&R.phase==="out"){
-    box.append(el("p",MET.st[R.dest].n+" bekatiga yetib keldingiz","note"));
-    btn(box,"Ko‘chaga chiqish",()=>{const d=MET.st[R.dest];MET.ride=null;metExit(d);EventBus.emit("metro-alight",d);back()});
+  }else if(METIN){                  /* bekat ichida: jadval */
+    const st=MET.st[METIN.k],n=MET.st.length,info=el("p","","note"),act=el("div");box.append(info,act);
+    const render=()=>{
+      act.innerHTML="";
+      for(const dir of[1,-1]){if((dir>0&&METIN.k===n-1)||(dir<0&&METIN.k===0))continue;
+        const T=metTrain(METIN.k,dir,metNow()),eta=metArr(METIN.k,dir,metNow())-metNow(),here=T&&T.x===0;
+        const row=el("div",null,"card2");row.append(el("span","→ "+MET.st[dir>0?n-1:0].n),el("b",here?"platformada":fmt(eta)));act.append(row)}
+      info.textContent=st.n+" bekati · "+(MET.ticket?"chipta bor":"chipta yo‘q: turniket oldida oling ("+som(MET.fare)+")")+" · platformada "+MI.np.length+" yo‘lovchi";
+    };
+    live(render);box.append(el("p","Poyezd kelganda ochiq eshik oldiga boring va “Poyezdga chiqish” ni bosing.","note"));
+    btn(box,"Yopish",back);
   }else{                            /* ko'chada */
-    const near=metrNear();
-    if(near)btn(box,near.n+" · chipta olish va kirish ("+som(MET.fare)+")",()=>{
-      if(!ecoOut(MET.fare,"Metro chiptasi ("+near.n+")")){toast("Chipta uchun pul yetarli emas ("+som(MET.fare)+")",3);return}
-      stats.metro=(stats.metro||0)+1;MET.ride={phase:"plat",i:near.k};walk.phase="metro";washing=false;
-      EventBus.emit("metro-enter",near);tone(660,.1,"triangle",.12);metroSheet()});
-    else box.append(el("p",walk?"Metro kirishiga (qizil “M” pavilyon) 10 m ga yaqinlashing.":"Metroga kirish uchun mashinadan tushib (Tushish), kirishga piyoda boring.","note"));
+    box.append(el("p",walk?(metrNear()?"“Metroga tushish” tugmasini bosing. Chipta turniket oldida olinadi ("+som(MET.fare)+").":"Metro kirishiga (qizil “M” pavilyon) 10 m ga yaqinlashing."):"Metroga kirish uchun mashinadan tushib (Tushish), kirishga piyoda boring.","note"));
     const me=walk?[walk.x,walk.y]:pt(car,1.3,0);
     MET.st.map(s=>({s,d:Math.hypot(s.x-me[0],s.y-me[1])})).sort((a,b)=>a.d-b.d).forEach(({s,d})=>{
       const c=el("div",null,"card2");c.append(el("span",s.k+1+". "+s.n+" · "+Math.round(d)+" m"),el("b",d<10?"shu yerda":"~"+Math.max(1,Math.round(d/5/60))+" daq"));
@@ -4827,17 +4824,255 @@ function metroSheet(){
   }
 }
 function metBoard(R,dir){
+  if(!MET.ticket){toast("Avval chipta oling",3);return}
   const n=MET.st.length,tgt=[];for(let k=R.i+dir;k>=0&&k<n;k+=dir)tgt.push(k);
   const s=sheet("Qayerga boramiz?"),box=el("div",null,"list");s.append(box);
-  const t0=metArr(R.i,dir,metNow());
-  tgt.forEach(k=>{const dt=Math.abs(MET.st[k].d-MET.st[R.i].d)/MET.speed+(Math.abs(k-R.i)-1)*MET.dwell;
+  const back=()=>{$("sheet").hidden=true;start()};
+  tgt.forEach(k=>{const dt=Math.abs(MET.st[k].d-MET.st[R.i].d)/MET.speed+(Math.abs(k-R.i)-1)*MET.dwell+8;
     btn(box,MET.st[k].n+" · "+Math.round(dt)+" soniya",()=>{
-      MET.ride={phase:"ride",i:R.i,dir,dest:k,t0,total:dt,arrive:metNow()+dt,tgt:tgt.map(q=>({k:q,off:Math.abs(MET.st[q].d-MET.st[R.i].d)/MET.speed+(Math.abs(q-R.i)-1)*MET.dwell}))};EventBus.emit("metro-board",MET.st[R.i],MET.st[k]);tone(520,.1,"triangle",.12);metroSheet()})});
-  btn(box,"Orqaga",()=>metroSheet());
+      if(!metDoorDir()&&!(MET.hold&&MET.hold.dir===dir)){toast("Poyezd ketib qoldi, keyingisini kuting",3);back();return}
+      MET.ride={phase:"ride",i:R.i,dir,dest:k,total:dt,arrive:metNow()+dt,tgt:tgt.map(q=>({k:q,off:Math.abs(MET.st[q].d-MET.st[R.i].d)/MET.speed+(Math.abs(q-R.i)-1)*MET.dwell+8}))};
+      MI.rpos=0;walk.phase="metro";eye=look=null;actText="~";EventBus.emit("metro-board",MET.st[R.i],MET.st[k]);tone(520,.1,"triangle",.12);back();
+      toast("Poyezd "+MET.st[dir>0?n-1:0].n+" tomon · "+MET.st[k].n+" bekatigacha",4)})});
+  btn(box,"Orqaga",back);
 }
 function metExit(st){
   if(!walk)return;let x=st.x,y=st.y;const nx=-Math.sin(st.a)*st.sd,ny=Math.cos(st.a)*st.sd;x-=nx*3.8;y-=ny*3.8;if(solid(x,y)){x=st.x;y=st.y}
   walk.x=x;walk.y=y;walk.phase="walk";walk.v=0;toast(st.n+" metro: ko‘chadasiz",3);
+}
+/* ---- M8 (2-qism): metro ichki ko'rinishi: vestibyul, turniket, platforma, tunnel, poyezd, yo'lovchilar ----
+   Ichki zal shahar xaritasidan tashqarida (MI.ox, MI.oy) quriladi; o'yinchi u yerga ko'chiriladi.
+   Mahalliy o'qlar: x - platforma bo'ylab, z - ko'ndalang, pol y=0. Yo'nalish 1 poyezdi z>0 tomonda, -1 poyezdi z<0 tomonda. */
+const MI={ox:-600,oy:-600,PL:24,TZ:5.65,acc:1.8,cars:[-14.6,0,14.6],doors:[-4.4,0,4.4],gates:[-1.9,0,1.9],np:[],pt:0,open:{},rpos:0,dark:[.035,.035,.05],built:false,names:{}};
+const miB=(t,x0,y0,z0,x1,y1,z1,c)=>cube(t,Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1),Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1),c);
+/* devordagi yozuv: z=const tekisligida, platformaga qaragan holda */
+function miText(t,cx,y,z,text,s,col){
+  const chars=[...text.toUpperCase()],w=chars.length*4*s,f=z>0?-1:1,zz=z+f*.02;
+  chars.forEach((ch,k)=>{const g=GLYPH[ch];if(!g)return;for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r*3+c]==="1"){
+    const u=-w/2+(k*4+c)*s,x=cx+f*u,yy=y-r*s;
+    poly(t,[[x,yy,zz],[x+f*s,yy,zz],[x+f*s,yy-s,zz],[x,yy-s,zz]],col,[x,yy,z+f*5])}});
+}
+function miHallMesh(){
+  const t=[],C=rgb,PL=MI.PL,marble=C("#e9e2d2"),floor=C("#bdb7aa"),tile=C("#938d82"),dark=C("#1b1d22"),bed=C("#2a2c31"),rail=C("#9aa0a8"),gold=C("#c9a24a"),red=C(MET.line.col);
+  miB(t,-PL,-1.2,-4,36,0,4,floor);
+  for(let x=-PL;x<PL;x+=4)miB(t,x,0,-.7,x+2,.012,.7,tile);
+  for(const s of[1,-1]){
+    miB(t,-PL,0,s*3.25,PL,.014,s*3.45,C("#e8c21a"));
+    miB(t,-90,-1.35,s*4,90,-1.2,s*7.3,bed);
+    for(const z of[4.95,6.35])miB(t,-90,-1.2,s*z-.05,90,-1.05,s*z+.05,rail);
+    for(let x=-88;x<90;x+=1.6)miB(t,x,-1.2,s*4.6,x+.3,-1.14,s*6.7,C("#4a4037"));
+    miB(t,-PL-2,-1.35,s*7.3,PL+2,5.2,s*7.5,marble);miB(t,-90,-1.35,s*7.3,-PL-2,4.4,s*7.5,dark);miB(t,PL+2,-1.35,s*7.3,90,4.4,s*7.5,dark);
+    miB(t,-PL,2.55,s*7.28,PL,2.75,s*7.3,red);miB(t,-PL,.9,s*7.28,PL,1.0,s*7.3,gold);
+    miB(t,-90,-1.35,s*3.9,-PL,4.4,s*4,dark);miB(t,PL,0,s*3.9,36,5.2,s*4,marble);miB(t,36,-1.35,s*3.9,90,4.4,s*4,dark);miB(t,PL,-1.35,s*3.99,36,0,s*4,dark);
+    miB(t,-90,4.3,s*3.9,-PL-2,4.4,s*7.5,dark);miB(t,PL+2,4.3,s*3.9,90,4.4,s*7.5,dark);
+    miB(t,-PL-2.2,4.4,s*3.9,-PL-2,5.2,s*7.5,marble);miB(t,PL+2,4.4,s*4,PL+2.2,5.2,s*7.5,marble);
+    for(const x of[-90,90])miB(t,x-.2,-1.35,s*3.9,x+.2,4.4,s*7.5,C("#050506"));
+    for(const x of[-14,14])miB(t,x-3.2,3.1,s*7.24,x+3.2,4.1,s*7.3,C("#1d2a44"));
+  }
+  miB(t,-PL-2,5.0,-7.5,36.3,5.2,7.5,C("#dcd6c8"));
+  miB(t,-PL-.3,0,-4,-PL,5,4,marble);miB(t,-PL-.05,1.2,-2.4,-PL,3.6,2.4,red);
+  for(let x=-20;x<=20;x+=8)for(const z of[-1.9,1.9]){
+    miB(t,x-.35,0,z-.35,x+.35,4.6,z+.35,C("#f3efe6"));miB(t,x-.46,4.6,z-.46,x+.46,5,z+.46,gold);miB(t,x-.42,0,z-.42,x+.42,.25,z+.42,C("#7d766a"))}
+  for(let x=-20;x<=20;x+=8){miB(t,x-.6,4.78,-.6,x+.6,4.98,.6,C("#fff6d8",3));miB(t,x-.1,4.5,-.1,x+.1,4.78,.1,gold)}
+  for(let x=-16;x<=16;x+=8){miB(t,x-1,0,-.28,x+1,.46,.28,C("#6d5148"));miB(t,x-1,.46,-.05,x+1,.9,.05,C("#5a4238"))}
+  /* vestibyul: kassa, turniketlar, zina, chiqish belgisi */
+  miB(t,36,0,-4,36.3,5.2,4,marble);
+  for(let k=0;k<9;k++)miB(t,33+k*.33,0,-1.7,36,.22*(k+1),1.7,C(k%2?"#a39f95":"#8f8b82"));
+  for(const z of[-1.75,1.75])miB(t,33,0,z-.06,36,2.1,z+.06,C("#8d939b"));
+  miB(t,35.9,3.2,-1.2,36,3.9,1.2,C("#1fa85a",3));
+  miB(t,29,0,-3.9,33,2.7,-2.5,C("#3d5a80"));miB(t,29.4,1.1,-2.52,32.6,2.1,-2.48,C("#cfe9ff",2.6));miB(t,29,2.7,-3.9,33,2.95,-2.3,C("#2b4263"));
+  miB(t,28,4.78,-.5,32,4.98,.5,C("#fff6d8",3));
+  {const g=MI.gates,edges=[-4,g[0]-.55,g[0]+.55,g[1]-.55,g[1]+.55,g[2]-.55,g[2]+.55,4];
+    for(let i=0;i<edges.length;i+=2)miB(t,25.7,0,edges[i],26.3,1.05,edges[i+1],C("#8d939b"));
+    miB(t,25.85,2.6,-4,26.15,2.9,4,C("#59616d"))}
+  miText(t,30.9,3.5,-2.3,"KASSA",.16,C("#ffffff",3));
+  return upload(t);
+}
+function miNameMesh(k){
+  if(MI.names[k])return MI.names[k];
+  const t=[],name=MET.st[k].n.replace(/[‘’'`]/g,"");
+  for(const s of[1,-1])for(const x of[-14,14])miText(t,x,3.85,s*7.24,name,name.length>12?.1:.15,rgb("#ffffff",3));
+  return MI.names[k]=upload(t);
+}
+function miCarMesh(){
+  const t=[],C=rgb,blue=C("#2a63b8"),blue2=C("#1f4f96"),white=C("#e6ebf0"),dk=C("#15181d"),L=7.2,D=MI.doors;
+  miB(t,-6.9,-.95,-1.15,6.9,-.06,1.15,dk);
+  for(const x of[-4.6,4.6]){miB(t,x-1.3,-1.08,-1.05,x+1.3,-.5,1.05,C("#2b2f36"));for(const z of[-.95,.95])for(const dx of[-.8,.8])miB(t,x+dx-.36,-1.14,z-.1,x+dx+.36,-.42,z+.1,C("#3b4048"))}
+  miB(t,-L,-.06,-1.35,L,.02,1.35,C("#5b6068"));
+  miB(t,-L,2.62,-1.35,L,2.92,1.35,white);miB(t,-7,2.56,-.16,7,2.62,.16,C("#fffbe8",3));
+  for(const x of[-L,L]){miB(t,x-.06,.02,-1.35,x+.06,2.62,1.35,blue2);miB(t,x-.08,1.15,-.9,x+.08,2.1,.9,C("#0f1722"))}
+  for(const s of[1,-1]){
+    const cuts=[-L,D[0]-.68,D[0]+.68,D[1]-.68,D[1]+.68,D[2]-.68,D[2]+.68,L];
+    for(let i=0;i<cuts.length;i+=2){const a=cuts[i],b=cuts[i+1];
+      miB(t,a,.02,s*1.29,b,1.02,s*1.35,blue);miB(t,a,1.02,s*1.3,b,1.12,s*1.36,white);miB(t,a,2.05,s*1.29,b,2.62,s*1.35,blue);
+      miB(t,a,1.12,s*1.3,a+.12,2.05,s*1.35,blue2);miB(t,b-.12,1.12,s*1.3,b,2.05,s*1.35,blue2);
+      if(b-a>1.4){miB(t,a+.15,.02,s*.8,b-.15,.46,s*1.29,C("#7a4a3a"));miB(t,a+.15,.46,s*1.2,b-.15,.95,s*1.29,C("#8a5645"))}}
+    for(const d of D)miB(t,d-.68,2.1,s*1.29,d+.68,2.62,s*1.35,blue);
+  }
+  for(const d of D)miB(t,d-.03,.02,-.03,d+.03,2.56,.03,C("#c9ced6"));
+  /* o'tirgan yo'lovchilar */
+  [[-2.3,1,0],[-1.7,1,3],[2.6,-1,1],[5.9,1,4],[-6,-1,2],[1.9,1,5]].forEach(([x,s,c])=>{
+    miB(t,x-.2,.46,s*.75,x+.2,.62,s*1.2,C("#27303f"));miB(t,x-.22,.62,s*.95,x+.22,1.2,s*1.25,C(BUS_COLS[c]));miB(t,x-.14,1.22,s*.98,x+.14,1.5,s*1.24,C("#e0b48f"))});
+  const car=upload(t),d=[];
+  for(const s of[1,-1])for(const x of D){miB(d,x-.68,.02,s*1.3,x-.01,2.1,s*1.34,C("#3a74c9"));miB(d,x+.01,.02,s*1.3,x+.68,2.1,s*1.34,C("#3a74c9"));
+    miB(d,x-.56,1.15,s*1.305,x-.1,1.95,s*1.345,C("#0f1722"));miB(d,x+.1,1.15,s*1.305,x+.56,1.95,s*1.345,C("#0f1722"))}
+  return{car,door:upload(d)};
+}
+function miTubeMesh(){
+  const t=[],C=rgb,dk=C("#24262b"),bed=C("#2a2c31");
+  for(const s of[1,-1]){
+    miB(t,-140,-1.35,s*4,140,-1.2,s*7.3,bed);
+    for(const z of[4.95,6.35])miB(t,-140,-1.2,s*z-.05,140,-1.05,s*z+.05,C("#9aa0a8"));
+    miB(t,-140,-1.35,s*3.9,140,4.4,s*4,dk);miB(t,-140,-1.35,s*7.3,140,4.4,s*7.5,dk);miB(t,-140,4.3,s*3.9,140,4.4,s*7.5,dk);
+    for(const y of[1.6,1.85,2.1])miB(t,-140,y,s*7.26,140,y+.06,s*7.3,C("#3a3d44"));
+  }
+  return upload(t);
+}
+function miBuild(){if(MI.built||!gl)return;MI.built=true;MI.hall=miHallMesh();const c=miCarMesh();MI.car=c.car;MI.door=c.door;MI.tube=miTubeMesh()}
+/* yurish mumkin bo'lmagan joylar (dunyo koordinatasida) */
+function miSolid(wx,wy){
+  const x=wx-MI.ox,z=wy-MI.oy,PL=MI.PL;
+  if(x<-PL+.4||x>35.6||Math.abs(z)>3.7)return true;
+  if(x>32.7&&Math.abs(z)>1.65)return true;
+  if(Math.abs(x-26)<.42){
+    if(!MI.gates.some(g=>Math.abs(z-g)<.45))return true;
+    return !(MET.ticket||(walk&&walk.x-MI.ox<26));
+  }
+  if(x>28.8&&x<33.2&&z<-2.3)return true;
+  if(x<21){
+    for(let c=-20;c<=20;c+=8)if(Math.abs(x-c)<.55&&Math.abs(Math.abs(z)-1.9)<.55)return true;
+    for(let c=-16;c<=16;c+=8)if(Math.abs(x-c)<1.15&&Math.abs(z)<.42)return true;
+  }
+  return false;
+}
+/* poyezdning platformadagi holati: {x: siljish, open: eshik ochiq} yoki null */
+function metTrain(k,dir,now){
+  const n=MET.st.length;if((dir>0&&k===n-1)||(dir<0&&k===0))return null;
+  const H=MET.hold;
+  if(H&&H.k===k&&H.dir===dir){if(now<H.until)return{x:0,open:now<H.until-.8};const since=now-H.until;if(since<9)return{x:dir*.5*MI.acc*since*since,open:false};MET.hold=null}
+  const eta=metArr(k,dir,now)-now;
+  if(eta<=0)return{x:0,open:eta<-.6&&eta>-MET.dwell+.8};
+  if(eta<8)return{x:-dir*.5*MI.acc*eta*eta,open:false};
+  const since=MET.headway-MET.dwell-eta;
+  if(since>=0&&since<9)return{x:dir*.5*MI.acc*since*since,open:false};
+  return null;
+}
+const miDoorX=x=>{let best=0,bd=1e9;for(const c of MI.cars)for(const d of MI.doors){const q=c+d;if(Math.abs(q-x)<bd){bd=Math.abs(q-x);best=q}}return best};
+function miDirs(k){const n=MET.st.length,o=[];if(k<n-1)o.push(1);if(k>0)o.push(-1);return o}
+function miWaiter(k,placed){
+  const dirs=miDirs(k),side=dirs[Math.floor(Math.random()*dirs.length)]||1,x=-21+Math.random()*42,z=side*(2.5+Math.random()*.6);
+  const p={x,z,side,c:Math.floor(Math.random()*BUS_COLS.length),h:1.55+Math.random()*.3,s:"wait",wp:[],ph:Math.random()*6};
+  if(!placed){p.x=34.4;p.z=(Math.random()-.5)*2;p.wp=[[26,MI.gates[Math.floor(Math.random()*3)]],[x,z]]}
+  return p;
+}
+function miPaxInit(k){
+  MI.np=[];MI.open={};const n=MET.paxMin+Math.floor(Math.random()*(MET.paxMax-MET.paxMin+1));
+  for(let i=0;i<n;i++)MI.np.push(miWaiter(k,true));MI.pt=MET.paxEvery;
+}
+function miPaxStep(dt,k,now){
+  MI.pt-=dt;if(MI.pt<=0){MI.pt=MET.paxEvery*(.6+Math.random()*.8);if(MI.np.length<MET.paxMax+4)MI.np.push(miWaiter(k,false))}
+  for(const dir of miDirs(k)){
+    const T=metTrain(k,dir,now),op=!!(T&&T.open);
+    if(op&&!MI.open[dir]){
+      tone(880,.14,"triangle",.1);
+      const m=1+Math.floor(Math.random()*4);
+      for(let i=0;i<m;i++){const dx=miDoorX(-20+Math.random()*40);
+        MI.np.push({x:dx,z:dir*4.5,side:0,c:Math.floor(Math.random()*BUS_COLS.length),h:1.55+Math.random()*.3,s:"alight",ph:0,wp:[[dx+(Math.random()-.5),dir*2.6],[24.6,MI.gates[i%3]],[27.4,MI.gates[i%3]],[34.6,0]]})}
+      let n=0;for(const p of MI.np)if(p.s==="wait"&&p.side===dir&&!p.wp.length){p.s="board";p.wp=[[miDoorX(p.x),dir*3.5],[miDoorX(p.x),dir*4.7]];p.delay=n++*.5}
+    }
+    MI.open[dir]=op;
+    if(!op)for(const p of MI.np)if(p.s==="board"&&p.side===dir&&Math.abs(p.z)<3.6){p.s="wait";p.wp=[[p.x,dir*2.8]]}
+  }
+  for(let i=MI.np.length-1;i>=0;i--){const p=MI.np[i];p.mv=0;
+    if(p.delay>0){p.delay-=dt;continue}
+    if(!p.wp.length){if(p.s!=="wait")MI.np.splice(i,1);continue}
+    const[tx,tz]=p.wp[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),sp=1.35*dt;
+    if(d<=sp){p.x=tx;p.z=tz;p.wp.shift()}else{p.x+=dx/d*sp;p.z+=dz/d*sp;p.mv=1;p.ph+=dt*7}
+  }
+}
+function miPeople(t){
+  for(const p of MI.np){const x=p.x,z=p.z,sw=p.mv?Math.sin(p.ph)*.16:0;
+    miB(t,x-.1+sw,0,z-.14,x+.1+sw,.8,z,rgb("#27303f"));miB(t,x-.1-sw,0,z,x+.1-sw,.8,z+.14,rgb("#27303f"));
+    miB(t,x-.22,.8,z-.2,x+.22,1.4,z+.2,rgb(BUS_COLS[p.c]));miB(t,x-.14,1.42,z-.14,x+.14,p.h,z+.14,rgb("#e0b48f"));miB(t,x-.15,p.h-.08,z-.15,x+.15,p.h+.06,z+.15,rgb("#2b2220"))}
+}
+function metEnter(s){
+  if(!walk||METIN)return false;miBuild();
+  METIN={k:s.k};MET.ride=null;MET.hold=null;MET.ticket=false;miPaxInit(s.k);
+  walk.x=MI.ox+31.6;walk.y=MI.oy;walk.a=Math.PI;walk.cam=Math.PI;$("app").classList.add("metro");walk.v=0;walk.phase="walk";washing=false;eye=look=null;actText="~";
+  stats.metro=(stats.metro||0)+1;EventBus.emit("metro-enter",s);tone(660,.1,"triangle",.12);toast(s.n+" bekati · turniketdan o‘ting",3.5);
+  return true;
+}
+function metPay(){
+  if(!METIN)return false;if(MET.ticket)return true;
+  if(!ecoOut(MET.fare,"Metro chiptasi ("+MET.st[METIN.k].n+")")){toast("Chipta uchun pul yetarli emas ("+som(MET.fare)+")",3);return false}
+  MET.ticket=true;saveWallet();actText="~";tone(990,.12,"triangle",.14);toast("Chipta olindi · turniketdan o‘ting",3);return true;
+}
+function metLeave(){
+  if(!METIN)return;const st=MET.st[METIN.k];
+  METIN=null;MET.ride=null;MET.hold=null;MET.ticket=false;MI.np=[];eye=look=null;actText="~";$("app").classList.remove("metro");
+  if(walk){walk.phase="walk";metExit(st);walk.cam=undefined;EventBus.emit("metro-alight",st)}
+}
+/* platformada ochiq eshik oldida turganda poyezd yo'nalishi (1/-1) yoki 0 */
+function metDoorDir(){
+  if(!METIN||!walk||MET.ride)return 0;const x=walk.x-MI.ox,z=walk.y-MI.oy;
+  if(Math.abs(x)>22.5||Math.abs(z)<2.3)return 0;const dir=z>0?1:-1,T=metTrain(METIN.k,dir,metNow());
+  return T&&T.open?dir:0;
+}
+function metActs(){
+  if(!walk||walk.phase!=="walk")return[];
+  if(!METIN){const s=metrNear();return s?[["m-in","Metroga tushish · "+s.n]]:[]}
+  const x=walk.x-MI.ox,o=[];
+  if(x>32.4)o.push(["m-out","Ko‘chaga chiqish"]);
+  if(!MET.ticket&&x>26.3&&x<29)o.push(["m-pay","Chipta · "+som(MET.fare)]);
+  if(metDoorDir())o.push(["m-board",MET.ticket||x<26?"Poyezdga chiqish":"Chipta kerak"]);
+  return o;
+}
+function metAct(k){
+  stick={x:0,y:0};
+  if(k==="m-in"){const s=metrNear();if(s)metEnter(s)}
+  else if(k==="m-out")metLeave();
+  else if(k==="m-pay")metPay();
+  else if(k==="m-board"){const d=metDoorDir();if(d)metBoard({i:METIN.k},d)}
+}
+function metroStep(dt){
+  const now=metNow(),R=MET.ride;
+  if(R&&R.phase==="ride"){
+    const left=R.arrive-now,el_=R.total-left,v=MET.speed*Math.max(.05,Math.min(1,el_/4,left/4));MI.rpos+=v*dt;
+    if(left<=0){
+      const d=MET.st[R.dest];METIN.k=R.dest;MET.hold={k:R.dest,dir:R.dir,until:now+MET.dwell};MET.ride=null;miPaxInit(R.dest);MI.open[R.dir]=true;
+      walk.x=MI.ox;walk.y=MI.oy+R.dir*2.7;walk.a=R.dir>0?-Math.PI/2:Math.PI/2;walk.cam=-walk.a;walk.phase="walk";walk.v=0;eye=look=null;actText="~";
+      tone(880,.2,"triangle",.16);toast(d.n+" bekati",3.5);EventBus.emit("metro-arrive",d);
+    }
+    return;
+  }
+  miPaxStep(dt,METIN.k,now);
+}
+function miRideView(){
+  const R=MET.ride,zc=MI.oy+R.dir*MI.TZ,j=Math.sin(performance.now()/90)*.012;
+  return[[MI.ox-3.2*R.dir,1.72+j,zc+R.dir*.35],[MI.ox+3*R.dir,1.35,zc-R.dir*.75]];
+}
+function metroPaint(S){
+  if(!METIN||!gl)return;miBuild();
+  const Z=tr(MI.ox,0,MI.oy),now=metNow(),k=METIN.k,R=MET.ride,q=[];
+  gl.uniform1f(loc.lum,1.05);gl.uniform3fv(loc.sky,MI.dark);gl.uniform1f(loc.beamK,0);
+  if(R&&R.phase==="ride"){
+    paint(MI.tube,Z);
+    for(const c of MI.cars){const m=tr(MI.ox+c,0,MI.oy+R.dir*MI.TZ);paint(MI.car,m,.3);paint(MI.door,m,.3)}
+    const off=MI.rpos%16;
+    for(let x=-128;x<=128;x+=16){const lx=x-off*R.dir;miB(q,lx-.5,3.1,R.dir*7.2,lx+.5,3.3,R.dir*7.28,rgb("#fff1c2",3));miB(q,lx-.08,-1,R.dir*4.02,lx+.08,3.9,R.dir*4.08,rgb("#4a4e57"))}
+  }else{
+    paint(MI.hall,Z);paint(miNameMesh(k),Z);
+    for(const dir of[1,-1]){const T=metTrain(k,dir,now);if(!T)continue;
+      for(const c of MI.cars){const m=tr(MI.ox+T.x+c,0,MI.oy+dir*MI.TZ);paint(MI.car,m,.3);if(!T.open)paint(MI.door,m,.3)}}
+    const open=MET.ticket||(walk&&walk.x-MI.ox<26);
+    for(const g of MI.gates){miB(q,25.75,1.05,g-.62,26.25,1.2,g-.5,rgb(open?"#2fe08a":"#ff4a42",3));miB(q,25.75,1.05,g+.5,26.25,1.2,g+.62,rgb(open?"#2fe08a":"#ff4a42",3));
+      if(!open)miB(q,25.96,.55,g-.5,26.04,.95,g+.5,rgb("#c9ced6"))}
+    miPeople(q);
+  }
+  if(q.length){gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q),gl.DYNAMIC_DRAW);paint({b:dyn,n:q.length/10},Z)}
+  if(!(R&&R.phase==="ride")){const x_=[];paintWalker(x_,true);
+    if(x_.length){gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(x_),gl.DYNAMIC_DRAW);paint({b:dyn,n:x_.length/10},I)}}
+  gl.uniform1f(loc.lum,S.lum);gl.uniform3fv(loc.sky,S.sky);
 }
 
 function stage6Tick(dt){realTick(dt);stage9Tick(dt);chatTick(dt);clockTick(dt);weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}

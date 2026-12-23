@@ -214,6 +214,9 @@
    "Paxtakor",
    "Mustaqillik maydoni",
    "Amir Temur xiyoboni"
-  ]
+  ],
+  "paxMin": 3,
+  "paxMax": 9,
+  "paxEvery": 8
  }
 }
