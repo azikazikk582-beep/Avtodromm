@@ -14,7 +14,11 @@ const cn=await J(`(()=>{let w=0,m=0,far=0;for(let i=0;i<RT.nx.length;i++)if(RT.n
   const st=REAL.start,ne=nearEdge(st[0],st[1],60,e=>1);return{w,m,far,east:ne?RT.comp[ne.e.a]===RT.main:false}})()`);
 console.log('     g‘arbiy tugunlar: '+cn.w+', asosiy grafda: '+cn.m+' ('+Math.round(cn.m/cn.w*100)+'%), 3 km dan uzoqdagilari: '+cn.far);
 ok('g‘arbiy yo‘llar sharqiy graf bilan bitta bog‘langan qism',cn.east&&cn.m/cn.w>.85&&cn.far>50);
-ok('svetoforlar va avtobus yo‘nalishlari faqat eski hududda (g‘arbda yo‘q)',await ev('RT.sig.every(s=>s.x>0)&&RT.pois.every(q=>q.x>0)'));
+const lf=await J('{sig:WS.sig,pois:WS.pois,doors:WS.doors,lamps:WS.lamps,esig:RT.sig.filter(s=>s.n<WS.n0).length,hist:[7,8,9,10,11,12].map(m=>RT.sig.filter(s=>s.n>=WS.n0&&RT.inc[s.n].reduce((a,e)=>a+PRIO[e.c],0)>=m).length),epoi:RT.pois.filter(q=>!q.west).length,types:[...new Set(RT.pois.filter(q=>q.west).map(q=>q.t))].length,bad:RT.pois.filter(q=>q.west&&!westIn(q.x,q.y)&&!(q.x>0&&q.y>0&&q.x<REAL.w*.1&&q.y<REAL.h*.1)).length}');
+console.log('     g‘arbda: svetofor '+lf.sig+', joylar '+lf.pois+' ('+lf.types+' tur), eshiklar '+lf.doors+', chiroqlar '+lf.lamps+' (ball bo‘yicha '+lf.hist+') · eski hududda svetofor '+lf.esig+', joylar '+lf.epoi);
+ok('g‘arbda svetofor, 6 turdagi joylar, eshiklar va chiroqlar bor',lf.sig>=10&&lf.pois>=30&&lf.types===6&&lf.doors>=500&&lf.lamps>=100&&lf.bad===0);
+ok('eski hudud o‘zgarmagan: 25 svetofor, 31 joy',lf.esig===25&&lf.epoi===31);
+ok('g‘arbdagi joylar yo‘l va bino ustida emas',await ev('RT.pois.filter(q=>q.west).every(q=>!inBld(q.x,q.y))'));
 // g'arbdagi katta ko'cha ustiga mashinani qo'yamiz
 const rd=await J(`(()=>{const r=WEST.roads.filter(r=>r[0]==="p"&&r[1][0]<-15000&&r[1].length>=4)[0],a=r[1];return{x:(a[0]+a[2])*.05,y:(a[1]+a[3])*.05,a:Math.atan2(a[3]-a[1],a[2]-a[0]),n:r[2]}})()`);
 await ev(`car.x=${rd.x};car.y=${rd.y};car.a=${rd.a};car.v=0;u=0;0`);await p.waitForTimeout(3000);
@@ -23,6 +27,11 @@ const m1=await J('{n:WS.mesh.size,built:WS.built,tri:[...WS.mesh.values()].filte
 console.log('     sektorlar: '+m1.n+', qurilgan: '+m1.built+', uchburchaklar (yuklangan): '+Math.round(m1.tri));
 ok('kamera atrofida sektorlar qurildi (xotirada 25 tadan ko‘p emas)',m1.n>=1&&m1.n<=25&&m1.tri>500);
 await p.screenshot({path:'/home/claude/avt_m8/run/west1.png'});
+{const d=await J('houseDoor()'),dd=Math.hypot(d.x-rd.x,d.y-rd.y);ok('g‘arbda buyurtma manzili yaqin atrofdan tanlanadi ('+Math.round(dd)+' m)',dd>100&&dd<700&&d.x<0)}
+{const q=await J('rtNearest(["benzin"])');ok('eng yaqin benzin g‘arbda topiladi ('+Math.round(Math.hypot(q.x-rd.x,q.y-rd.y))+' m)',q.x<0)}
+await p.waitForTimeout(6000);
+{const n=await ev('traffic.filter(o=>Math.hypot(o.x-car.x,o.y-car.y)<220).length');console.log('     g‘arbda yaqin atrofdagi boshqa mashinalar: '+n);ok('g‘arbda boshqa mashinalar yuradi',n>=3)}
+ok('kichik xarita g‘arbni sektorlab chizadi (umumiy shaklga qo‘shilmagan)',await ev('WS.p2.size>300&&typeof westMap==="function"'));
 ok('ko‘cha nomi g‘arbda ham aniqlanadi',await ev(`RL.streets.some(s=>s[1]<-1000)`));
 // bino qattiq
 const bd=await J(`(()=>{const b=WEST.bld.find(b=>b[1].length===8),p=b[1];return{x:(p[0]+p[2]+p[4]+p[6])/40,y:(p[1]+p[3]+p[5]+p[7])/40,ex:(p[0]+p[2])/20,ey:(p[1]+p[3])/20}})()`);

@@ -82,7 +82,8 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [x] Bank va kredit (9.30: real stavkalar, mikroqarz va garovli kredit, mashina va uy garovi, ichki zal, NBU minorasi; tests/headless/bank.js 59 tekshiruv)
 - [x] Xarita hududidagi barcha OpenStreetMap binolari (9.28: 657 ta haqiqiy bino, 188 nomli joy; tests/headless/osm.js 12 tekshiruv)
 - [x] Xaritani kengaytirish, 1-qadam (9.33: g'arbiy hudud 3,9 x 3,0 km, 7 978 bino, 3 946 yo'l, sektorlab yuklash; tests/headless/west.js 13 tekshiruv)
-- [ ] G'arbiy hududda svetofor, avtobus, metro, yoqilg'i shoxobchasi, do'kon, uy va buyurtma manzillari
+- [x] G'arbiy hududni jonlantirish (9.34: 41 svetofor, 52 joy (shoxobcha, do'kon, dorixona, nonvoyxona, servis), 1 500 buyurtma manzili, 351 chiroq, daraxtlar, boshqa mashinalar; west.js 19 tekshiruv)
+- [ ] G'arbiy hududda avtobus va metro, sotib olinadigan uy va do'kon, kafe ro'yxati
 - [x] Do'kon va restoran (9.32: 112 ta OpenStreetMap kafe va restoraniga piyoda kirish, ichki zal, menyu; do'kon va nonvoyxonada ovqatlanish, yetkazib berish; tests/headless/cafe.js 19 tekshiruv; xarid savati yo'q)
 - [x] Politsiya/YPX va tez yordam (9.31: ta'qib va BHM bo'yicha jarima oldindan bor; tez yordam ehtiyojlar tugaganda yoki 103 chaqiruvi bilan, bepul, 4 soat; avariyada tez yordam yo'q)
 - [x] Avtoservis va yoqilg'i shoxobchasi (9.32: tests/headless/svc.js 21 tekshiruv; elektr zaryad sinalmagan, o'yinda elektromobil yo'q)
