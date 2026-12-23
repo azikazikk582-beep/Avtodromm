@@ -369,7 +369,7 @@ const EventBus=(()=>{const h=new Map();return{
   off(e,f){const a=h.get(e);if(a)h.set(e,a.filter(x=>x!==f))},
   emit(e,...a){for(const f of h.get(e)||[]){try{f(...a)}catch(x){console.error("EventBus",e,x)}}}}})();
 /* narx, tarif va balanslar: data/game.json dan (tools/inline_data.py shu yerga joylaydi) */
-const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":156100000,"matiz":100000000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":2500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}},"metro":{"fare":2500,"speed":30,"headway":120,"dwell":20,"gap":200,"line":{"no":"M","name":"Chilonzor yo‘nalishi","col":"#c62f2f"},"names":["Chilonzor","Novza","Milliy bog‘","Xalqlar do‘stligi","Paxtakor","Mustaqillik maydoni","Amir Temur xiyoboni"],"paxMin":3,"paxMax":9,"paxEvery":8},"bank":{"depRate":0.00055,"depMax":5000000000,"loanRate":0.000753,"term":365,"loanBase":10000000,"loanPerStar":1000000,"loanMax":100000000,"lateFee":0.05,"blockAfter":30,"minOp":100000,"offMax":7,"door":42,"ltv":0.75,"farAt":95,"farMax":1500,"fogCap":0.78,"pledgeRate":0.000603,"pledgeTerm":1095,"pledgeMax":3000000000,"ltvHome":0.75,"steps":[1000000,10000000],"loanSteps":[10000000,50000000],"repayStep":1000000},"prices":{"_izoh":"Real narxlar, 2026-yil dekabr. Manbalar va tekshirilmagan bandlar: docs/PRICES.md","start":500000,"bhm":440000,"fine":{"speed":1,"red":2},"fuel":{"benzin":14100,"gaz":5700,"zaryad":3500},"fuelUse":{"benzin":0.0015,"gaz":0.0017,"zaryad":0.003,"idle":0.0015},"taxi":{"min":4600,"perKm":1050,"perMin":500,"minPerKm":2,"scale":20,"courierK":1.3,"vipK":2.5},"cars":{"matiz":31000000},"paints":[0,3000000,2000000,4000000,4000000,4500000,6000000,7500000],"tuning":{"rim":2000000,"spoiler":3000000,"exh":2750000,"tint":1500000,"neon":3500000,"low":2250000,"engine":7500000,"brakes":4500000,"tyres":4000000},"homes":{"h1":990000000,"h2":3670000000,"h3":9000000000},"rent":{"h1":160000,"h2":600000,"h3":1500000},"shops":{"s1":[150000000,3000],"s2":[400000000,25000],"s3":[1500000000,60000]},"park":[31000000,40000000,55000000,75000000,100000000],"look":{"shirt":150000,"cap":80000,"glasses":120000,"watch":500000},"service":{"repairPct":60000,"oil":350000,"flat":40000,"tyres":2400000,"wash":50000}}}/*END*/;
+const GAME_DATA=/*DATA*/{"_info":"Toshkent Driver: narx, tarif va balanslar. Tahrirlang va o'yinni qayta yig'ing (tools/inline_data.py).","market":{"base":{"kobalt":156100000,"matiz":100000000},"year":{"kobalt":2021,"matiz":2012},"demand":{"kobalt":1,"matiz":0.9},"nowYear":2026,"chars":[{"n":"Yumshoq","ask":0.92,"max":1.04,"pat":4,"step":0.025},{"n":"Pishiq","ask":0.82,"max":0.97,"pat":3,"step":0.02},{"n":"Ziqna","ask":0.74,"max":0.92,"pat":2,"step":0.015}],"names":["Aziz","Bobur","Dilshod","Jasur","Sardor","Otabek","Nodir","Rustam","Sherzod","Timur","Ulug‘bek","Farrux"],"buyers":3,"listings":3,"mark":[1.12,1.3],"reserve":[0.85,0.97]},"bus":{"cap":30,"maxWait":4,"spawnEvery":18,"boardEvery":0.7,"speed":8.5,"dwell":9,"gap":200,"per":3,"len":11,"fare":2500,"lines":[{"no":"7","col":"#1f6fd0","ang":0},{"no":"12","col":"#d0561f","ang":2.2},{"no":"25","col":"#1f9d63","ang":4.2}]},"infill":{"on":true,"max":520,"seed":20261223,"kinds":{"big":[["apartments",0.55,30,48,12,14,15,28],["commercial",0.2,18,30,12,16,8,15],["yes",0.25,14,24,12,14,9,16]],"mid":[["apartments",0.3,24,40,12,13,12,26],["yes",0.45,12,20,10,14,6,10],["commercial",0.25,10,18,9,12,5,8]],"small":[["house",0.85,10,15,11,16,4,6.5],["yes",0.15,8,12,9,12,5,8]]},"cls":{"p":"big","P":"mid","s":"big","S":"mid","t":"mid","r":"mid","l":"mid","b":"mid","v":"small"}},"metro":{"fare":2500,"speed":30,"headway":120,"dwell":20,"gap":200,"line":{"no":"M","name":"Chilonzor yo‘nalishi","col":"#c62f2f"},"names":["Chilonzor","Novza","Milliy bog‘","Xalqlar do‘stligi","Paxtakor","Mustaqillik maydoni","Amir Temur xiyoboni"],"paxMin":3,"paxMax":9,"paxEvery":8},"bank":{"depRate":0.000504,"depMax":5000000000,"loanRate":0.000753,"term":365,"loanBase":10000000,"loanPerStar":1000000,"loanMax":96000000,"lateFee":0.05,"blockAfter":30,"minOp":100000,"offMax":7,"door":42,"ltv":0.75,"farAt":95,"farMax":1500,"fogCap":0.78,"pledgeRate":0.000603,"pledgeTerm":1095,"pledgeMax":3000000000,"ltvHome":0.75,"steps":[1000000,10000000],"loanSteps":[10000000,50000000],"repayStep":1000000},"prices":{"_izoh":"Real narxlar, 2026-yil dekabr. Manbalar va tekshirilmagan bandlar: docs/PRICES.md","start":500000,"bhm":440000,"fine":{"speed":1,"red":2},"fuel":{"benzin":14100,"gaz":5700,"zaryad":2500},"fuelUse":{"benzin":0.0015,"gaz":0.0017,"zaryad":0.003,"idle":0.0015},"taxi":{"min":4600,"perKm":1050,"perMin":500,"minPerKm":2,"scale":20,"courierK":1.3,"vipK":2.5},"cars":{"matiz":31000000},"paints":[0,3000000,2000000,4000000,4000000,4500000,6000000,7500000],"tuning":{"rim":2000000,"spoiler":3000000,"exh":2750000,"tint":1500000,"neon":3500000,"low":2250000,"engine":7500000,"brakes":4500000,"tyres":2100000},"homes":{"h1":990000000,"h2":3670000000,"h3":9000000000},"rent":{"h1":260000,"h2":400000,"h3":600000},"shops":{"s1":[150000000,3000],"s2":[400000000,25000],"s3":[1500000000,60000]},"park":[31000000,40000000,55000000,75000000,100000000],"look":{"shirt":150000,"cap":80000,"glasses":120000,"watch":500000},"service":{"repairPct":60000,"oil":350000,"flat":40000,"tyres":2100000,"wash":50000},"pace":[1,3,10],"paceDefault":1,"letK":0.9,"homeSellK":0.95},"needs":{"foodMin":720,"restMin":1200,"warn":0.25,"ambHours":4,"ambRestore":0.6,"sleepHours":8,"sleepFood":0.25,"meals":[["Osh (1 porsiya)",30000,0.6],["Kafeda tushlik",60000,1],["Non va choy",10000,0.3]],"homeMeal":["Uy ovqati",15000,0.7],"deliveryK":1.3,"hotel":250000}}/*END*/;
 const PR=GAME_DATA.prices;   /* real narxlar: data/game.json -> prices */
 const DBG={dc:0,tri:0,ldc:0,ltri:0};
 let dbgEl=null;
@@ -1696,7 +1696,7 @@ function openPlace(t){
     const buy=amount=>{const l=Math.min(amount,need,wallet.money/PRICE[t]);if(l<.5){toast(need<.5?"Bak to‘la":"Pul yetmaydi. Do‘kondan buyurtma oling",3.5)}else{wallet[t]+=l;ecoOut(l*PRICE[t],"fuel");wallet.use=t;saveWallet();tone(880,.3,"triangle",.2);toast(l.toFixed(1)+" "+unit+" quyildi, "+som(l*PRICE[t]),3.5)}resume()};
     townCard(p.n,"1 "+unit+": "+som(PRICE[t])+". Hamyonda: "+som(wallet.money)+".\nBakda: "+wallet[t].toFixed(1)+" / "+TANK[t]+" "+unit+".",[["To‘liq quyish",()=>buy(999),true],["10 "+unit,()=>buy(10)],["Yopish",resume]]);
   }else if(t==="servis"){serviceSheet();
-  }else townCard(p.n,order||ride||job?"Avval hozirgi ishni tugating.":"Buyurtma oling va manzilga olib boring, haqini olasiz.\nYetkazilgan buyurtmalar: "+wallet.done+".",order||ride||job?[["Yopish",resume,true]]:[["Buyurtma olish",()=>{resume();newOrder(p.n)},true],["Yopish",resume]]);
+  }else townCard(p.n,order||ride||job?"Avval hozirgi ishni tugating.":"Buyurtma oling va manzilga olib boring, haqini olasiz.\nYetkazilgan buyurtmalar: "+wallet.done+".",(order||ride||job?[]:[["Buyurtma olish",()=>{resume();newOrder(p.n)},true]]).concat(needsOn()&&(t==="shop"||t==="bakery")?[[NEED.meals[t==="shop"?0:2][0]+" · "+som(NEED.meals[t==="shop"?0:2][1]),()=>{const m=NEED.meals[t==="shop"?0:2];needEat(m[0],m[1],m[2]);resume()}]]:[],[["Yopish",resume,!!(order||ride||job)]]));
 }
 function townStops(dt){
   if(LEVELS[lv].real)return rtStops(dt);
@@ -1860,7 +1860,7 @@ function townHud(){
   const town=!!LEVELS[lv].town;
   $("app").classList.toggle("town",town);
   if(!town){$("nav").hidden=true;return}
-  $("purse").textContent=som(wallet.money)+" · Benzin "+wallet.benzin.toFixed(1)+" l · Gaz "+wallet.gaz.toFixed(1)+" m³"+(wallet.damage?" · Shikast "+Math.round(wallet.damage)+"%":"");
+  $("purse").textContent=som(wallet.money)+" · Benzin "+wallet.benzin.toFixed(1)+" l · Gaz "+wallet.gaz.toFixed(1)+" m³"+(wallet.damage?" · Shikast "+Math.round(wallet.damage)+"%":"")+needTxt();
   $("fuel").textContent=wallet.use==="gaz"?"Gazda":"Benzinda";
   const t=nav||order,el2=$("nav");el2.hidden=!t;
   if(t){const me=pt(car,1.3,0),dx=t.x-me[0],dy=t.y-me[1],rel=Math.atan2(dy,dx)-car.a;
@@ -2352,7 +2352,8 @@ const NAMES=["Dilshod","Nodira","Sardor","Malika","Jasur","Gulnora","Bekzod","Za
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const round1000=n=>Math.round(n/1000)*1000;
 /* taksi narxi: haqiqiy tarif (eng kam narx, km va daqiqa), o'yin masofasi PR.taxi.scale ga ko'paytiriladi */
-const fareFor=(d,k=1)=>{const T=PR.taxi,km=Math.max(0,d)/1000*T.scale;return Math.max(round1000(T.min*k),round1000(k*(T.perKm*km+T.perMin*km*T.minPerKm)))};
+const paceIdx=()=>setg.pace==null?PR.paceDefault:Math.min(PR.pace.length-1,Math.max(0,setg.pace|0)),paceK=()=>PR.pace[paceIdx()];
+const fareFor=(d,k=1)=>{k*=paceK();const T=PR.taxi,km=Math.max(0,d)/1000*T.scale;return Math.max(round1000(T.min*k),round1000(k*(T.perKm*km+T.perMin*km*T.minPerKm)))};
 /* a point on the pavement beside a north-south street */
 function curb(i,j,y,side){return{x:i*P+side*5,y:j*P+y}}
 const FEM=["Nodira","Malika","Gulnora","Zarina"],isFem=n=>FEM.includes(n);
@@ -2757,13 +2758,16 @@ const SELL_EVERY=6;
 let biz={homes:[],shops:{},last:Date.now()};
 try{Object.assign(biz,Store.read("td-biz",'{}'))}catch(e){}
 const saveBiz=()=>{biz.last=Date.now();Store.write("td-biz",biz);};
-if(!Array.isArray(biz.rent))biz.rent=[];
-const myHomes=()=>HOMES.filter(h=>biz.homes.includes(h.id)||biz.rent.includes(h.id));
+if(!Array.isArray(biz.rent))biz.rent=[];if(!Array.isArray(biz.let))biz.let=[];
+const myHomes=()=>HOMES.filter(h=>(biz.homes.includes(h.id)&&!biz.let.includes(h.id))||biz.rent.includes(h.id));
+const homeLet=h=>Math.round(h.rent*PR.letK/1000)*1000,homeSell=h=>Math.round(h.price*PR.homeSellK/1000)*1000;let homeAsk=null;
 /* ijara: har o'yin kuni to'lanadi; pul yetmasa ijara bekor bo'ladi */
 function rentDay(){
   for(const id of biz.rent.slice()){const h=HOMES.find(x=>x.id===id);if(!h){biz.rent=biz.rent.filter(x=>x!==id);continue}
     if(ecoOut(h.rent,"Ijara: "+h.n))toast("Ijara to‘landi: "+h.n+" · −"+som(h.rent),3);
     else{biz.rent=biz.rent.filter(x=>x!==id);toast("Ijara to‘lanmadi: "+h.n+" bo‘shatildi",5)}}
+  biz.let=biz.let.filter(id=>biz.homes.includes(id));
+  for(const id of biz.let){const h=HOMES.find(x=>x.id===id);if(h&&ecoIn(homeLet(h),"Ijara daromadi: "+h.n))toast("Ijara daromadi: "+h.n+" · +"+som(homeLet(h)),3)}
   saveBiz();saveWallet();
 }
 EventBus.on("bank-day",rentDay);
@@ -2797,7 +2801,12 @@ function bizList(list,redraw,note){
   for(const h of HOMES){
     const got=biz.homes.includes(h.id),rented=biz.rent.includes(h.id),box=el("div",null,"card2");list.append(box);
     box.append(el("b",h.n),el("span",(got?"Sizniki · ":rented?"Ijarada · kuniga "+som(h.rent)+" · ":"")+"choychaqa +"+Math.round(h.tip*100)+"% · hovlisida mashina yuviladi"));
-    if(got)goBtn(box,h);
+    if(got){const out=biz.let.includes(h.id),row=el("div",null,"pair");box.append(row);
+      if(out)box.append(el("span","Ijaraga berilgan · kuniga +"+som(homeLet(h))+" · bu paytda uydan foydalana olmaysiz"));
+      goBtn(row,h);btn(row,out?"Ijarani to‘xtatish":"Ijaraga berish · kuniga +"+som(homeLet(h)),()=>{biz.let=out?biz.let.filter(x=>x!==h.id):biz.let.concat(h.id);saveBiz();redraw()});
+      if(acct.pledge===h.id)box.append(el("span","Bankda garovda: sotib bo‘lmaydi"));
+      else btn(box,homeAsk===h.id?"Tasdiqlang: "+som(homeSell(h)):"Sotish · "+som(homeSell(h)),()=>{if(homeAsk!==h.id){homeAsk=h.id;redraw();return}
+        homeAsk=null;biz.homes=biz.homes.filter(x=>x!==h.id);biz.let=biz.let.filter(x=>x!==h.id);ecoIn(homeSell(h),"Uy sotildi: "+h.n);saveBiz();saveWallet();toast(h.n+" sotildi · +"+som(homeSell(h)),4);redraw()})}
     else{const row=el("div",null,"pair");box.append(row);
       if(rented){goBtn(row,h);btn(row,"Ijarani to‘xtatish",()=>{biz.rent=biz.rent.filter(x=>x!==h.id);saveBiz();redraw()})}
       else btn(row,"Ijaraga olish · kuniga "+som(h.rent),()=>spend(h.rent,()=>biz.rent.push(h.id)));
@@ -2920,6 +2929,7 @@ function actions(){
     if(h||s)list.push(["biz",s?"Do‘konga kirish":"Uyga kirish"]);
     for(const a of metActs())list.push(a);
     for(const a of bankActs())list.push(a);
+    for(const a of needActs())list.push(a);
   }
   const t=list.map(a=>a.join()).join("|");if(t===actText)return;actText=t;
   const box=$("acts");box.innerHTML="";
@@ -2936,6 +2946,7 @@ function act(k){
   else if(k==="biz"){stick={x:0,y:0};bizSheet()}
   else if(k.startsWith("m-"))metAct(k);
   else if(k==="bank"||k.startsWith("b-"))bankAct(k);
+  else if(k.startsWith("n-"))needAct(k);
 }
 $("outBtn").onclick=getOut;
 {const pad=$("stick"),dot=pad.firstElementChild;let id=null;
@@ -3252,7 +3263,7 @@ function openPhone(){
   const box=$("phone"),grid=$("pGrid");box.hidden=false;grid.innerHTML="";
   const d=new Date();$("pTime").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");$("pBal").textContent=som(wallet.money);
   const apps=[["taxi","Taksi",()=>{appKind="taxi";appSheet()}],["courier","Kuryer",()=>{appKind="courier";appSheet()}],["map","Karta",openMap],["places","Joylar",sightsSheet],
-    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["bus","Avtobus",busSheet],["metro","Metro",metroSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["market","Bozor",()=>marketSheet()],["set","Sozlama",settingsSheet],["prava","Prava",pravaSheet],["park","Park",parkSheet],["vip","Safarlar",vipSheet],["serv","Servis ishi",workSheet]];
+    ["radio","Radio",()=>{wake();$("radio").hidden=false;radioText()}],["biz","Biznes",bizSheet],["service","Servis",()=>{nav=nearest(["servis"]);start();toast("Yo‘l ko‘rsatilmoqda: "+nav.n)}],["bank","Hisobim",bankSheet],["need","Holatim",needsSheet],["bus","Avtobus",busSheet],["metro","Metro",metroSheet],["season","Fasl",seasonSheet],["daily","Topshiriq",dailySheet],["race","Poyga",()=>{raceStart()}],["look","Kiyim",outfitSheet],["score","Reyting",scoreSheet],["ach","Yutuqlar",achSheet],["sell","Savdo",sellSheet],["market","Bozor",()=>marketSheet()],["set","Sozlama",settingsSheet],["prava","Prava",pravaSheet],["park","Park",parkSheet],["vip","Safarlar",vipSheet],["serv","Servis ishi",workSheet]];
   for(const[k,n,fn]of apps){const b=document.createElement("button");b.type="button";
     b.innerHTML='<i style="background:'+ICON[k][0]+'"><svg viewBox="0 0 24 24">'+ICON[k][1]+'</svg></i><span>'+n+'</span>';b.onclick=()=>{box.hidden=true;fn()};grid.append(b)}
 }
@@ -3505,6 +3516,67 @@ function bankPaint(S){
   if(x_.length){gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(x_),gl.DYNAMIC_DRAW);paint({b:dyn,n:x_.length/10},I)}
   gl.uniform1f(loc.lum,S.lum);gl.uniform3fv(loc.sky,S.sky);
 }
+/* ---- M9: ehtiyojlar (ochlik, charchoq), ovqatlanish, uxlash, tez yordam. Sozlamalar data/game.json -> needs.
+   Ochlik va kuch o'yin vaqti bilan kamayadi (faqat shaharda, o'yin davomida). Biri tugasa tez yordam (103) keladi:
+   pul olinmaydi (shoshilinch yordam bepul), lekin NEED.ambHours soat vaqt ketadi. Sozlamada o'chirish mumkin. ---- */
+const NEED=GAME_DATA.needs;
+const needs=Object.assign({food:1,rest:1,amb:0},Store.read("td-needs",'{}'));
+for(const k of["food","rest"])needs[k]=Number.isFinite(+needs[k])?Math.min(1,Math.max(0,+needs[k])):1;
+const saveNeeds=()=>Store.write("td-needs",needs);
+const needsOn=()=>setg.needs!==0&&LEVELS[lv].town;
+const needTxt=()=>needsOn()?" · Ovqat "+Math.round(needs.food*100)+"% · Kuch "+Math.round(needs.rest*100)+"%":"";
+/* vaqtni oldinga surish; yarim tundan o'tsa bank kuni ham almashadi */
+function skipTime(min){const g0=gmin;gmin=(gmin+min)%1440;if(gmin<g0)bankDay()}
+function needTick(dt){
+  if(!needsOn())return;
+  const gm=dt*(20/60),f0=needs.food,r0=needs.rest,w=NEED.warn;
+  needs.food=Math.max(0,f0-gm/NEED.foodMin);needs.rest=Math.max(0,r0-gm/NEED.restMin);
+  if(f0>w&&needs.food<=w)toast("Qorningiz och. Do‘kon, nonvoyxona yoki uyda ovqatlaning",5);
+  if(r0>w&&needs.rest<=w)toast("Charchadingiz. Uyda yoki mehmonxonada dam oling",5);
+  if(Math.floor(f0*20)!==Math.floor(needs.food*20)||Math.floor(r0*20)!==Math.floor(needs.rest*20))saveNeeds();
+  if(needs.food<=0||needs.rest<=0)needAmbulance(needs.food<=0?"ochlikdan":"charchoqdan");
+}
+function needAmbulance(why){
+  needs.food=Math.max(needs.food,NEED.ambRestore);needs.rest=Math.max(needs.rest,NEED.ambRestore);needs.amb=(needs.amb||0)+1;saveNeeds();
+  u=0;skipTime(NEED.ambHours*60);
+  [660,520,660,520].forEach((f,k)=>tone(f,.22,"square",.1,k*.24));
+  townCard("Tez yordam (103)","Siz "+why+" holsizlanib qoldingiz. Tez yordam shifoxonaga olib bordi.\nShoshilinch tibbiy yordam bepul, lekin "+NEED.ambHours+" soat vaqtingiz ketdi. Hozir "+clkTxt()+".",[["Davom etish",resume,true]]);
+  EventBus.emit("ambulance",why);
+}
+function needEat(name,cost,gain){
+  if(needs.food>.97){toast("Qorningiz to‘q",2.5);return false}
+  if(cost>0&&!ecoOut(cost,"Ovqat: "+name)){toast("Pul yetmaydi",3);return false}
+  needs.food=Math.min(1,needs.food+gain);saveNeeds();saveWallet();tone(740,.12,"triangle",.14);
+  toast(name+(cost?" · −"+som(cost):"")+" · ovqat "+Math.round(needs.food*100)+"%",3);return true;
+}
+function needSleep(cost,name){
+  if(needs.rest>.9){toast("Hali charchamagansiz",2.5);return false}
+  if(cost>0&&!ecoOut(cost,name)){toast("Pul yetmaydi",3);return false}
+  needs.rest=1;needs.food=Math.max(.15,needs.food-NEED.sleepFood);saveNeeds();saveWallet();skipTime(NEED.sleepHours*60);
+  toast("Dam oldingiz ("+NEED.sleepHours+" soat). Hozir "+clkTxt()+(cost?" · −"+som(cost):""),4);return true;
+}
+const needHome=()=>walk&&myHomes().find(h=>Math.hypot(h.x-walk.x,h.y-walk.y)<4);
+function needActs(){return needsOn()&&walk&&walk.phase==="walk"&&needHome()?[["n-sleep","Uxlash"],["n-eat","Uyda ovqatlanish · "+som(NEED.homeMeal[1])]]:[]}
+function needAct(k){
+  if(k==="n-sleep")needSleep(0,"Uyda dam olish");
+  else if(k==="n-eat")needEat(NEED.homeMeal[0],NEED.homeMeal[1],NEED.homeMeal[2]);
+  actText="~";
+}
+function needsSheet(){
+  const s=sheet("Holatim"),list=el("div",null,"list");s.append(list);
+  if(!needsOn()){list.append(el("p","Ehtiyojlar o‘chirilgan yoki siz shaharda emassiz (Sozlama → Ehtiyojlar).","note"));return}
+  const row=(a,b)=>{const c=el("div",null,"card2");list.append(c);c.append(el("b",a),el("span",b))};
+  row("Ovqat",Math.round(needs.food*100)+"% · to‘liq qorin "+Math.round(NEED.foodMin/60)+" o‘yin soatiga yetadi");
+  row("Kuch",Math.round(needs.rest*100)+"% · to‘liq dam "+Math.round(NEED.restMin/60)+" o‘yin soatiga yetadi");
+  list.append(el("p","Ovqat: do‘kon yoki nonvoyxonaga mashinada to‘xtang, yoki uyingiz eshigi oldida “Uyda ovqatlanish”. Uyqu: uyingiz eshigi oldida “Uxlash” (bepul).","note"));
+  for(const m of NEED.meals)btn(list,m[0]+" (yetkazib berish) · "+som(Math.round(m[1]*NEED.deliveryK)),()=>{needEat(m[0],Math.round(m[1]*NEED.deliveryK),m[2]);needsSheet()},wallet.money>=m[1]*NEED.deliveryK?"":"off");
+  btn(list,"Mehmonxonada tunash · "+som(NEED.hotel),()=>{needSleep(NEED.hotel,"Mehmonxona");needsSheet()},wallet.money>=NEED.hotel?"":"off");
+  if(needs.food<.2||needs.rest<.2)btn(list,"103: tez yordam chaqirish (bepul, "+NEED.ambHours+" soat)",()=>{$("sheet").hidden=true;needAmbulance("o‘z chaqiruvingiz bilan")});
+  list.append(el("p","Tez yordam chaqiruvlari: "+(needs.amb||0)+". Ovqat yoki kuch tugasa, tez yordam o‘zi keladi.","note"));
+}
+/* 9.30 da narxlar real bo'ldi: eski saqlashdagi pul boshlang'ich summadan kam bo'lsa, bir marta to'ldiriladi */
+(()=>{let f=null;try{f=localStorage.getItem("td-eco")}catch(e){}
+  if(f!=="2"){if(wallet.money<PR.start){ecoIn(PR.start-wallet.money,"Narxlar yangilandi: boshlang‘ich pul");saveWallet()}try{localStorage.setItem("td-eco","2")}catch(e){}}})();
 function seasonSheet(){
   const s=sheet("Fasl va ob-havo"),list=el("div",null,"list");s.append(list);
   list.append(el("p","Qishda va yomg‘irda yo‘l sirpanchiq bo‘ladi","note"));
@@ -3988,6 +4060,8 @@ function settingsSheet(){
   row("Navigator ovozi",["Yo‘q","Bor"],setg.navv===0?0:1,i=>setg.navv=i);
   row("Kobalt: batafsil model",["Yengil (tez)","To‘liq (Soddalashtirmaslik)"],setg.full?1:0,i=>{setg.full=i;meshes.player=null;if(gl)initMeshes()});
   row("Ob-havo",["Qo‘lda","Avtomatik"],setg.weather?1:0,i=>setg.weather=i);
+  row("Ehtiyojlar (ochlik, charchoq)",["O‘chiq","Yoqiq"],setg.needs===0?0:1,i=>setg.needs=i);
+  row("Daromad tezligi (narxlar real qoladi)",PR.pace.map(k=>k===1?"Real":"×"+k),paceIdx(),i=>setg.pace=i);
 }
 /* ===== stage 7: day-night clock, passenger ratings ===== */
 setg.clock=setg.clock==null?1:setg.clock;
@@ -5372,7 +5446,7 @@ function metroPaint(S){
   gl.uniform1f(loc.lum,S.lum);gl.uniform3fv(loc.sky,S.sky);
 }
 
-function stage6Tick(dt){realTick(dt);stage9Tick(dt);chatTick(dt);bankTick(dt);clockTick(dt);weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}
+function stage6Tick(dt){realTick(dt);stage9Tick(dt);chatTick(dt);bankTick(dt);needTick(dt);clockTick(dt);weatherTick(dt);flatTick(dt);statsTick(dt);heatTick(dt)}
 Object.assign(ICON,{
   score:["#2f7d4f",'<path d="M4 18a8 8 0 0 1 16 0M12 18l4-6M7 18h.01M17 18h.01M12 8v.01"/>'],
   ach:["#c99700",'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/>'],

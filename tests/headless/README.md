@@ -11,7 +11,8 @@
 | `bt2.js` | Avtobus: chiqish, chipta (Economy), takroriy chiqish, birga yurish, tushish |
 | `bt3.js` | Bekatdagi NPC yo'lovchilar avtobusga chiqadi |
 | `bank.js` | Bank (59 tekshiruv): omonat, kredit, kunlik foiz va to'lov, jarima, omonatdan undirish, soat o'chiq rejim, yopiq kunlar foizi, bank binosi va ichki zal, mashina va uy garovi, uy ijarasi, saqlash |
-| `prices.js` | Real narxlar (20 tekshiruv): taksi tarifi, yoqilg'i narxi va sarfi, jarima (BHM), mashina va uy narxi, yo'l haqi, ijara oynasi |
+| `prices.js` | Real narxlar (22 tekshiruv): taksi tarifi, daromad tezligi, yoqilg'i narxi va sarfi, jarima (BHM), mashina va uy narxi, yo'l haqi, bank stavkalari, ijara oynasi |
+| `needs.js` | Ehtiyojlar (22 tekshiruv): ochlik va kuch, ovqatlanish, uxlash, tez yordam, do'konda ovqat, "Holatim" oynasi, uyni ijaraga berish va sotish |
 | `osm.js` | Binolar (12 tekshiruv): soni, nomli joylar, yo'l va bekatlar bilan to'qnashmaslik, uchburchaklar soni |
 | `mt.js` | Metro (28 tekshiruv): kirish, turniket, chipta (Economy), poyezd, safar, yetib kelish, yo'lovchilar, chiqish |
 
