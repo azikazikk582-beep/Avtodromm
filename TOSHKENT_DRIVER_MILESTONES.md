@@ -78,7 +78,7 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 ## M9 — Hayot, xizmatlar va ko'chmas mulk
 - [ ] Ehtiyojlar
 - [ ] Uy/yer sotib olish va ijaraga berish
-- [ ] Bank va kredit
+- [x] Bank va kredit (9.27: omonat, kredit, kunlik foiz va to'lov, jarima; telefonda "Hisobim"; tests/headless/bank.js 26 tekshiruv, kompyuterda o'tdi; bank binosi yo'q)
 - [ ] Do'kon/restoran
 - [ ] Politsiya/YPX va tez yordam
 - [ ] Avtoservis va yoqilg'i shoxobchasi
