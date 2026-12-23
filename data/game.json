@@ -2037,6 +2037,19 @@
     "col": "#c23f7a",
     "ang": 3.4
    }
-  ]
+  ],
+  "metro": {
+   "gap": 450,
+   "names": [
+    "Bunyodkor",
+    "Mirzo Ulug‘bek",
+    "Olmazor",
+    "Choshtepa",
+    "O‘zgarish",
+    "Sergeli",
+    "Yangihayot",
+    "Chinor"
+   ]
+  }
  }
 }
