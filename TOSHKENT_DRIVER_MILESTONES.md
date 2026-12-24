@@ -99,7 +99,7 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 ## M11 — Multiplayer tayyorgarligi va multiplayer
 - [ ] Server-authoritative iqtisodiyot (qilinmagan: server yo'q, o'yinchilar to'g'ridan-to'g'ri ulanadi)
 - [ ] Hisob va sessiya (9.41: har o'yinchiga 6 belgili ID, qurilmada saqlanadi; parol, hisob va bulutda saqlash yo'q)
-- [x] Do'stlar bilan ulanish (9.41: do'st ID sini yozib ulanish, WebRTC + PeerJS, guruhda 4 kishigacha, mezbon uzatadi; tests/headless/mp.js 21 tekshiruv, mahalliy tanishtirish serveri bilan; telefonda va umumiy serverda sinalmagan)
+- [x] Do'stlar bilan ulanish (9.41: do'st ID sini yozib ulanish, WebRTC + PeerJS, guruhda 4 kishigacha, mezbon uzatadi; tests/headless/mp.js 22 tekshiruv, mahalliy tanishtirish serveri bilan; telefonda va umumiy serverda sinalmagan)
 - [ ] Umumiy dunyo (9.41: do'stlarning mashinasi va piyoda holati ko'rinadi, vaqt va ob-havo mezbondan; shahar mashinalari, svetofor va odamlar har kimda o'ziniki; to'qnashuv yo'q)
 - [ ] Savdo va egalik sinovlari (9.41: do'stga pul yuborish, tasdiq kelmasa qaytariladi, takror to'lov bir marta hisoblanadi; mulk savdosi yo'q)
 

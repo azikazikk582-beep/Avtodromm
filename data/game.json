@@ -2632,5 +2632,21 @@
    "roam": 3
   },
   "far": 45
+ },
+ "mp": {
+  "v": 1,
+  "prefix": "tdrv1-",
+  "max": 4,
+  "hz": 10,
+  "timeout": 8,
+  "retry": 3,
+  "world": 5,
+  "payMax": 10000000,
+  "payWait": 8,
+  "gifts": [
+   10000,
+   100000
+  ],
+  "server": null
  }
 }
