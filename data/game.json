@@ -2634,8 +2634,8 @@
   "far": 45
  },
  "mp": {
-  "v": 1,
-  "prefix": "tdrv1-",
+  "v": 2,
+  "prefix": "tdrv2-",
   "max": 4,
   "hz": 10,
   "timeout": 8,
@@ -2647,6 +2647,12 @@
    10000,
    100000
   ],
-  "server": null
+  "server": null,
+  "hit": 2.2,
+  "race": [
+   400,
+   1500
+  ],
+  "raceR": 12
  }
 }
