@@ -14,7 +14,7 @@ NARROW={'l':20,'v':18}       # dm: mahalla ko'chasi va xizmat yo'li haqiqatda to
 Y0,Y1,XW=8870,39280,-39050      # dm: g'arbiy to'rtburchak
 BX,BY=6000,20270                # dm: ulash bo'lagi (0<x<BX, Y0<y<BY)
 SEC=1500                        # dm: sektor
-def build(root,keep_foot=False,shift=False):
+def build(root,keep_foot=False,shift=False,fit=False):
     c=open(os.path.join(root,'index.html'),encoding='utf-8').read()
     a=c.index('const REAL=')+11;b=c.index('\n',a);R=json.loads(c[a:b].rstrip(';'))
     O=json.load(open(os.path.join(root,'tools','osm','west_osm.json'),encoding='utf-8'))
@@ -120,13 +120,79 @@ def build(root,keep_foot=False,shift=False):
                 for q in kept.get((gx,gy),()):
                     if id(q) in seen:continue
                     seen.add(id(q));m=len(q)//2
-                    if any(inpoly(p[i*2],p[i*2+1],q) for i in range(n)) or any(inpoly(q[i*2],q[i*2+1],p) for i in range(m)):return True
+                    if any(inpoly(p[i*2],p[i*2+1],q) for i in range(n)) or any(inpoly(q[i*2],q[i*2+1],p) for i in range(m)):return q
                     for i in range(n):
                         A=(p[i*2],p[i*2+1]);B=(p[((i+1)%n)*2],p[((i+1)%n)*2+1])
                         for j in range(m):
-                            if segseg(A,B,(q[j*2],q[j*2+1]),(q[((j+1)%m)*2],q[((j+1)%m)*2+1])):return True
+                            if segseg(A,B,(q[j*2],q[j*2+1]),(q[((j+1)%m)*2],q[((j+1)%m)*2+1])):return q
         return False
     late=[];st['moved']=0;st['through']=0;st['stuck']=0
+    st['cut']=0;late2=[]
+    def bad(p):
+        n=len(p)//2;xs=p[0::2];ys=p[1::2];seen=set();out=[]
+        for gx in range(min(xs)//CELL,max(xs)//CELL+1):
+            for gy in range(min(ys)//CELL,max(ys)//CELL+1):
+                for s in rg.get((gx,gy),()):
+                    if s in seen:continue
+                    seen.add(s);hit=inpoly(s[0],s[1],p) or inpoly(s[2],s[3],p)
+                    for i in range(n):
+                        if hit:break
+                        A=(p[i*2],p[i*2+1]);B=(p[((i+1)%n)*2],p[((i+1)%n)*2+1])
+                        hit=segseg(A,B,s[:2],s[2:4]) or min(pseg(A[0],A[1],*s[:4]),pseg(s[0],s[1],*A,*B),pseg(s[2],s[3],*A,*B))<s[4]
+                    if hit:out.append(s)
+        return out
+    def half(p,s,sg):
+        # Sutherland-Hodgman: s kesma chizig'idan sg tomonda, kenglik+1,5 dm dan uzoq qismi qoladi
+        dx=s[2]-s[0];dy=s[3]-s[1];l=math.hypot(dx,dy)
+        if l<.5:return []
+        nx=-dy/l*sg;ny=dx/l*sg;off=s[4]+1.5
+        f=lambda x,y:(x-s[0])*nx+(y-s[1])*ny-off
+        n=len(p)//2;o=[]
+        for i in range(n):
+            ax,ay=p[i*2],p[i*2+1];bx,by=p[((i+1)%n)*2],p[((i+1)%n)*2+1];fa=f(ax,ay);fb=f(bx,by)
+            if fa>=0:o+=[ax,ay]
+            if (fa>=0)!=(fb>=0):
+                t=fa/(fa-fb);x=ax+(bx-ax)*t;y=ay+(by-ay)*t
+                o+=[x+nx*.6,y+ny*.6]
+        o=[round(v) for v in o];r=[]
+        for i in range(0,len(o),2):
+            if not r or (o[i],o[i+1])!=(r[-2],r[-1]):r+=[o[i],o[i+1]]
+        if len(r)>=4 and r[:2]==r[-2:]:r=r[:-2]
+        return r if len(r)>=6 else []
+    def fitp(p):
+        MIN=1000      # dm2: kesilgan bino kamida 10 m2
+        for _ in range(16):
+            B=bad(p)
+            if not B:break
+            s=B[0];a=half(p,s,1);b=half(p,s,-1)
+            p=a if (area(a) if a else 0)>=(area(b) if b else 0) else b
+            if not p or area(p)<MIN:return None
+        else:return None
+        # qo'shni bino bilan ustma-ust tushsa (OSM xatosi): qo'shnining bir devori bo'ylab kesiladi
+        for _ in range(4):
+            c=clash(p)
+            if not c:break
+            m=len(c)//2;bst=None
+            for j in range(m):
+                e=(c[j*2],c[j*2+1],c[((j+1)%m)*2],c[((j+1)%m)*2+1],0)
+                for sg in (1,-1):
+                    h=half(p,e,sg)
+                    if h and area(h)>=MIN and (bst is None or area(h)>area(bst)):
+                        sv=kept.copy();kept.clear();reg(c);ok2=not clash(h);kept.clear();kept.update(sv)
+                        if ok2:bst=h
+            if not bst:break
+            p=bst
+        n=len(p)//2;anch=[(sum(p[0::2])/n,sum(p[1::2])/n)]+[(p[i*2],p[i*2+1]) for i in range(n)]
+        best=None
+        for ai,(cx,cy) in enumerate(anch):
+            for k in ((1,.92,.84,.76,.68,.6,.5) if ai==0 else (.8,.65,.5,.4,.3)):
+                q=[round((cx if i%2==0 else cy)+(v-(cx if i%2==0 else cy))*k) for i,v in enumerate(p)]
+                if area(q)<MIN:break
+                if not onroad(q) and not clash(q):
+                    if best is None or area(q)>area(best):best=q
+                    break
+            if best and ai==0:break
+        return best
     bld=[]
     for t,g in O['buildings']:
         pts=[T(g[i],g[i+1]) for i in range(0,len(g),2)]
@@ -160,6 +226,7 @@ def build(root,keep_foot=False,shift=False):
                 ux=(bp[0]-rp[0])/d;uy=(bp[1]-rp[1])/d
                 q=[round(v+(ux if i%2==0 else uy)*mv) for i,v in enumerate(q)]
             if ok and (onroad(q) or clash(q)):ok=False
+        if not ok and fit:late2.append((t,p,w));continue
         if not ok:
             st['road']+=1;st['through' if not w.endswith('~') else 'stuck']+=1;continue
         kind=kind_of(t);name=(t.get('name') or '').strip()
@@ -167,6 +234,16 @@ def build(root,keep_foot=False,shift=False):
         if not h and t.get('building:levels'):h=num(t['building:levels'])*3.2
         if not h and kind in LOW:h=LOW[kind]
         bld.append([round(min(h,120)*10),q,name[:60],kind,2]);reg(q);st['moved']+=1
+    # surib bo'lmagan binolar (oxirida, avvalgi tartib buzilmasin): yo'lga kirgan qismi kesiladi, kerak bo'lsa markazga qarab kichraytiriladi
+    for t,p,w in late2:
+        q=fitp(list(p))
+        if not q:
+            st['road']+=1;st['through' if not w.endswith('~') else 'stuck']+=1;st.setdefault('left',[]).append([round(sum(p[0::2])/len(p)*2/10),round(sum(p[1::2])/len(p)*2/10),round(area(p)/100)]);continue
+        kind=kind_of(t);name=(t.get('name') or '').strip()
+        h=num(t.get('height'))
+        if not h and t.get('building:levels'):h=num(t['building:levels'])*3.2
+        if not h and kind in LOW:h=LOW[kind]
+        bld.append([round(min(h,120)*10),q,name[:60],kind,2]);reg(q);st['cut']+=1
     st['bld']=len(bld)
     return {'x0':XW/10,'y0':Y0/10,'x1':0,'y1':Y1/10,'sec':SEC/10,'roads':roads,'bld':bld},st
 if __name__=='__main__':
