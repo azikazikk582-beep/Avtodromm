@@ -1,4 +1,4 @@
-// 9.41–9.43 (M11): onlayn o'yin. Mahalliy PeerServer kerak:  npx peerjs --port 9000 --path / --host 127.0.0.1   (npm paketi "peer")
+// 9.41–9.44 (M11): onlayn o'yin. Mahalliy PeerServer kerak:  npx peerjs --port 9000 --path / --host 127.0.0.1   (npm paketi "peer")
 // Uch sahifa (alohida saqlash) haqiqiy WebRTC orqali ulanadi; faqat tanishtirish serveri mahalliy.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
@@ -45,6 +45,23 @@ await A.ev('mpSheet();0');{const t=await A.ev('$("sheet").textContent');ok('tele
 await A.screenshot({path:'/home/claude/avt_m8/run/mp_sheet.png'});await A.ev('$("sheet").hidden=true;start();0');
 // 9.43: umumiy shahar
 await A.waitForTimeout(2500);
+// 9.44: kechikish, urilish, yo'lovchilar, bekat, NPC
+{await A.waitForTimeout(2500);const r=await B.J('{rtt:MP.rtt,l0:mpLead(performance.now()),l1:mpLead(performance.now()-200),cap:mpLead(performance.now()-5000),max:MPC.leadMax}');
+ok('kechikish o‘lchanadi ('+Math.round(r.rtt*1000)+' ms) va oldinga hisoblashda qo‘llanadi',r.rtt>0&&r.rtt<.5&&Math.abs(r.l0-r.rtt/2)<.02&&r.l1>r.l0+.15&&r.cap===r.max)}
+{const r=await B.J('(()=>{const t=MPT.t,n=MPT.net,r0=MP.rtt;MP.rtt=.2;MPT.net=[[100,200,0,10]];MPT.t=performance.now();traffic[0].x=100;traffic[0].y=200;traffic[0].a=0;mpNetTraffic(1);const x=traffic[0].x;MPT.net=n;MPT.t=t;MP.rtt=r0;return x})()');
+ok('mehmonda mashina tezligi bo‘yicha oldinga suriladi (10 m/s, 0,2 s kechikish → +'+(r-100).toFixed(2)+' m)',r>100.9&&r<101.3)}
+{const r=await A.J(`(()=>{const q=MP.others.get("${ids[1]}");return{on:mpBlocks({x:q.x-1,y:q.y,a:q.a}),far:mpBlocks({x:q.x-30,y:q.y,a:q.a})}})()`);ok('mezbon mashinasi mehmon mashinasiga tegsa to‘xtaydi, uzoqda yo‘q',r.on===true&&r.far===false)}
+{await A.ev('(()=>{fares=fares.filter(f=>false);const me=pt(car,1.3,0);fares.push({x:me[0]+20,y:me[1]+6,a:0,name:"Sinov",g:"m",col:"#2f7bf0",pants:"#2a3a5e",cap:null,born:Date.now(),life:90000});return 0})()');await A.waitForTimeout(900);
+ const fid=await A.ev('fares.find(f=>f.name==="Sinov").fid'),b1=await B.J('fares.filter(f=>f.net).map(f=>[f.fid,f.name,Math.round(f.x)])'),c1=await C.J('fares.filter(f=>f.net).map(f=>f.fid)');
+ ok('mezbon yonidagi yo‘lovchi mehmonlarda ham ko‘rinadi',typeof fid==='string'&&b1.some(q=>q[0]===fid&&q[1]==='Sinov')&&c1.includes(fid));
+ await B.ev(`(()=>{const f=fares.find(f=>f.fid==="${fid}");if(!f)return 1;f.seen=true;mpShareTick(.1);fares=fares.filter(q=>q!==f);return 0})()`);await A.waitForTimeout(900);
+ ok('mehmon yo‘lovchini olsa, u hammada yo‘qoladi va qayta paydo bo‘lmaydi',await A.ev(`fares.some(f=>f.fid==="${fid}")`)===false&&await C.ev(`fares.some(f=>f.fid==="${fid}")`)===false);
+ await A.waitForTimeout(5600);ok('olingan yo‘lovchi qayta uzatilganda ham qaytmaydi',await B.ev(`fares.some(f=>f.fid==="${fid}")`)===false)}
+{await A.ev('(()=>{const st=BUS.L[0].stops[0];st.w.length=0;for(let i=0;i<3;i++)busAddWaiter(st);st.t=1e9;return 0})()');await A.waitForTimeout(1400);
+ const a=await A.J('BUS.L.map(L=>L.stops.map(s=>s.w.length))'),bb=await B.J('BUS.L.map(L=>L.stops.map(s=>s.w.length))');let diff=0;a.forEach((L,i)=>L.forEach((n,j)=>{if(Math.abs(n-bb[i][j])>1)diff++}));
+ ok('bekatda kutuvchilar soni mehmonda mezbon bilan bir xil (1-bekatda '+bb[0][0]+')',diff===0&&bb[0][0]>=2)}
+{const r=await A.J(`(()=>{const q=MP.others.get("${ids[1]}");const w=q.w;q.w=[500,600];const near=mpWalkerNear(501,600,3),far=mpWalkerNear(520,600,3);const n=LF.npc[2];lifeInit();n.hx===undefined&&npcStep(n,0);const wk=walk;walk=null;q.w=[n.x+1,n.y];const x0=n.x;townT+=4;npcStep(n,.1);const stop=n.x===x0;q.w=w;walk=wk;return{near,far,stop}})()`);
+ ok('odam do‘stingiz yonida turganda mezbonda ham to‘xtaydi',r.near&&!r.far&&r.stop)}
 {const a=await A.J('{n:traffic.length,on:MPT.on,sp:traffic.filter(o=>o.e).length}'),bb=await B.J('{n:traffic.length,on:MPT.on}'),cc=await C.J('{n:traffic.length,on:MPT.on}');
 ok('mezbon mashinalarni ko‘paytiradi ('+a.n+' ta), mehmonlar mezbonnikini ko‘rsatadi',a.n===32&&a.on===false&&bb.n===32&&bb.on&&cc.n===32&&cc.on&&a.sp>8)}
 {const pa=await A.J('traffic.map(o=>o.e?[o.x,o.y]:null)');await A.waitForTimeout(150);const pb=await B.J('traffic.map(o=>[o.x,o.y])');let mx=0,n=0;pa.forEach((q,i)=>{if(q&&pb[i][0]<9e5){n++;mx=Math.max(mx,Math.hypot(q[0]-pb[i][0],q[1]-pb[i][1]))}});
