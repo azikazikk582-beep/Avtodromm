@@ -19,6 +19,8 @@ ok('NPC yonida “Gaplashish” tugmasi chiqadi',/Gaplashish/.test(await ev('$("
 await ev('(()=>{life.met=[];life.talks=0;lifeAct("l-talk");return 0})()');
 ok('salom va rol yoziladi',/shoxobcha operatori/.test(await ev('$("sheet").textContent'))&&/Xayrli (tong|kun|kech)! Bak/.test(await ev('$("sheet").textContent')));
 ok('tanishlar va suhbatlar sanaladi',await ev('life.met.length')===1&&await ev('life.talks')===1);
+{const r=await J('(()=>{const none=talkSpeak("salom");const said=[];const S=window.speechSynthesis;const U=window.SpeechSynthesisUtterance;try{Object.defineProperty(window,"speechSynthesis",{configurable:true,value:{getVoices:()=>[{lang:"uz-UZ"}],cancel(){},speak(m){said.push(m.text)}}});window.SpeechSynthesisUtterance=function(t){this.text=t}}catch(e){}const yes=talkSpeak("salom");try{Object.defineProperty(window,"speechSynthesis",{configurable:true,value:S});window.SpeechSynthesisUtterance=U}catch(e){}return{none,yes,said}})()');
+ok('nutq: o‘zbekcha ovoz bo‘lsa matn o‘qiladi, bo‘lmasa qisqa tovush qoladi',r.none===false&&r.yes===true&&r.said[0]==='salom')}
 await p.click('text=Benzin narxini so‘rash');ok('narx ma’lumotdan olinadi',(await ev('$("sheet").textContent')).includes(await ev('som(PRICE.benzin)')));
 await p.click('text=Ob-havo haqida');ok('ob-havo javobi haqiqiy holatdan',(await ev('$("sheet").textContent')).includes(await ev('wxText()')));
 await p.click('text=Yaqin joyni so‘rash');await p.click('#sheet >> text=Sport zali');

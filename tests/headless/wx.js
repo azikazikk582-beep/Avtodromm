@@ -44,6 +44,8 @@ ok('shamol: yomg‘irda eng ko‘pi '+r.max+' m/s, ob-havo matnida yoziladi',Mat
 ok('yomg‘irda yo‘l namlanadi, ko‘lmaklar paydo bo‘ladi va chiziladi',r.wet===1&&r.n>0&&r.tri>0);
 ok('ko‘lmakdan tez o‘tilsa: tezlik ×'+r.P.slow+', kir +'+r.P.dirt,r.hit&&Math.abs(r.hit.du-r.P.slow)<1e-9&&Math.abs(r.hit.dd-r.P.dirt)<1e-9&&r.hit.n===1);
 ok('yomg‘irdan keyin yo‘l quriydi',r.dry===0)}
+{const r=await J('(()=>{const wk=walk;walk=null;const x0=car.x,u0=u,w0=wxWind;wxWind=9;u=12;const d=windTick(1);const moved=car.x-x0;car.x=x0;u=3;const slow=windTick(1);u=12;wxWind=.5;const calm=windTick(1);car.x=x0;u=u0;wxWind=w0;walk=wk;return{d,moved,slow,calm,k:WX.windPush}})()');
+ok('shamol tez ketayotgan mashinani suradi ('+r.moved.toFixed(3)+' m/s), sekin yurganda va shamolsiz yo‘q',(r.d===0||Math.abs(r.d-9*r.k[1])<1e-9)&&Math.abs(r.moved-r.d)<1e-9&&r.slow===0&&r.calm===0)}
 for(const[i,n]of[[1,'yoz'],[2,'kuz'],[3,'qish']]){await ev(`setSeason(${i});0`);await p.waitForTimeout(900);await p.screenshot({path:'/home/claude/avt_m8/run/season_'+n+'.png'})}
 await ev('setSeason(-1);setg.weather=0;wxSet("clear",true);localStorage.removeItem("td-season");0');
 ok('sahifa xatolari yo‘q',errs.length===0);if(errs.length)console.log(JSON.stringify(errs));
