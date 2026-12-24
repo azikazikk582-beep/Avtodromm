@@ -1,4 +1,4 @@
-// 9.37 (M10): fasllar, yomg'ir, qor yog'ishi, tuman, harorat, sirpanchiqlik, avtomatik ob-havo
+// 9.37, 9.38 (M10): fasllar, yomg'ir, qor yog'ishi, tuman, harorat, sirpanchiqlik, avtomatik ob-havo
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:800,height:420}});const errs=[];p.on('pageerror',e=>errs.push(e.stack.split('\n').slice(0,3).join('|')));
@@ -34,6 +34,9 @@ await ev('setSeason(3);setg.weather=1;wxSet("clear",true);0');
 {const r=await ev('(()=>{wxT=0.01;const o=Math.random;Math.random=()=>.45;weatherTick(.1);Math.random=o;return wxState()})()');ok('avtomatik: 0,45 → yomg‘ir, qor to‘xtaydi',r==='rain')}
 await ev('setg.weather=0;wxSet("fog",true);wxT=0.01;weatherTick(.1);0');ok('sozlama o‘chiq: tuman o‘chadi, yangi ob-havo tanlanmaydi',await ev('fogOn')===false);
 await ev('setg.weather=1;wxT=1e9;setSeason(1);snowOn=true;weatherTick(.01);0');ok('qishdan boshqa faslda qor qolmaydi',await ev('snowOn')===false);
+// momaqaldiroq (9.38)
+{const r=await J('(()=>{setSeason(0);setg.weather=1;wxT=1e9;wxSet("rain",true);const n=thN;thT=.01;weatherTick(.1);const a=thN-n,t1=thT;weatherTick(.1);const b=thN-n;setSeason(3);thT=.01;weatherTick(.1);const c=thN-n;setSeason(0);wxSet("clear",true);thT=.01;weatherTick(.1);return{a,b,c,d:thN-n,t1,lo:WX.thunder[0],hi:WX.thunder[1]}})()');
+ok('momaqaldiroq: yomg‘irda chaqnaydi, oraliq '+r.lo+'–'+r.hi+' s; qishda va ochiq havoda yo‘q',r.a===1&&r.b===1&&r.c===1&&r.d===1&&r.t1>=r.lo&&r.t1<=r.hi)}
 await ev('setSeason(-1);setg.weather=0;wxSet("clear",true);localStorage.removeItem("td-season");0');
 ok('sahifa xatolari yo‘q',errs.length===0);if(errs.length)console.log(JSON.stringify(errs));
 console.log(fails?('XATO: '+fails):'HAMMASI O‘TDI');await b.close()})();

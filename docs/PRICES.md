@@ -46,11 +46,10 @@ Vaqt o'lchovi: o'yin soati haqiqiydan 20 marta tez (1 o'yin kuni = 72 daqiqa). S
 | Non (500 g) | 7 900 so'm; non va choy 10 000 | daryo.uz, 2026-05-30 |
 | Restoranda 3 xil taom | ikki kishiga o'rtacha 400 000 → bir kishiga 200 000; arzon restoranda tushlik 70 000 | daryo.uz, 2026-05-30 |
 | Tez yordam (103) | chaqiruv bepul; shoshilinch yordam davlat xizmati | gov.uz (advice, "Shoshilinch tibbiy yordam ko'rsatish davlat xizmati"); advice.uz bo'limi "Shoshilinch tibbiy yordam (bepul)"; qonunning 30-moddasi matnini o'qib bo'lmadi |
-| 1 xonali kvartira (g'arbiy hudud) | 45 m² × 16,5 mln = 742,5 mln; ijara 500 $ ≈ 6,05 mln so'm/oy → kuniga 200 000 | spot.uz, 2026-07-04 (m² narxi) va 2026-11-09 (ijara medianasi) |
-| Hovli uy (g'arbiy hudud) | 3 sotix × 916,9 mln = 2,751 mlrd; ijara 800 $ → kuniga 320 000 | spot.uz, 2026-07-04 va 2026-11-09 (3 xonali mediana) |
-| Oziq-ovqat do'koni (tayyor biznes) | 9 500 $ ≈ 115 mln so'm | OLX.uz, bitta e'lon (Yunusobod, 2026-07) |
 
 ## Tekshirilmagan (taxminiy, e'lon yoki manba topilmadi)
+
+- M10 (9.38), `data/game.json` → `life`: sport zali bir martalik mashg'ulot 60 000, futbol maydoni ulushi 30 000 (maydon ijarasi o'yinchilarga bo'linadi), mushuk 300 000, it 800 000, 7 kunlik ozuqa 70 000, emlash 120 000. Hech biri e'lon bilan solishtirilmagan.
 
 - Garov ulushi (75%) va kredit muddatlari (365 va 1 095 kun).
 - Yoqilg'i sarfi: benzin 7,5 l/100 km, metan 8,5 m³/100 km, elektr 15 kVt·soat/100 km.

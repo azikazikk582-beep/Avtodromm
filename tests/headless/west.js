@@ -10,6 +10,8 @@ const J=async c=>JSON.parse(await ev('JSON.stringify('+c+')'));
 const st=await J('{r:WEST.roads.length,b:WEST.bld.length,e:WS.edges,E:RT.E.length,sec:WS.roads.size,sig:RT.sig.length,bus:BUS.L.length,x0:WEST.x0,y1:WEST.y1}');
 console.log('     '+JSON.stringify(st)+' · shahar yuklanishi '+load+' ms');
 ok('g‘arb ma’lumoti: yo‘l bo‘laklari va binolar yuklangan',st.r>5000&&st.b>8400&&st.e>5000);
+ok('9.38: OSM dagi barcha binolar joyida (8 702 ta, tashlangani yo‘q)',st.b===8702);
+{const r=await J('(()=>{let bad=0;for(const b of WEST.bld.slice(8497)){const p=b[1];let cx=0,cy=0;for(let i=0;i<p.length;i+=2){cx+=p[i];cy+=p[i+1]}cx/=p.length/2*10;cy/=p.length/2*10;const e=nearEdge(cx,cy,30,e=>DRVC[e.c]);if(e&&e.d<.5)bad++}return{bad,n:WEST.bld.length-8497}})()');ok('kesib qaytarilgan '+r.n+' binoning markazi yo‘l o‘qida emas',r.n===205&&r.bad===0)}
 const cn=await J(`(()=>{let w=0,m=0,far=0;for(let i=0;i<RT.nx.length;i++)if(RT.nx[i]<-5){w++;if(RT.comp[i]===RT.main){m++;if(RT.nx[i]<-3000)far++}}
   const st=REAL.start,ne=nearEdge(st[0],st[1],60,e=>1);return{w,m,far,east:ne?RT.comp[ne.e.a]===RT.main:false}})()`);
 console.log('     g‘arbiy tugunlar: '+cn.w+', asosiy grafda: '+cn.m+' ('+Math.round(cn.m/cn.w*100)+'%), 3 km dan uzoqdagilari: '+cn.far);
