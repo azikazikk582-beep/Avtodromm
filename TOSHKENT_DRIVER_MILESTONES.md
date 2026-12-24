@@ -90,11 +90,11 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 - [x] Avtoservis va yoqilg'i shoxobchasi (9.32: tests/headless/svc.js 21 tekshiruv; elektr zaryad sinalmagan, o'yinda elektromobil yo'q)
 
 ## M10 — Ob-havo, fasllar va faoliyatlar
-- [x] Yomg'ir/qor/tuman (9.37: faslga bog'liq avtomatik ob-havo, qor yog'ishi, harorat, sirpanchiqlik; tests/headless/wx.js 20 tekshiruv; 9.38: yomg'irda momaqaldiroq; ko'lmak va shamol yo'q)
-- [x] To'rt fasl (oldingi versiyalardan: tanlash yoki oy bo'yicha avto, zarralar, qishda sirpanchiq; 9.37 da sinaldi; daraxt va yer rangi faslga qarab o'zgarmaydi)
-- [x] Sport zali va futbol (9.38: OpenStreetMap'dagi 12 zal va 43 maydon; mashg'ulot va penaltilar seriyasi; forma yugurish va charchashga ta'sir qiladi; ichki zal va maydonda 3D o'yin yo'q; tests/headless/life.js)
+- [x] Yomg'ir/qor/tuman (9.37: faslga bog'liq avtomatik ob-havo, qor yog'ishi, harorat, sirpanchiqlik; tests/headless/wx.js 20 tekshiruv; 9.38: yomg'irda momaqaldiroq; 9.39: shamol va ko'lmaklar)
+- [x] To'rt fasl (oldingi versiyalardan: tanlash yoki oy bo'yicha avto, zarralar, qishda sirpanchiq; 9.37 da sinaldi; daraxt va o't rangi faslga qarab o'zgaradi: shader `season`, 9.39 da skrinshot bilan tekshirildi)
+- [x] Sport zali va futbol (9.38: OpenStreetMap'dagi 12 zal va 43 maydon; mashg'ulot va penaltilar seriyasi; forma yugurish va charchashga ta'sir qiladi; 9.39: zalning ichki ko'rinishi, penalti zarbasi 3D da ko'rsatiladi, 15 zalning hammasiga kiriladi; tests/headless/life.js)
 - [x] Uy hayvonlari (9.38: mushuk va it, 8 zoodo'kon; ozuqa, emlash, erkalash, it bilan sayr; 3 kun och qolsa olib qo'yiladi; xarita ichida veterinar klinikasi yo'q, emlash zoodo'konda)
-- [x] NPC dialoglari (9.38: 88 kishi joylar va uylar yonida; yo'l so'rash, ob-havo, narxlar; javoblar o'yin holatidan olinadi; ovoz yo'q, odamlar joyida turadi)
+- [x] NPC dialoglari (9.38: 88 kishi joylar va uylar yonida; yo'l so'rash, ob-havo, narxlar; javoblar o'yin holatidan olinadi; 9.39: odamlar joyi atrofida yuradi, gapirganda qisqa ovoz chiqadi; haqiqiy nutq yo'q)
 
 ## M11 — Multiplayer tayyorgarligi va multiplayer
 - [ ] Server-authoritative iqtisodiyot

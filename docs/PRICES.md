@@ -49,7 +49,7 @@ Vaqt o'lchovi: o'yin soati haqiqiydan 20 marta tez (1 o'yin kuni = 72 daqiqa). S
 
 ## Tekshirilmagan (taxminiy, e'lon yoki manba topilmadi)
 
-- M10 (9.38), `data/game.json` → `life`: sport zali bir martalik mashg'ulot 60 000, futbol maydoni ulushi 30 000 (maydon ijarasi o'yinchilarga bo'linadi), mushuk 300 000, it 800 000, 7 kunlik ozuqa 70 000, emlash 120 000. Hech biri e'lon bilan solishtirilmagan.
+- M10, `data/game.json` → `life`: mushuk 300 000, it 800 000, emlash 120 000 – e'lon bilan solishtirilmagan. Sport zali bir martalik mashg'ulot 60 000 – bir martalik narx topilmadi, oylik abonementdan hisoblangan (Expatistan: Toshkent ishbilarmon tumanida oyiga taxminan 700 000 so'm, 12 mashg'ulotga bo'lingan).
 
 - Garov ulushi (75%) va kredit muddatlari (365 va 1 095 kun).
 - Yoqilg'i sarfi: benzin 7,5 l/100 km, metan 8,5 m³/100 km, elektr 15 kVt·soat/100 km.
@@ -67,3 +67,11 @@ Vaqt o'lchovi: o'yin soati haqiqiydan 20 marta tez (1 o'yin kuni = 72 daqiqa). S
 Narxlar real qoladi, lekin Sozlama → "Daromad tezligi" taksi haqini ko'paytiradi: Real (×1), ×3 (boshlang'ich), ×10. `prices.pace`, `prices.paceDefault`.
 
 Mukofotlar (kunlik vazifa, yutuq, diqqatga sazovor joy) o'yin mukofoti, real narx emas — o'zgartirilmagan.
+
+## M10: futbol va ozuqa (9.39)
+
+| Narsa | O'yinda | Manba |
+|---|---|---|
+| Mini-futbol maydoni, 1 o'yinchi ulushi | 16 000 | OLX.uz e'lonlari: Toshkentda maydon 110 000–210 000 so'm/soat; o'rtacha 160 000, 10 o'yinchiga bo'lingan. “Yutqazgan jamoa to'laydi” odati: afisha.uz |
+| Hayvon ozuqasi, 900 g (14 kun) | 49 900 | Uzum Market: Club 4 Paws quruq ozuqa 900 g – 49 900 so'm; 14 kun – mushuk uchun taxmin |
+

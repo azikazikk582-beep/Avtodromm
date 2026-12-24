@@ -1,4 +1,4 @@
-// 9.37, 9.38 (M10): fasllar, yomg'ir, qor yog'ishi, tuman, harorat, sirpanchiqlik, avtomatik ob-havo
+// 9.37–9.39 (M10): fasllar, yomg'ir, qor yog'ishi, tuman, harorat, sirpanchiqlik, avtomatik ob-havo
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:800,height:420}});const errs=[];p.on('pageerror',e=>errs.push(e.stack.split('\n').slice(0,3).join('|')));
@@ -37,6 +37,14 @@ await ev('setg.weather=1;wxT=1e9;setSeason(1);snowOn=true;weatherTick(.01);0');o
 // momaqaldiroq (9.38)
 {const r=await J('(()=>{setSeason(0);setg.weather=1;wxT=1e9;wxSet("rain",true);const n=thN;thT=.01;weatherTick(.1);const a=thN-n,t1=thT;weatherTick(.1);const b=thN-n;setSeason(3);thT=.01;weatherTick(.1);const c=thN-n;setSeason(0);wxSet("clear",true);thT=.01;weatherTick(.1);return{a,b,c,d:thN-n,t1,lo:WX.thunder[0],hi:WX.thunder[1]}})()');
 ok('momaqaldiroq: yomg‘irda chaqnaydi, oraliq '+r.lo+'–'+r.hi+' s; qishda va ochiq havoda yo‘q',r.a===1&&r.b===1&&r.c===1&&r.d===1&&r.t1>=r.lo&&r.t1<=r.hi)}
+// shamol va ko'lmak (9.39)
+{const r=await J('(()=>{setSeason(0);setg.weather=1;wxT=1e9;thT=1e9;const o=Math.random;Math.random=()=>1;wxSet("rain",true);Math.random=o;const w=wxWind,tx=wxText();wxWet=0;for(let i=0;i<50;i++)weatherTick(1);const wet=wxWet;puddleScan();const n=PUD.list.length;let hit=null;if(n){const q=PUD.list[0];walk&&endWalk&&0;const cx=car.x,cy=car.y,ca=car.a;car.x=q[0]-Math.cos(car.a)*1.3;car.y=q[1]-Math.sin(car.a)*1.3;const u0=u,d0=wallet.dirt||0,k0=PUD.n;u=10;PUD.cool=0;PUD.t=99;const wk=walk;walk=null;puddleTick(.016);walk=wk;hit={du:u/10,dd:(wallet.dirt||0)-d0,n:PUD.n-k0};u=u0;wallet.dirt=d0;car.x=cx;car.y=cy;car.a=ca}const o2=[];puddleDraw(o2);wxSet("clear",true);for(let i=0;i<200;i++)weatherTick(1);return{w,tx,wet,n,hit,tri:o2.length/10,dry:wxWet,max:WX.wind.rain,P:WX.puddle}})()');
+console.log('     shamol '+r.w+' m/s, ko‘lmaklar '+r.n+', urilish '+JSON.stringify(r.hit));
+ok('shamol: yomg‘irda eng ko‘pi '+r.max+' m/s, ob-havo matnida yoziladi',Math.abs(r.w-r.max)<1e-9&&/shamol 9 m\/s/.test(r.tx));
+ok('yomg‘irda yo‘l namlanadi, ko‘lmaklar paydo bo‘ladi va chiziladi',r.wet===1&&r.n>0&&r.tri>0);
+ok('ko‘lmakdan tez o‘tilsa: tezlik ×'+r.P.slow+', kir +'+r.P.dirt,r.hit&&Math.abs(r.hit.du-r.P.slow)<1e-9&&Math.abs(r.hit.dd-r.P.dirt)<1e-9&&r.hit.n===1);
+ok('yomg‘irdan keyin yo‘l quriydi',r.dry===0)}
+for(const[i,n]of[[1,'yoz'],[2,'kuz'],[3,'qish']]){await ev(`setSeason(${i});0`);await p.waitForTimeout(900);await p.screenshot({path:'/home/claude/avt_m8/run/season_'+n+'.png'})}
 await ev('setSeason(-1);setg.weather=0;wxSet("clear",true);localStorage.removeItem("td-season");0');
 ok('sahifa xatolari yo‘q',errs.length===0);if(errs.length)console.log(JSON.stringify(errs));
 console.log(fails?('XATO: '+fails):'HAMMASI O‘TDI');await b.close()})();

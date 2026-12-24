@@ -1,4 +1,4 @@
-// 9.38 (M10): NPC dialoglari, sport zali, futbol, uy hayvonlari, forma
+// 9.38, 9.39 (M10): NPC dialoglari, sport zali, futbol, uy hayvonlari, forma
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:800,height:420}});const errs=[];p.on('pageerror',e=>errs.push(e.stack.split('\n').slice(0,3).join('|')));
@@ -9,7 +9,7 @@ const J=async c=>JSON.parse(await ev('JSON.stringify('+c+')'));
 await ev('setg.weather=0;setg.needs=1;gmin=600;getOut();0');await p.waitForTimeout(2200);
 const q0=await J('(()=>{lifeInit();const c={};for(const p of LF.places)c[p.t]=(c[p.t]||0)+1;return{c,npc:LF.npc.length,pois:RT.pois.length,homes:HOMES.length,w:LF.places.filter(p=>p.x<0).length,e:LF.places.filter(p=>p.x>=0).length,ph:walk.phase}})()');
 console.log('     joylar: '+JSON.stringify(q0));
-ok('joylar yuklandi: sport zali, futbol maydoni, zoodo‘kon (ikkala hududda)',q0.c.gym>=10&&q0.c.ball>=30&&q0.c.pet>=5&&q0.w>0&&q0.e>0&&q0.ph==='walk');
+ok('joylar yuklandi: sport zali, futbol maydoni, zoodo‘kon (ikkala hududda)',q0.c.gym===15&&q0.c.ball>=30&&q0.c.pet>=5&&q0.w>0&&q0.e>0&&q0.ph==='walk');
 ok('NPC lar: har joy va uy yonida ('+q0.npc+' ta)',q0.npc>=q0.pois*.8);
 ok('NPC lar devor ichida emas',await ev('LF.npc.every(n=>!rtSolid(n.x,n.y))'));
 // dialog
@@ -28,6 +28,9 @@ await p.click('#sheet >> text=Xayr');await p.waitForTimeout(300);ok('“Xayr” 
 // sport zali
 await ev('(()=>{const g=LF.places.find(p=>p.t==="gym");walk.x=g.x;walk.y=g.y;for(let r=0;r<12&&solid(walk.x,walk.y);r++)walk.x+=1;actText="";actions();return 0})()');
 ok('zal yonida tugma chiqadi',/Sport zali: /.test(await ev('$("acts").textContent')));
+{const r=await J('(()=>{const bx=walk.x,by=walk.y;lifeAct("l-gym");const inn=!!(CFIN&&CFIN.gym),x=walk.x-CF.ox;actText="";actions();const a1=$("acts").textContent;walk.x=CF.ox-1;walk.y=CF.oy-2.2;actText="";actions();const a2=$("acts").textContent;lifeAct("l-train");const sh=$("sheet").textContent;$("sheet").hidden=true;start();walk.x=CF.ox+6.8;walk.y=CF.oy;cafeAct("c-out");return{inn,x,a1,a2,sh,out:CFIN===null,back:Math.hypot(walk.x-bx,walk.y-by)<.01,hall:!!GY.hall,wall:cfSolid(CF.ox+9,CF.oy+3)}})()');
+ok('zalga kiriladi: ichki ko‘rinish, qabul stolida “Mashg‘ulotga yozilish”, chiqishda eski joyga qaytadi',r.inn&&Math.abs(r.x-6.8)<.01&&/Ko‘chaga chiqish/.test(r.a1)&&/Mashg‘ulotga yozilish/.test(r.a2)&&/Bir martalik mashg‘ulot/.test(r.sh)&&r.out&&r.back&&r.hall&&r.wall)}
+await ev('(()=>{lifeAct("l-gym");walk.x=CF.ox+1;walk.y=CF.oy;walk.a=Math.PI;walk.cam=Math.PI;return 0})()');await p.waitForTimeout(900);await p.screenshot({path:'/home/claude/avt_m8/run/life_gym.png'});await ev('cafeAct("c-out");0');
 {const r=await J('(()=>{life.fit=0;life.gym=0;needs.food=1;needs.rest=1;const m=wallet.money,g=gmin;const o=gymTrain();return{o,dm:m-wallet.money,fit:life.fit,rest:needs.rest,food:needs.food,dt:(gmin-g+1440)%1440,n:life.gym}})()');const G=await J('LIFE.gym');
 ok('mashg‘ulot: pul −'+r.dm+', forma +'+r.fit+', kuch va ovqat kamayadi, '+r.dt+' daqiqa',r.o&&r.dm===G.price&&Math.abs(r.fit-G.gain)<1e-9&&Math.abs(r.rest-(1-G.rest))<1e-9&&Math.abs(r.food-(1-G.food))<1e-9&&r.dt===G.min&&r.n===1)}
 {const r=await J('(()=>{needs.rest=.1;const m=wallet.money,f=life.fit;return{o:gymTrain(),same:m===wallet.money&&f===life.fit}})()');ok('charchagan holda mashg‘ulot yo‘q, pul olinmaydi',r.o===false&&r.same)}
@@ -43,7 +46,8 @@ ok('futbol: ulush '+r.paid+', 5 zarbadan '+r.b.g+' gol, yutuqda pul qaytadi',r.p
 {const r=await J('(()=>{life.fit=0;needs.rest=1;needs.food=1;const m=wallet.money;ballStart();lifeRnd=()=>.5;const g=[];for(let i=0;i<5;i++)g.push(ballKick(1));lifeRnd=()=>Math.random();return{g,win:LF.ball.win,dm:m-wallet.money,rest:needs.rest}})()');const B=await J('LIFE.ball');
 ok('darvozabon topsa gol yo‘q; yutqazilsa ulush qaytmaydi',r.g.every(x=>x===false)&&r.win===false&&r.dm===B.price&&Math.abs(r.rest-(1-B.rest))<1e-9)}
 await ev('(()=>{LF.ball=null;needs.rest=1;needs.food=1;lifeAct("l-ball");return 0})()');await p.click('#sheet .buy');await p.click('text=Chapga');
-ok('oynada zarba tugmalari ishlaydi',/1-zarba: siz chapga/.test(await ev('$("sheet").textContent'))&&await ev('LF.ball.k')===1);
+ok('zarba: oyna yopiladi, to‘p va darvozabon ko‘rsatiladi',await ev('$("sheet").hidden&&!!LF.shot&&state==="play"'));await p.waitForTimeout(500);await p.screenshot({path:'/home/claude/avt_m8/run/life_shot.png'});await p.waitForTimeout(1500);
+ok('zarbadan keyin oyna natija bilan qayta ochiladi',/1-zarba: siz chapga/.test(await ev('$("sheet").textContent'))&&await ev('LF.ball.k')===1&&await ev('LF.shot===null'));
 await p.screenshot({path:'/home/claude/avt_m8/run/life_ball.png'});await ev('$("sheet").hidden=true;LF.ball=null;start();0');
 // uy hayvoni
 {const r=await J('(()=>{life.pet=null;const h=biz.homes.slice(),rn=biz.rent.slice();biz.homes=[];biz.rent=[];const m=wallet.money,o=petBuy("dog"),s=m===wallet.money;biz.homes=h;biz.rent=rn;return{o,s}})()');ok('uysiz hayvon olinmaydi, pul olinmaydi',r.o===false&&r.s)}
@@ -65,6 +69,9 @@ await p.screenshot({path:'/home/claude/avt_m8/run/life_sheet.png'});
 await ev('$("sheet").hidden=true;start();0');
 {const r=await J('(()=>{const n=LF.npc[0];walk.x=n.x+2;walk.y=n.y+2;const o=[];lifeDraw(o);return{n:o.length/10,nan:o.some(v=>!Number.isFinite(v))}})()');ok('chizish: '+r.n+' uchburchak nuqtasi, NaN yo‘q',r.n>100&&!r.nan)}
 await p.waitForTimeout(1500);await p.screenshot({path:'/home/claude/avt_m8/run/life_npc.png'});
+{const r=await J('(()=>{const n=LF.npc[3];walk.x=n.x+30;walk.y=n.y;npcStep(n,.01);const h=[n.hx,n.hy];let mx=0,mv=0,sol=0;const o=Math.random;let k=0;Math.random=()=>((k++*.37)%1);for(let i=0;i<3000;i++){npcStep(n,.05);mv+=n.mv;mx=Math.max(mx,Math.hypot(n.x-h[0],n.y-h[1]));if(rtSolid(n.x,n.y))sol++}walk.x=n.x+1;walk.y=n.y;const x0=n.x;n.wait=0;npcStep(n,.05);Math.random=o;return{mx,mv,sol,stop:n.x===x0&&n.mv===0,roam:LIFE.talk.roam}})()');
+ok('odamlar joyi atrofida yuradi (eng uzog‘i '+r.mx.toFixed(1)+' m), devorga kirmaydi, o‘yinchi yonida to‘xtaydi',r.mv>50&&r.mx>.5&&r.mx<=r.roam+1.01&&r.sol===0&&r.stop)}
+{const r=await J('LF.places.filter(p=>p.moved).map(p=>[p.t,p.n,!rtSolid(p.x,p.y)])');console.log('     kirish nuqtasi surilgan joylar: '+JSON.stringify(r));ok('yetib bo‘lmaydigan joylarga kirish nuqtasi topildi ('+r.length+' ta)',r.every(x=>x[2]))}
 ok('telefon menyusida “Hayotim” bor',await ev('(()=>{$("phoneBtn")&&$("phoneBtn").click();return typeof ICON.life==="object"})()'));
 await ev('life.pet=null;life.fit=0;life.met=[];life.talks=0;life.gym=0;life.games=0;life.goals=0;saveLife();0');
 ok('sahifa xatolari yo‘q',errs.length===0);if(errs.length)console.log(JSON.stringify(errs));

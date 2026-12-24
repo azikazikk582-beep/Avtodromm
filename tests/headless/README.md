@@ -16,8 +16,8 @@
 | `cafe.js` | Kafe va restoran (19 tekshiruv): 112 joyning hammasiga piyoda yetib borish, kirish, zal, menyu, to'lov, vaqt, yarim tun, chiqish |
 | `svc.js` | Avtoservis va yoqilg'i (21 tekshiruv): benzin, metan, to'liq va qisman quyish, pul yetmasligi, 5 ta servis xizmati, ko'targich, daftar |
 | `west.js` | G'arbiy hudud (28 tekshiruv): yo'l grafining ulanishi, bino qattiqligi, chegara, sektorlarni qurish va bo'shatish, kadr vaqti, xarita oynasi, piyoda yurish |
-| `wx.js` | M10 ob-havo (21 tekshiruv): fasllar, yomg'ir, qor yog'ishi, tuman, harorat, sirpanchiqlik, avtomatik ob-havo, momaqaldiroq |
-| `life.js` | M10 hayot (32 tekshiruv): NPC dialoglari, sport zali, futbol, forma ta'siri, uy hayvonlari, saqlash, telefon oynasi, chizish |
+| `wx.js` | M10 ob-havo (25 tekshiruv): fasllar, yomg'ir, qor yog'ishi, tuman, harorat, sirpanchiqlik, avtomatik ob-havo, momaqaldiroq, shamol, ko'lmaklar |
+| `life.js` | M10 hayot (36 tekshiruv): NPC dialoglari va yurishi, sport zali (ichki ko'rinish), futbol (zarba ko'rinishi), forma ta'siri, uy hayvonlari, saqlash, telefon oynasi, chizish |
 | `osm.js` | Binolar (12 tekshiruv): soni, nomli joylar, yo'l va bekatlar bilan to'qnashmaslik, uchburchaklar soni |
 | `mt.js` | Metro (28 tekshiruv): kirish, turniket, chipta (Economy), poyezd, safar, yetib kelish, yo'lovchilar, chiqish |
 
