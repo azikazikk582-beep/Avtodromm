@@ -2111,7 +2111,24 @@
   "thunder": [
    25,
    70
-  ]
+  ],
+  "wind": {
+   "clear": 4,
+   "rain": 9,
+   "fog": 1,
+   "snow": 7
+  },
+  "wet": [
+   40,
+   150
+  ],
+  "puddle": {
+   "share": 35,
+   "min": 0.15,
+   "speed": 6,
+   "slow": 0.96,
+   "dirt": 0.02
+  }
  },
  "life": {
   "door": 14,
@@ -2205,7 +2222,7 @@
    ]
   },
   "ball": {
-   "price": 30000,
+   "price": 16000,
    "min": 60,
    "kicks": 5,
    "win": 4,
@@ -2429,14 +2446,15 @@
      -1261.4,
      3605.3
     ]
-   ]
+   ],
+   "anim": 1.5
   },
   "pet": {
    "startFood": 2,
    "maxFood": 30,
    "pack": [
-    70000,
-    7
+    49900,
+    14
    ],
    "vax": 120000,
    "hungryDays": 3,
@@ -2606,7 +2624,9 @@
      "hi": "Qo‘shni, yaxshimisiz?",
      "q": "Yangiliklarni so‘rash"
     }
-   }
-  }
+   },
+   "roam": 3
+  },
+  "far": 45
  }
 }
