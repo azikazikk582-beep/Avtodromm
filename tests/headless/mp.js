@@ -1,4 +1,4 @@
-// 9.41, 9.42 (M11): onlayn o'yin. Mahalliy PeerServer kerak:  npx peerjs --port 9000 --path / --host 127.0.0.1   (npm paketi "peer")
+// 9.41–9.43 (M11): onlayn o'yin. Mahalliy PeerServer kerak:  npx peerjs --port 9000 --path / --host 127.0.0.1   (npm paketi "peer")
 // Uch sahifa (alohida saqlash) haqiqiy WebRTC orqali ulanadi; faqat tanishtirish serveri mahalliy.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
@@ -43,11 +43,27 @@ await A.waitForTimeout(800);await A.screenshot({path:'/home/claude/avt_m8/run/mp
 // oyna
 await A.ev('mpSheet();0');{const t=await A.ev('$("sheet").textContent');ok('telefon: “Onlayn” oynasi ID, holat va do‘stlarni ko‘rsatadi',t.includes('Sizning ID: '+ids[0])&&/mezbon, 2 do‘st/.test(t)&&/Bek/.test(t)&&/Chin/.test(t)&&/Yo‘l ko‘rsatish/.test(t))}
 await A.screenshot({path:'/home/claude/avt_m8/run/mp_sheet.png'});await A.ev('$("sheet").hidden=true;start();0');
+// 9.43: umumiy shahar
+await A.waitForTimeout(2500);
+{const a=await A.J('{n:traffic.length,on:MPT.on,sp:traffic.filter(o=>o.e).length}'),bb=await B.J('{n:traffic.length,on:MPT.on}'),cc=await C.J('{n:traffic.length,on:MPT.on}');
+ok('mezbon mashinalarni ko‘paytiradi ('+a.n+' ta), mehmonlar mezbonnikini ko‘rsatadi',a.n===32&&a.on===false&&bb.n===32&&bb.on&&cc.n===32&&cc.on&&a.sp>8)}
+{const pa=await A.J('traffic.map(o=>o.e?[o.x,o.y]:null)');await A.waitForTimeout(150);const pb=await B.J('traffic.map(o=>[o.x,o.y])');let mx=0,n=0;pa.forEach((q,i)=>{if(q&&pb[i][0]<9e5){n++;mx=Math.max(mx,Math.hypot(q[0]-pb[i][0],q[1]-pb[i][1]))}});
+ok('mashinalar joyi mehmonda mezbon bilan bir xil ('+n+' ta, eng katta farq '+mx.toFixed(1)+' m)',n>8&&mx<6)}
+{const r=await A.J(`(()=>{const o=MP.others.get("${ids[2]}"),cx=o.x+Math.cos(o.a)*1.3,cy=o.y+Math.sin(o.a)*1.3;return{near:mpYield([cx-6,cy],1,0,10),far:mpYield([cx-40,cy],1,0,10),side:mpYield([cx-6,cy+5],1,0,10)}})()`);
+ok('shahar mashinasi do‘st mashinasi oldida sekinlaydi ('+r.near.toFixed(1)+'), uzoqda va yon tomonda yo‘q',r.near<3&&r.far===10&&r.side===10)}
+{await C.ev('(()=>{const e=RT.E.find(e=>TRFC[e.c]&&RT.comp[e.a]===RT.main&&Math.hypot(RT.nx[e.a]-car.x,RT.ny[e.a]-car.y)>700&&RT.nx[e.a]>0);car.x=RT.nx[e.a];car.y=RT.ny[e.a];return 0})()');await A.waitForTimeout(6000);
+ const r=await C.J('{near:traffic.filter(o=>Math.hypot(o.x-car.x,o.y-car.y)<230).length,d:Math.round(Math.hypot(car.x-[...MP.others.values()].find(o=>o.n==="Ali").x,car.y-[...MP.others.values()].find(o=>o.n==="Ali").y))}');
+ ok('mezbondan '+r.d+' m uzoqdagi mehmon atrofida ham mashinalar paydo bo‘ladi ('+r.near+' ta)',r.d>500&&r.near>=4)}
+{await A.waitForTimeout(1300);const a=await A.J('BUS.L.map(L=>L.buses.map(b=>[b.i,b.s]))'),bb=await B.J('BUS.L.map(L=>L.buses.map(b=>[b.i,b.s]))');let bad=0,n=0;a.forEach((L,li)=>L.forEach((q,bi)=>{n++;const w=bb[li]&&bb[li][bi];if(!w||w[0]!==q[0]||Math.abs(w[1]-q[1])>12)bad++}));
+ok('avtobuslar joyi mehmonda mezbon bilan bir xil ('+n+' ta avtobus, farqli '+bad+')',n>0&&bad<=1)}
+{const f='(()=>{const n=LF.npc.find(n=>n.role==="home");lifeInit();const w=walk;walk=null;const t=townT;n.k=undefined;n.hx===undefined&&npcStep(n,0);townT=4321.5;npcStep(n,0);const r=[Math.round(n.x*100),Math.round(n.y*100)];townT=t;walk=w;return r})()';const a=await A.J(f),bb=await B.J(f);
+ok('NPC odamlar bir vaqtda hammada bir joyda ('+a.join(',')+')',a[0]===bb[0]&&a[1]===bb[1])}
 // 9.42: svetofor, to'qnashuv, poyga
 {await A.ev('townT=123.4;mpWorld();0');await A.waitForTimeout(800);const b1=await B.ev('townT'),a1=await A.ev('townT');ok('svetofor fazasi mezbon bilan bir xil (farq '+Math.abs(a1-b1).toFixed(2)+' s)',Math.abs(a1-b1)<1.5&&b1>120)}
 {const r=await A.J(`(()=>{const o=MP.others.get("${ids[2]}");o.sx=o.x;o.sy=o.y;o.sa=o.a;o.w=null;const P=d=>({x:o.sx-d,y:o.sy,a:o.sa});const f=mpCrash(P(10)),a1=mpCrash(P(1.5)),a2=mpCrash(P(1)),away=mpCrash(P(1.5));o.pd=undefined;const spawn=mpCrash(P(.2));return{f,a1,a2,away,spawn}})()`);
 ok('do‘st mashinasiga yaqinlashganda to‘qnashuv, uzoqlashganda va bir joyda paydo bo‘lganda yo‘q',r.f===null&&/Chin/.test(r.a1||'')&&/urildingiz/.test(r.a2||'')&&r.away===null&&r.spawn===null)}
 ok('poyga: guruhdagi o‘yinchi boshlaydi',await A.ev('mpRaceStart()')===true);await A.waitForTimeout(1200);
+{const r=await A.J('{poi:Math.min(...RT.pois.map(p=>Math.hypot(p.x-MP.race.x,p.y-MP.race.y))),road:!!nearEdge(MP.race.x,MP.race.y,3),sol:rtSolid(MP.race.x,MP.race.y),d:Math.hypot(MP.race.x-car.x,MP.race.y-car.y)}');ok('marra yo‘l ustida, eng yaqin joydan '+Math.round(r.poi)+' m narida',r.poi>=30&&r.road&&!r.sol&&r.d>=390)}
 {const a=await A.J('{k:MP.race.k,x:MP.race.x,y:MP.race.y}'),bb=await B.J('MP.race&&{k:MP.race.k,x:MP.race.x,nav:nav&&nav.x}'),cc=await C.J('MP.race&&{k:MP.race.k,x:MP.race.x}');
 ok('marra hammada bir xil va yo‘l ko‘rsatiladi',bb&&cc&&bb.k===a.k&&cc.k===a.k&&bb.x===a.x&&bb.nav===a.x)}
 const fin=p=>p.ev('(()=>{if(walk){walk=null;$("app").classList.remove("walking")}car.x=MP.race.x-1.3*Math.cos(car.a);car.y=MP.race.y-1.3*Math.sin(car.a);return 0})()');
@@ -61,6 +77,7 @@ ok('yolg‘iz o‘yinchi poyga boshlay olmaydi; davom etayotgan poyga ustiga yan
 await B.ev('mpOff();0');await A.waitForTimeout(2000);
 ok('B chiqsa: mezbon va C ro‘yxatidan o‘chadi',await A.ev('MP.others.size')===1&&(await C.J('[...MP.others.values()].map(o=>o.n)')).join()==='Ali'&&await B.ev('MP.status')==='off');
 await A.ev('mpOff();0');await A.waitForTimeout(2000);
+await C.waitForTimeout(3500);{const r=await C.J('{on:MPT.on,n:traffic.length,sp:traffic.filter(o=>o.e).length}');ok('mezbon chiqqach mehmon o‘z mashinalariga qaytadi ('+r.sp+' / '+r.n+')',r.on===false&&r.n===16&&r.sp>=8)}
 ok('mezbon chiqsa: mehmon yolg‘iz qoladi, o‘yin davom etadi',await C.ev('MP.others.size')===0&&await C.ev('MP.conns.size')===0&&await C.ev('(()=>{$("card")&&0;start();return state})()')==='play');
 ok('sahifa xatolari yo‘q',errs.length===0);if(errs.length)console.log(JSON.stringify(errs));
 console.log(fails?('XATO: '+fails):'HAMMASI O‘TDI');await b.close()})();
