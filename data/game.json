@@ -2629,13 +2629,14 @@
      "q": "Yangiliklarni so‘rash"
     }
    },
-   "roam": 3
+   "roam": 3,
+   "cycle": 14
   },
   "far": 45
  },
  "mp": {
-  "v": 2,
-  "prefix": "tdrv2-",
+  "v": 3,
+  "prefix": "tdrv3-",
   "max": 4,
   "hz": 10,
   "timeout": 8,
@@ -2653,6 +2654,13 @@
    400,
    1500
   ],
-  "raceR": 12
+  "raceR": 12,
+  "perGuest": 8,
+  "maxCars": 40,
+  "trEvery": 2,
+  "trWait": 2,
+  "busEvery": 1,
+  "busSnap": 3,
+  "raceClear": 30
  }
 }
