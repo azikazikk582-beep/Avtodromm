@@ -18,6 +18,7 @@
 | `west.js` | G'arbiy hudud (28 tekshiruv): yo'l grafining ulanishi, bino qattiqligi, chegara, sektorlarni qurish va bo'shatish, kadr vaqti, xarita oynasi, piyoda yurish |
 | `wx.js` | M10 ob-havo (26 tekshiruv): fasllar, yomg'ir, qor yog'ishi, tuman, harorat, sirpanchiqlik, avtomatik ob-havo, momaqaldiroq, shamol, ko'lmaklar |
 | `life.js` | M10 hayot (37 tekshiruv): NPC dialoglari va yurishi, sport zali (ichki ko'rinish), futbol (zarba ko'rinishi), forma ta'siri, uy hayvonlari, saqlash, telefon oynasi, chizish |
+| `mp.js` | M11 onlayn (21 tekshiruv): ID, ulanish, mezbon uzatishi, vaqt va ob-havo, piyoda holat, chizish, pul yuborish, buzuq ma'lumot, uzilish. Avval: `npx peerjs --port 9000 --path / --host 127.0.0.1` |
 | `osm.js` | Binolar (12 tekshiruv): soni, nomli joylar, yo'l va bekatlar bilan to'qnashmaslik, uchburchaklar soni |
 | `mt.js` | Metro (28 tekshiruv): kirish, turniket, chipta (Economy), poyezd, safar, yetib kelish, yo'lovchilar, chiqish |
 
