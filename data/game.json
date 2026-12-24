@@ -2635,8 +2635,8 @@
   "far": 45
  },
  "mp": {
-  "v": 3,
-  "prefix": "tdrv3-",
+  "v": 4,
+  "prefix": "tdrv4-",
   "max": 4,
   "hz": 10,
   "timeout": 8,
@@ -2661,6 +2661,10 @@
   "trWait": 2,
   "busEvery": 1,
   "busSnap": 3,
-  "raceClear": 30
+  "raceClear": 30,
+  "leadMax": 0.6,
+  "pingEvery": 2,
+  "fareEvery": 5,
+  "fareMax": 12
  }
 }
