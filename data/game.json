@@ -2107,6 +2107,506 @@
      7
     ]
    }
+  ],
+  "thunder": [
+   25,
+   70
   ]
+ },
+ "life": {
+  "door": 14,
+  "fit": {
+   "speed": 0.15,
+   "rest": 0.25,
+   "decay": 0.02
+  },
+  "gym": {
+   "price": 60000,
+   "min": 90,
+   "gain": 0.12,
+   "rest": 0.25,
+   "food": 0.2,
+   "list": [
+    [
+     "Proform Gym",
+     488.5,
+     1066.4
+    ],
+    [
+     "Sport zali",
+     1650.1,
+     1881.8
+    ],
+    [
+     "фитнес центр",
+     -3813.4,
+     2949.4
+    ],
+    [
+     "Планета спорта",
+     -3759.4,
+     3092.5
+    ],
+    [
+     "Айкидо айкикай",
+     -895.4,
+     2491.9
+    ],
+    [
+     "Студия танца",
+     -54.0,
+     1857.5
+    ],
+    [
+     "Bo`r jar sport",
+     -2663.4,
+     3071.4
+    ],
+    [
+     "Sport zali",
+     -1409.6,
+     3218.5
+    ],
+    [
+     "Чехов клуб",
+     -1619.5,
+     2645.1
+    ],
+    [
+     "Sport zali",
+     -477.6,
+     3214.7
+    ],
+    [
+     "Centris",
+     708.1,
+     1141.7
+    ],
+    [
+     "Sport zali",
+     1335.1,
+     725.5
+    ],
+    [
+     "Villa Grand",
+     -28.1,
+     2704.8
+    ],
+    [
+     "Sport zali",
+     1080.3,
+     1593.1
+    ],
+    [
+     "Universal sport majmuasi",
+     -2270.2,
+     2471.5
+    ]
+   ]
+  },
+  "ball": {
+   "price": 30000,
+   "min": 60,
+   "kicks": 5,
+   "win": 4,
+   "power": 0.35,
+   "gain": 0.08,
+   "rest": 0.2,
+   "food": 0.15,
+   "list": [
+    [
+     "Futbol maydoni",
+     -2714.8,
+     3898.2
+    ],
+    [
+     "Futbol maydoni",
+     -3635.3,
+     2062.3
+    ],
+    [
+     "Futbol maydoni",
+     -1754.2,
+     1315.7
+    ],
+    [
+     "Futbol maydoni",
+     1139.7,
+     1600.1
+    ],
+    [
+     "Futbol maydoni",
+     -2847.3,
+     1413.2
+    ],
+    [
+     "Futbol maydoni",
+     -2718.3,
+     1468.4
+    ],
+    [
+     "Futbol maydoni",
+     -3829.5,
+     3538.9
+    ],
+    [
+     "Futbol maydoni",
+     -3277.2,
+     2439.3
+    ],
+    [
+     "Futbol maydoni",
+     -3635.5,
+     3758.9
+    ],
+    [
+     "Futbol maydoni",
+     1667.2,
+     1867.0
+    ],
+    [
+     "BestArena",
+     -1575.7,
+     2812.5
+    ],
+    [
+     "Futbol maydoni",
+     -2603.7,
+     3109.3
+    ],
+    [
+     "Futbol maydoni",
+     -1229.0,
+     2886.3
+    ],
+    [
+     "Futbol maydoni",
+     -36.6,
+     2660.4
+    ],
+    [
+     "Futbol maydoni",
+     -1682.8,
+     1694.3
+    ],
+    [
+     "Futbol maydoni",
+     -3697.3,
+     3375.4
+    ],
+    [
+     "Futbol maydoni",
+     -1734.9,
+     3604.4
+    ],
+    [
+     "Futbol maydoni",
+     1619.9,
+     1271.2
+    ],
+    [
+     "Futbol maydoni",
+     -2795.9,
+     1673.8
+    ],
+    [
+     "Futbol maydoni",
+     -2949.9,
+     3160.9
+    ],
+    [
+     "Futbol maydoni",
+     -279.8,
+     3094.8
+    ],
+    [
+     "Futbol maydoni",
+     -1664.9,
+     1538.4
+    ],
+    [
+     "Futbol maydoni",
+     -1694.5,
+     1736.0
+    ],
+    [
+     "Futbol maydoni",
+     -1529.9,
+     1672.8
+    ],
+    [
+     "Futbol maydoni",
+     -3361.0,
+     2414.5
+    ],
+    [
+     "Futbol maydoni",
+     -2920.2,
+     2383.3
+    ],
+    [
+     "Futbol maydoni",
+     -1587.3,
+     2957.9
+    ],
+    [
+     "Futbol maydoni",
+     -984.9,
+     3806.6
+    ],
+    [
+     "Futbol maydoni",
+     836.2,
+     166.1
+    ],
+    [
+     "Futbol maydoni",
+     822.4,
+     214.8
+    ],
+    [
+     "Futbol maydoni",
+     668.0,
+     134.1
+    ],
+    [
+     "Futbol maydoni",
+     1621.4,
+     326.2
+    ],
+    [
+     "Futbol maydoni",
+     -3492.7,
+     3586.9
+    ],
+    [
+     "Futbol maydoni",
+     1474.3,
+     619.2
+    ],
+    [
+     "Futbol maydoni",
+     -1053.2,
+     1219.2
+    ],
+    [
+     "Futbol maydoni",
+     -1804.6,
+     1315.7
+    ],
+    [
+     "Futbol maydoni",
+     399.3,
+     1829.4
+    ],
+    [
+     "Futbol maydoni",
+     -1900.3,
+     3645.9
+    ],
+    [
+     "Futbol maydoni",
+     -440.4,
+     3224.8
+    ],
+    [
+     "Futbol maydoni",
+     -3217.3,
+     2691.1
+    ],
+    [
+     "Futbol maydoni",
+     -1417.9,
+     2913.9
+    ],
+    [
+     "Futbol maydoni",
+     -1270.5,
+     3578.4
+    ],
+    [
+     "Futbol maydoni",
+     -1261.4,
+     3605.3
+    ]
+   ]
+  },
+  "pet": {
+   "startFood": 2,
+   "maxFood": 30,
+   "pack": [
+    70000,
+    7
+   ],
+   "vax": 120000,
+   "hungryDays": 3,
+   "pat": 0.1,
+   "walk": [
+    300,
+    0.03
+   ],
+   "kinds": {
+    "cat": {
+     "n": "Mushuk",
+     "price": 300000,
+     "walk": 0,
+     "col": "#c9c2b6",
+     "size": [
+      0.42,
+      0.26
+     ],
+     "names": [
+      "Mosh",
+      "Baroq",
+      "Malla",
+      "Momiq"
+     ]
+    },
+    "dog": {
+     "n": "It",
+     "price": 800000,
+     "walk": 1,
+     "col": "#8a5a34",
+     "size": [
+      0.7,
+      0.46
+     ],
+     "names": [
+      "Olapar",
+      "Bo‘ribosar",
+      "To‘rtko‘z",
+      "Jek"
+     ]
+    }
+   },
+   "shops": [
+    [
+     "Zoodo‘kon",
+     1522.6,
+     371.5
+    ],
+    [
+     "Aqua Star (Kalipso) akvarium saloni",
+     -122.1,
+     2281.4
+    ],
+    [
+     "PetZoo",
+     -3492.6,
+     3886.0
+    ],
+    [
+     "Green Dreams",
+     -1644.5,
+     3658.5
+    ],
+    [
+     "Zoodo‘kon",
+     -3601.1,
+     2943.5
+    ],
+    [
+     "ZooPlaneta",
+     1691.7,
+     1861.2
+    ],
+    [
+     "ZooPlaneta",
+     1847.6,
+     1022.4
+    ],
+    [
+     "Zoo terrarium",
+     1384.4,
+     155.2
+    ]
+   ],
+   "vets": []
+  },
+  "sign": {
+   "gym": "#e0662b",
+   "pet": "#3aa655",
+   "vet": "#2f7fd6"
+  },
+  "find": {
+   "benzin": "Benzin shoxobchasi",
+   "servis": "Avtoservis",
+   "shop": "Oziq-ovqat do‘koni",
+   "pharm": "Dorixona",
+   "cafe": "Kafe",
+   "gym": "Sport zali",
+   "ball": "Futbol maydoni",
+   "pet": "Zoodo‘kon"
+  },
+  "talk": {
+   "reach": 2.6,
+   "see": 70,
+   "names": [
+    "Anvar aka",
+    "Dilnoza opa",
+    "Sardor",
+    "Gulnora opa",
+    "Jasur",
+    "Nodira",
+    "Rustam aka",
+    "Madina",
+    "Bekzod",
+    "Zarina",
+    "Shavkat aka",
+    "Kamola",
+    "Otabek",
+    "Feruza opa",
+    "Ulug‘bek",
+    "Sevara",
+    "Baxtiyor aka",
+    "Nigora",
+    "Aziz",
+    "Lola"
+   ],
+   "roles": {
+    "benzin": {
+     "n": "shoxobcha operatori",
+     "c": "#d8232a",
+     "hi": "Bak to‘ldiramizmi?",
+     "q": "Benzin narxini so‘rash"
+    },
+    "gaz": {
+     "n": "gaz shoxobchasi operatori",
+     "c": "#1457c2",
+     "hi": "Metan bor, navbat yo‘q.",
+     "q": "Gaz narxini so‘rash"
+    },
+    "shop": {
+     "n": "sotuvchi",
+     "c": "#178a4c",
+     "hi": "Keling, nima kerak?",
+     "q": "Ovqat narxlarini so‘rash"
+    },
+    "bakery": {
+     "n": "nonvoy",
+     "c": "#c98a2b",
+     "hi": "Non issiq, tandirdan yangi uzildi.",
+     "q": "Narxlarni so‘rash"
+    },
+    "pharm": {
+     "n": "dorixonachi",
+     "c": "#e9eef2",
+     "hi": "Sog‘liq qalay?",
+     "q": "Sog‘lig‘im haqida so‘rash"
+    },
+    "servis": {
+     "n": "usta",
+     "c": "#5b6470",
+     "hi": "Mashina nima deydi?",
+     "q": "Servis narxlarini so‘rash"
+    },
+    "home": {
+     "n": "qo‘shni",
+     "c": "#7a4fb5",
+     "hi": "Qo‘shni, yaxshimisiz?",
+     "q": "Yangiliklarni so‘rash"
+    }
+   }
+  }
  }
 }
