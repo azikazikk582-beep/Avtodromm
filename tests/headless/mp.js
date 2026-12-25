@@ -92,7 +92,7 @@ ok('poyga tugaydi, tartib hammada bir xil ('+ra.o.join(', ')+')',ra.d&&rb.d&&rc.
 ok('yolg‘iz o‘yinchi poyga boshlay olmaydi; davom etayotgan poyga ustiga yangisi boshlanmaydi',await A.ev('(()=>{MP.race.done=false;const r=mpRaceStart();MP.race.done=true;return r})()')===false);
 // 9.45: band qilish, to'xtab turgan mashina, kutuvchilar ko'rinishi, mezbon almashinuvi
 {await A.ev('(()=>{const me=pt(car,1.3,0);fares.push({x:me[0]+25,y:me[1]+7,a:0,name:"Band",g:"m",col:"#2f7bf0",pants:"#2a3a5e",cap:null,born:Date.now(),life:90000});return 0})()');await A.waitForTimeout(900);
- const fid=await A.ev('fares.find(f=>f.name==="Band").fid');await A.ev(`(()=>{fares.find(f=>f.fid==="${fid}").seen=true;return 0})()`);await A.waitForTimeout(700);
+ const fid=await A.ev('fares.find(f=>f.name==="Band").fid');await A.ev(`(()=>{fares.find(f=>f.fid==="${fid}").seen=true;mpShareTick(.1);return 0})()`);await A.waitForTimeout(700);
  const r=await B.J(`(()=>{const f=fares.find(f=>f.fid==="${fid}");return f?{busy:!!f.busy}:null})()`);
  ok('bir o‘yinchi yo‘lovchi bilan gaplashayotganda boshqasiga taklif chiqmaydi',r&&r.busy===true);
  const lose=await B.J(`(()=>{const f=fares.find(f=>f.fid==="${fid}");f.busy=0;f.seen=true;const me=MP.id;mpFareClaim("${ids[0]}",{id:"${fid}",by:"${ids[0]}"});const gone=!fares.includes(f);return{gone,small:"${ids[0]}"<me}})()`);
