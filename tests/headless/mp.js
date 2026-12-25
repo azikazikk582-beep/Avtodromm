@@ -1,4 +1,4 @@
-// 9.41–9.44 (M11): onlayn o'yin. Mahalliy PeerServer kerak:  npx peerjs --port 9000 --path / --host 127.0.0.1   (npm paketi "peer")
+// 9.41–9.45 (M11): onlayn o'yin. Mahalliy PeerServer kerak:  npx peerjs --port 9000 --path / --host 127.0.0.1   (npm paketi "peer")
 // Uch sahifa (alohida saqlash) haqiqiy WebRTC orqali ulanadi; faqat tanishtirish serveri mahalliy.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
@@ -90,11 +90,23 @@ await fin(A);await A.waitForTimeout(700);await fin(B);await A.waitForTimeout(120
 {const ra=await A.J('{d:MP.race.done,o:MP.race.res.map(q=>q.n)}'),rb=await B.J('{d:MP.race.done,o:MP.race.res.map(q=>q.n)}'),rc=await C.J('{d:MP.race.done,o:MP.race.res.map(q=>q.n)}');
 ok('poyga tugaydi, tartib hammada bir xil ('+ra.o.join(', ')+')',ra.d&&rb.d&&rc.d&&ra.o.join()==='Chin,Ali,Bek'&&rb.o.join()===ra.o.join()&&rc.o.join()===ra.o.join())}
 ok('yolg‘iz o‘yinchi poyga boshlay olmaydi; davom etayotgan poyga ustiga yangisi boshlanmaydi',await A.ev('(()=>{MP.race.done=false;const r=mpRaceStart();MP.race.done=true;return r})()')===false);
-// uzilish
-await B.ev('mpOff();0');await A.waitForTimeout(2000);
-ok('B chiqsa: mezbon va C ro‘yxatidan o‘chadi',await A.ev('MP.others.size')===1&&(await C.J('[...MP.others.values()].map(o=>o.n)')).join()==='Ali'&&await B.ev('MP.status')==='off');
-await A.ev('mpOff();0');await A.waitForTimeout(2000);
-await C.waitForTimeout(3500);{const r=await C.J('{on:MPT.on,n:traffic.length,sp:traffic.filter(o=>o.e).length}');ok('mezbon chiqqach mehmon o‘z mashinalariga qaytadi ('+r.sp+' / '+r.n+')',r.on===false&&r.n===16&&r.sp>=8)}
-ok('mezbon chiqsa: mehmon yolg‘iz qoladi, o‘yin davom etadi',await C.ev('MP.others.size')===0&&await C.ev('MP.conns.size')===0&&await C.ev('(()=>{$("card")&&0;start();return state})()')==='play');
+// 9.45: band qilish, to'xtab turgan mashina, kutuvchilar ko'rinishi, mezbon almashinuvi
+{await A.ev('(()=>{const me=pt(car,1.3,0);fares.push({x:me[0]+25,y:me[1]+7,a:0,name:"Band",g:"m",col:"#2f7bf0",pants:"#2a3a5e",cap:null,born:Date.now(),life:90000});return 0})()');await A.waitForTimeout(900);
+ const fid=await A.ev('fares.find(f=>f.name==="Band").fid');await A.ev(`(()=>{fares.find(f=>f.fid==="${fid}").seen=true;return 0})()`);await A.waitForTimeout(700);
+ const r=await B.J(`(()=>{const f=fares.find(f=>f.fid==="${fid}");return f?{busy:!!f.busy}:null})()`);
+ ok('bir o‘yinchi yo‘lovchi bilan gaplashayotganda boshqasiga taklif chiqmaydi',r&&r.busy===true);
+ const lose=await B.J(`(()=>{const f=fares.find(f=>f.fid==="${fid}");f.busy=0;f.seen=true;const me=MP.id;mpFareClaim("${ids[0]}",{id:"${fid}",by:"${ids[0]}"});const gone=!fares.includes(f);return{gone,small:"${ids[0]}"<me}})()`);
+ ok('ikki o‘yinchi bir vaqtda to‘xtasa, kichik ID li oladi',lose.small?lose.gone:!lose.gone);
+ await A.ev(`(()=>{fares=fares.filter(f=>f.fid!=="${fid}");return 0})()`)}
+{const r=await A.J(`(()=>{const o=MP.others.get("${ids[1]}");o.sx=o.x;o.sy=o.y;o.sa=o.a;const w=o.w;o.w=[o.x+50,o.y];o.pd=undefined;const P=d=>({x:o.sx-d,y:o.sy,a:o.sa});mpCrash(P(6));const hit=mpCrash(P(1.2));o.w=w;return hit})()`);ok('piyoda yurgan do‘stning to‘xtab turgan mashinasiga ham urilish hisoblanadi',/urildingiz/.test(r||''))}
+{const f='(()=>{const st=BUS.L[0].stops[1];return JSON.stringify([0,1,2,3].map(k=>mpLook(st,k)))})()';const a=await A.ev(f),bb=await B.ev(f);ok('bekat kutuvchilarining ko‘rinishi hammada bir xil',a===bb&&JSON.parse(a).every(q=>q.x>=-1.6&&q.x<=1.6&&q.c>=0&&q.h>1.5))}
+// mezbon chiqadi: guruh saqlanadi
+await A.ev('mpOff();0');await A.waitForTimeout(7500);
+{const lo=ids[1]<ids[2]?B:C,hi=ids[1]<ids[2]?C:B;const l=await lo.J('{h:MP.host,n:[...MP.others.values()].map(o=>o.n),c:MP.conns.size}'),h=await hi.J('{h:MP.host,n:[...MP.others.values()].map(o=>o.n),c:MP.conns.size}');
+ ok('mezbon chiqsa guruh saqlanadi: eng kichik ID li yangi mezbon, ikkinchisi unga ulanadi',l.h===true&&h.h===false&&l.n.length===1&&h.n.length===1&&l.c===1&&h.c===1&&await A.ev('MP.status')==='off');
+ await hi.waitForTimeout(2500);ok('yangi mezbon mashinalarni uzatadi',await hi.ev('MPT.on')===true&&await lo.ev('MPT.on')===false);
+ await lo.ev('mpOff();0');await hi.waitForTimeout(5500);
+ {const r=await hi.J('{on:MPT.on,n:traffic.length,sp:traffic.filter(o=>o.e).length}');ok('yolg‘iz qolgan o‘yinchi o‘z mashinalariga qaytadi ('+r.sp+' / '+r.n+')',r.on===false&&r.n===16&&r.sp>=8)}
+ ok('yolg‘iz qolgan o‘yinchida o‘yin davom etadi',await hi.ev('MP.others.size')===0&&await hi.ev('MP.conns.size')===0&&await hi.ev('(()=>{start();return state})()')==='play')}
 ok('sahifa xatolari yo‘q',errs.length===0);if(errs.length)console.log(JSON.stringify(errs));
 console.log(fails?('XATO: '+fails):'HAMMASI O‘TDI');await b.close()})();

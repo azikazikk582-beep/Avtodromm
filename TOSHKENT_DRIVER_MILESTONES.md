@@ -99,17 +99,17 @@ Bu hujjat bajariladigan ishlarning bosqichma-bosqich ro'yxati. Har milestone kic
 ## M11 — Multiplayer tayyorgarligi va multiplayer
 - [ ] Server-authoritative iqtisodiyot (qilinmagan: server yo'q, o'yinchilar to'g'ridan-to'g'ri ulanadi)
 - [ ] Hisob va sessiya (9.41: har o'yinchiga 6 belgili ID, qurilmada saqlanadi; parol, hisob va bulutda saqlash yo'q)
-- [x] Do'stlar bilan ulanish (9.41: do'st ID sini yozib ulanish, WebRTC + PeerJS, guruhda 4 kishigacha, mezbon uzatadi; tests/headless/mp.js 45 tekshiruv, mahalliy tanishtirish serveri bilan; telefonda va umumiy serverda sinalmagan)
+- [x] Do'stlar bilan ulanish (9.41: do'st ID sini yozib ulanish, WebRTC + PeerJS, guruhda 4 kishigacha, mezbon uzatadi; tests/headless/mp.js 50 tekshiruv, mahalliy tanishtirish serveri bilan; telefonda va umumiy serverda sinalmagan)
 - [x] Umumiy dunyo (9.41–9.43: do'stlar mashinasi va piyoda holati, vaqt, ob-havo, svetofor, to'qnashuv, poyga; shahar mashinalari va avtobuslarni mezbon boshqaradi va uzatadi, NPC odamlar umumiy vaqt bo'yicha yuradi; 9.44: yo'l chetidagi yo'lovchilar va bekat kutuvchilari ham umumiy, kechikish o'lchanadi va qoplanadi; ilova buyurtmalari shaxsiy)
 - [ ] Savdo va egalik sinovlari (9.41: do'stga pul yuborish, tasdiq kelmasa qaytariladi, takror to'lov bir marta hisoblanadi; mulk savdosi yo'q)
 
 ## M12 — Android yakuniy sifat nazorati
-- [ ] Past/o'rta/yuqori grafik rejimlari
+- [x] Past/o'rta/yuqori grafik rejimlari (avvaldan bor: avto va qo'lda 5 daraja, `QS`; telefonda sinalmagan)
 - [ ] Turli Android qurilmalarda sinov
 - [ ] FPS/xotira o'lchovlari
 - [ ] APK eksport
-- [ ] Toza o'rnatish va yangilash sinovi
-- [ ] Ma'lum xatolar va cheklovlar ro'yxati
+- [ ] Toza o'rnatish va yangilash sinovi (9.45: saqlash chidamliligi kompyuterda sinaldi, tests/headless/save.js; telefonda sinalmagan)
+- [x] Ma'lum xatolar va cheklovlar ro'yxati (docs/KNOWN_ISSUES.md)
 
 ## Milestone qoidasi
 Har bir milestone uchun:
