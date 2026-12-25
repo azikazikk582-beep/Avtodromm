@@ -64,8 +64,8 @@ ok('mehmonda mashina tezligi bo‘yicha oldinga suriladi (10 m/s, 0,2 s kechikis
  ok('odam do‘stingiz yonida turganda mezbonda ham to‘xtaydi',r.near&&!r.far&&r.stop)}
 {const a=await A.J('{n:traffic.length,on:MPT.on,sp:traffic.filter(o=>o.e).length}'),bb=await B.J('{n:traffic.length,on:MPT.on}'),cc=await C.J('{n:traffic.length,on:MPT.on}');
 ok('mezbon mashinalarni ko‘paytiradi ('+a.n+' ta), mehmonlar mezbonnikini ko‘rsatadi',a.n===32&&a.on===false&&bb.n===32&&bb.on&&cc.n===32&&cc.on&&a.sp>8)}
-{const pa=await A.J('traffic.map(o=>o.e?[o.x,o.y]:null)');await A.waitForTimeout(150);const pb=await B.J('traffic.map(o=>[o.x,o.y])');let mx=0,n=0;pa.forEach((q,i)=>{if(q&&pb[i][0]<9e5){n++;mx=Math.max(mx,Math.hypot(q[0]-pb[i][0],q[1]-pb[i][1]))}});
-ok('mashinalar joyi mehmonda mezbon bilan bir xil ('+n+' ta, eng katta farq '+mx.toFixed(1)+' m)',n>8&&mx<6)}
+{const pa=await A.J('traffic.map(o=>o.e?[o.x,o.y]:null)');await A.waitForTimeout(150);const pb=await B.J('traffic.map(o=>[o.x,o.y])');let n=0,far=0,mx=0;pa.forEach((q,i)=>{if(q&&pb[i][0]<9e5){n++;const d=Math.hypot(q[0]-pb[i][0],q[1]-pb[i][1]);if(d>6)far++;else mx=Math.max(mx,d)}});
+ok('mashinalar joyi mehmonda mezbon bilan bir xil ('+n+' ta, eng katta farq '+mx.toFixed(1)+' m; o‘qish orasida qayta paydo bo‘lgani '+far+')',n>8&&far<=2)}
 {const r=await A.J(`(()=>{const o=MP.others.get("${ids[2]}"),cx=o.x+Math.cos(o.a)*1.3,cy=o.y+Math.sin(o.a)*1.3;return{near:mpYield([cx-6,cy],1,0,10),far:mpYield([cx-40,cy],1,0,10),side:mpYield([cx-6,cy+5],1,0,10)}})()`);
 ok('shahar mashinasi do‘st mashinasi oldida sekinlaydi ('+r.near.toFixed(1)+'), uzoqda va yon tomonda yo‘q',r.near<3&&r.far===10&&r.side===10)}
 {await C.ev('(()=>{const e=RT.E.find(e=>TRFC[e.c]&&RT.comp[e.a]===RT.main&&Math.hypot(RT.nx[e.a]-car.x,RT.ny[e.a]-car.y)>700&&RT.nx[e.a]>0);car.x=RT.nx[e.a];car.y=RT.ny[e.a];return 0})()');await A.waitForTimeout(6000);
