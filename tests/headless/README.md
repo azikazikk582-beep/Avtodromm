@@ -20,6 +20,7 @@
 | `life.js` | M10 hayot (37 tekshiruv): NPC dialoglari va yurishi, sport zali (ichki ko'rinish), futbol (zarba ko'rinishi), forma ta'siri, uy hayvonlari, saqlash, telefon oynasi, chizish |
 | `mp.js` | M11 onlayn (50 tekshiruv): ID, ulanish, mezbon uzatishi, vaqt, ob-havo va svetofor, umumiy mashinalar, avtobuslar va NPC, to'qnashuv, poyga, piyoda holat, chizish, pul yuborish, buzuq ma'lumot, uzilish. Avval: `npx peerjs --port 9000 --path / --host 127.0.0.1` |
 | `save.js` | M12 saqlash chidamliligi (7 tekshiruv): 20 ta `td-*` kaliti 7 xil buzuq qiymat bilan, o'yin xatosiz ochilishi kerak |
+| `phone.js` | Telefon menyusi (21 tekshiruv): 3 ekran o'lchamida barcha ilova tugmalari bor, belgisi bor, aylantirib yetiladi, barmoq bilan ochiladi |
 | `osm.js` | Binolar (12 tekshiruv): soni, nomli joylar, yo'l va bekatlar bilan to'qnashmaslik, uchburchaklar soni |
 | `mt.js` | Metro (28 tekshiruv): kirish, turniket, chipta (Economy), poyezd, safar, yetib kelish, yo'lovchilar, chiqish |
 

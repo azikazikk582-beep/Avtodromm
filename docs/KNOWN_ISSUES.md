@@ -1,6 +1,9 @@
 # Ma'lum xatolar va cheklovlar
 
-Versiya 9.45, 2026-12-25. Bu ro'yxat har versiyada yangilanadi. “Sinalmagan” degani xato bor degani emas, tekshirish imkoni bo'lmagan degani.
+Versiya 9.46, 2026-12-25. Bu ro'yxat har versiyada yangilanadi. “Sinalmagan” degani xato bor degani emas, tekshirish imkoni bo'lmagan degani.
+
+## Tuzatilgan jiddiy xatolar
+- 9.46: telefon menyusida “Holatim” dan keyingi 18 ilova ko'rinmasdi (Onlayn ham). Foydalanuvchi telefonda topdi.
 
 ## Sinalmagan
 - Telefonda hech narsa sinalmagan: FPS, xotira, boshqaruv, ovoz, onlayn. Hamma sinov kompyuterda, dasturiy render bilan o'tgan.
